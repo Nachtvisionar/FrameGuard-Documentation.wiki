@@ -328,6 +328,23 @@ Die Server-Config befindet sich unter config/frameguard/frameguard-server.toml.
 
 Wichtige Bereiche sind server, tps_sync, commands, performance, performance.server.entity_cramming_guard, performance.server.tnt_guard und item_ban.
 
+Füge diesen Abschnitt am besten direkt nach **„Config-Dateien“** ein:
+
+## Standardwerte und Anpassungen
+
+FrameGuard funktioniert grundsätzlich direkt nach der Installation mit den mitgelieferten Standardwerten. Die Werte in der Client- und Server-Config sind bereits so eingestellt, dass die wichtigsten Funktionen ohne manuelle Änderungen aktiv sind.
+
+Das bedeutet: Du musst die Config-Dateien nicht bearbeiten, damit FrameGuard grundsätzlich funktioniert.
+
+Die Configs sind vor allem dafür gedacht, Funktionen an den eigenen Server, das eigene Modpack oder die eigenen Vorlieben anzupassen. Du kannst dort zum Beispiel einzelne HUD-Zeilen ausblenden, Performance-Guards stärker oder schwächer einstellen, Funktionen deaktivieren oder Grenzwerte verändern.
+
+Clientbezogene Einstellungen befinden sich in der Client-Config. Dazu gehören zum Beispiel HUD, FPS-Control, Log-Export und der Client Entity Render Guard.
+
+Serverbezogene Einstellungen befinden sich in der Server-Config. Dazu gehören zum Beispiel TNT Guard, Entity Cramming Guard, Performance-Profile, Item-Ban-System und TPS-Sync.
+
+Wenn du nichts ändern möchtest, kannst du die Standardwerte einfach verwenden. Wenn du bestimmte Funktionen nicht nutzen möchtest oder sie anders arbeiten sollen, kannst du sie in der jeweiligen Config anpassen oder deaktivieren.
+
+
 ## Häufige Fragen
 
 ## Warum steht bei TPS N/A?
