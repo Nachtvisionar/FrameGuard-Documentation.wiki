@@ -393,3 +393,7 @@ FrameGuard wird aktuell alleine entwickelt. Dadurch können Fehler, Bugs oder un
 Wenn du einen Fehler findest, melde ihn bitte entweder als Kommentar auf CurseForge oder über den Discord-Server.
 
 Bitte beschreibe möglichst genau, was passiert ist, welche Version du nutzt, ob du Client oder Server getestet hast und füge bei technischen Problemen möglichst den FrameGuard-Log-Export hinzu.
+
+CurseForge Projeckt seite https://www.curseforge.com/minecraft/mc-mods/frameguard
+
+Discord Server https://discord.gg/hH7mPYR9vG
