@@ -2,7 +2,7 @@
 
 ## Überblick
 
-FrameGuard ist eine Performance- und Diagnose-Mod für Minecraft Forge 1.20.1.
+FrameGuard ist eine Performance- und Diagnose-Mod für Minecraft Forge 1.20.1. und NeoForge 1.21.1
 
 Die Mod bietet ein Ingame-Performance-HUD, erweiterte Diagnosewerte, Log-Export-Funktionen und serverseitige Performance-Guards gegen typische Lag-Quellen wie TNT-Ketten, Entity-Spam und zu viele gerenderte Entities.
 
@@ -12,13 +12,15 @@ FrameGuard wird aktuell alleine entwickelt. Deshalb können Fehler, Bugs oder un
 
 ## Unterstützte Version
 
-Minecraft-Version: 1.20.1
+Forge Port | NeoForge Port
 
-Modloader: Forge
+Minecraft-Version: 1.20.1 | Minecraft-Version: 1.21.1 
 
-Java-Version: Java 17
+Modloader: Forge | Modloader: NeoForge 
 
-Mod-Version: 0.1.0
+Java-Version: Java 17 | Java-Version: Java 21
+
+Mod-Version: 0.1.0 | Mod-Version: 0.1.0 
 
 ## Installation
 
