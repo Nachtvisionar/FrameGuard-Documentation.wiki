@@ -902,12 +902,21 @@ Empfohlen wird:
 
 ---
 
-# kompatibilität
+## Kompatibilität
 
-es sind aktuell Keine inkompatibilitäten bekannt 
-sowie in internen Test sind Keine Kritischen Bugs aufgetreten in aktuellen Versionen
-also 0.1.0 bis 0.1.5
+Derzeit sind keine bekannten Inkompatibilitäten mit anderen Mods dokumentiert.
 
+Interne Tests der aktuellen FrameGuard-Versionen 0.1.0 bis 0.1.5 haben keine kritischen Bugs gezeigt. Getestete Umgebungen können jedoch nicht alle möglichen Modpacks, Server-Setups, Betriebssysteme, Hardware-Kombinationen oder Modloader-Konfigurationen abdecken.
+
+Wenn ein Problem auftritt, melde es bitte mit:
+
+- FrameGuard-Version
+- Minecraft-Version
+- Modloader und Modloader-Version
+- Client oder Dedicated Server
+- kurzer Fehlerbeschreibung
+- FrameGuard-Log-Export
+- relevanter Crash-Report, falls vorhanden
 
 ---
 
