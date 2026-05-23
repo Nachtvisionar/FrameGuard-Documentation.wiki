@@ -902,6 +902,15 @@ Empfohlen wird:
 
 ---
 
+# kompatibilität
+
+es sind aktuell Keine inkompatibilitäten bekannt 
+sowie in internen Test sind Keine Kritischen Bugs aufgetreten in aktuellen Versionen
+also 0.1.0 bis 0.1.5
+
+
+---
+
 # Fehler melden
 
 FrameGuard wird aktuell alleine entwickelt. Dadurch können Fehler, Bugs oder unerwartete Probleme in einzelnen Versionen auftreten.
