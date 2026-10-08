@@ -1,108 +1,113 @@
 <html>
 <body>
-<!--StartFragment--><html><head></head><body><h1><span>FrameGuard Wiki</span></h1><p><span>FrameGuard ist eine konfigurierbare Performance-, Schutz-, Überwachungs- und Diagnose-Mod für Minecraft. Sie verbindet Optimierungen für typische Lastquellen mit Anzeigen und Werkzeugen, die Spielern und Serverbetreibern bei der Ursachenanalyse helfen.</span></p><p><span>FrameGuard eignet sich unter anderem für große Modpacks, Survival- und Citybuild-Server, technische Welten, Farmen und Server mit vielen Items, Erfahrungskugeln, TNT oder dauerhaft geladenen Chunks.</span></p><p><span>Die einzelnen Bereiche besitzen eigene Einstellungen. So lässt sich FrameGuard an das jeweilige Modpack und Serverkonzept anpassen.</span></p><h2><span>1. Unterstützte Editionen</span></h2><p><span>FrameGuard wird als getrennte Datei für Forge und NeoForge angeboten.</span></p>
-Edition | Dokumentierter Stand | Minecraft | Modloader | Java
+<!--StartFragment--><html><head></head><body><h1><span>FrameGuard Wiki</span></h1><h2><span>1. Übersicht</span></h2><p><strong><span>FrameGuard</span></strong><span> ist eine konfigurierbare Performance-, Schutz-, Überwachungs- und Diagnose-Mod für Minecraft.</span></p><p><span>Die Mod verbindet Optimierungen für typische Lastquellen mit einem Performance-HUD und Werkzeugen zur Fehleranalyse. Sie eignet sich insbesondere für größere Modpacks, technische Welten, Lager, Farmen sowie Survival- und Citybuild-Server.</span></p><p><span>FrameGuard kann ausgewählte unnötige Berechnungen und Darstellungsarbeit reduzieren. Sie kann jedoch nicht jede Lag-Ursache beseitigen und garantiert kein dauerhaft ruckelfreies Minecraft. Der erreichbare Nutzen hängt unter anderem von Hardware, Welt, Einstellungen und anderen Mods ab.</span></p><p><span>Die einzelnen Systeme lassen sich getrennt konfigurieren. Dadurch können Spieler und Serverbetreiber die benötigten Funktionen auswählen und mögliche Konfliktbereiche gezielt deaktivieren.</span></p><h2><span>2. Unterstützte Editionen</span></h2><p><span>FrameGuard wird als getrennte Forge- und NeoForge-Datei angeboten.</span></p><p><strong><span>Dokumentationsstand: 9. Oktober 2026.</span></strong></p>
+Edition | Dokumentierter Modstand | Minecraft | Mindestversion des Modloaders | Java
 -- | -- | -- | -- | --
-Forge | 0.3.0 | 1.20.1 | Forge 47.4.20 oder neuer, passend zu Minecraft 1.20.1 | 17
-NeoForge | 0.2.0 | 1.21.1 | NeoForge 21.1.230 oder neuer innerhalb der passenden Minecraft-Version | 21
+Forge | 0.3.1 | 1.20.1 | Forge 47.4.20 oder neuer, passend zu Minecraft 1.20.1 | 17
+NeoForge | 0.2.0 | 1.21.1 | NeoForge 21.1.230 oder neuer, passend zu Minecraft 1.21.1 | 21
 
-<p><span>Eine gültige Signatur bestätigt Herkunft und Integrität. Sie garantiert keine Fehlerfreiheit und verhindert weder das Kopieren noch das Dekompilieren einer JAR.</span></p><h2><span>19. Kompatibilität</span></h2><p><span>Mehrere Mods können dieselben Bereiche verändern. Besonders relevant sind Überschneidungen bei:</span></p><ul><li><p><span>Explosionsberechnung und TNT-Kollisionen.</span></p></li><li><p><span>Item- und XP-Zusammenführung.</span></p></li><li><p><span>Cleanup und Entity-Limits.</span></p></li><li><p><span>Kisten- und Itemdarstellung.</span></p></li><li><p><span>Trichterverarbeitung.</span></p></li><li><p><span>Chunk-Übertragung und Rendering.</span></p></li><li><p><span>Dauerhaft geladenen Chunks.</span></p></li></ul><p><span>Bei erkannten Mod-IDs </span><code><span>lithium</span></code><span>, </span><code><span>canary</span></code><span> oder </span><code><span>radium</span></code><span> deaktiviert Forge 0.3.0 vorsorglich seine überlappenden neuen Explosions- und TNT-Kollisionseingriffe. Dazu gehört die dort eingebundene Drop-Bündelung. Der Rauchfilter bleibt verfügbar.</span></p><p><span>Diese Erkennung ist keine allgemeine Kompatibilitätsgarantie für ein vollständiges Modpack.</span></p><p><span>Bei einem vermuteten Konflikt lässt sich zunächst der betroffene FrameGuard-Bereich deaktivieren oder eine gezielte Blacklist-Ausnahme setzen.</span></p><p><span>Eine eigene Shader-Renderunterstützung ist in der hier dokumentierten API nicht enthalten.</span></p><h2><span>20. Einrichtung, Updates und Fehlerbehebung</span></h2><h3><span>Neue Server einrichten</span></h3><p><span>Nach dem ersten Start sollten die erzeugten Configs geprüft werden. Besonders relevant sind Funktionen, die Inhalte entfernen oder Abläufe vorübergehend anhalten:</span></p><ul><li><p><span>Boden-Item-Cleanup.</span></p></li><li><p><span>Entity Cramming Guard.</span></p></li><li><p><span>Item-Bans.</span></p></li><li><p><span>Optionaler älterer TNT Guard.</span></p></li><li><p><span>Pause oder Entladen dauerhaft geladener Chunks.</span></p></li></ul><p><span>Grenzwerte und Ausnahmen lassen sich zunächst in einer Testwelt prüfen. Anschließend können TPS, Tickzeiten und Client-Framezeiten unter typischer Last beobachtet werden.</span></p><h3><span>Aktualisieren</span></h3><ol start="1"><li><p><span>Changelog der passenden Edition lesen.</span></p></li><li><p><span>Minecraft beziehungsweise den Server vollständig beenden.</span></p></li><li><p><span>Welt und Configs sichern.</span></p></li><li><p><span>Die alte JAR aus dem aktiven </span><code><span>mods</span></code><span>-Ordner nehmen.</span></p></li><li><p><span>Die neue passende JAR einsetzen.</span></p></li><li><p><span>Prüfen, dass nur eine FrameGuard-Version aktiv ist.</span></p></li><li><p><span>Starten und Config sowie Log prüfen.</span></p></li><li><p><span>Wichtige Farmen, Lager und Schutzregeln kontrollieren.</span></p></li></ol><p><span>Bestehende Configs müssen nicht grundsätzlich gelöscht werden. Bei Problemen können sie gesichert und außerhalb des aktiven Config-Ordners aufbewahrt werden, bevor neue Standarddateien erzeugt werden.</span></p><h3><span>Häufige Fragen</span></h3><p><strong><span>Minecraft startet nicht</span></strong></p><p><span>Minecraft-Version, Modloader, Java und die verwendete FrameGuard-Datei prüfen. Auch doppelte Moddateien und die erste relevante Fehlermeldung im Log kontrollieren.</span></p><p><strong><span>Das HUD fehlt</span></strong></p><p><span>Clientinstallation, F9-Belegung, </span><code><span>hud_state.hud_enabled</span></code><span>, Position und mögliche Überschneidungen mit anderen HUDs prüfen.</span></p><p><strong><span>TPS zeigt N/A</span></strong></p><p><span>Serverinstallation, TPS-Synchronisierung und empfangenen Serverstatus prüfen.</span></p><p><strong><span>Ressourcenwerte zeigen N/A</span></strong></p><p><span>Ressourcenüberwachung, einzelne Sichtbarkeitsschalter und verfügbare Messverfahren prüfen. Nicht jede Umgebung stellt jeden Wert bereit.</span></p><p><strong><span>Items verschwinden</span></strong></p><p><span>Item-Bans, Cleanup, abgelaufenen Spieler-Drop-Schutz, Entity Cramming und andere Cleanup-Mods prüfen. In Forge zusätzlich die zentralen Ausnahmen kontrollieren.</span></p><p><strong><span>TNT verhält sich unerwartet</span></strong></p><p><span>Zunächst feststellen, ob der alte TNT Guard ausdrücklich freigeschaltet wurde. Anschließend dessen Profil, TPS-Schwelle, Mengenlimit und Fallback prüfen. Auch Überschneidungen mit anderen TNT-Mods berücksichtigen.</span></p><p><strong><span>Chunks erscheinen verzögert</span></strong></p><p><span>Serverlast, neue Weltgenerierung, Sichtweite, Übertragungsbudget und Client-Upload-Budget prüfen. Ein stark reduziertes Budget kann eine Lastspitze glätten und zugleich den sichtbaren Aufbau verlängern.</span></p><p><strong><span>Eine Farm oder Maschine pausiert</span></strong></p><p><span>Die Lastanzeige und </span><code><span>better_worldgen.forced_chunk_relief</span></code><span> prüfen. Eine gezielte Dimensions- oder Mod-Ausnahme kann erforderlich sein.</span></p><p><strong><span>Eine API-Ausnahme wirkt nicht</span></strong></p><p><span>Edition und API-Verfügbarkeit prüfen, Registrierungsresultat auswerten, Nutzerfreigabe und korrekte Registry-ID kontrollieren. Außerdem sicherstellen, dass auf der zuständigen Client- oder Serverseite registriert wurde.</span></p><p><strong><span>Ein Diagnosepaket enthält weniger Daten als erwartet</span></strong></p><p><span>Zusammenfassung in der ZIP, Blacklist, Rohdateischalter und Arbeitsgrenzen prüfen. Ein begrenzter Export ist nicht automatisch fehlgeschlagen.</span></p><p><span>FrameGuard kann bestimmte Lastquellen reduzieren. Der erreichbare Nutzen hängt von Hardware, Welt, Einstellungen und Modkombination ab.</span></p><h2><span>21. Modpacks, Lizenz und Support</span></h2><p><span>FrameGuard wird unter </span><strong><span>All Rights Reserved</span></strong><span> veröffentlicht.</span></p><p><span>Die Nutzung auf privaten und öffentlichen Servern sowie die Einbindung der unveränderten JAR in kostenlose Modpacks ist unter den Lizenzbedingungen erlaubt. Eigene FrameGuard-Konfigurationen dürfen angepasst und weitergegeben werden.</span></p><p><span>Die Mod soll aus der offiziellen Quelle bezogen werden. Unzulässig sind insbesondere der Verkauf der Mod, die Weitergabe veränderter JARs, die unberechtigte Weitergabe ihres Quellcodes oder ihrer Assets und die Ausgabe von FrameGuard als eigenes Werk.</span></p><p><span>Freiwillige Spenden sind zulässig, solange sie nicht Voraussetzung für den Zugang zu FrameGuard beziehungsweise dem kostenlosen Modpack sind. Maßgeblich ist die mit der jeweiligen Veröffentlichung gelieferte Lizenz.</span></p><p><span>Die Nutzung der hier dokumentierten API erfordert keine Veröffentlichung des FrameGuard-Quellcodes und keine Änderung der FrameGuard-JAR.</span></p><p><span>Vor dem Teilen von Diagnosepaketen sollten auch gefilterte Berichte auf persönliche und serverspezifische Informationen geprüft werden.</span></p><h3><span>Offizielle Links</span></h3><ul><li><p><a href="https://www.curseforge.com/minecraft/mc-mods/frameguard"><span>FrameGuard auf CurseForge</span></a></p></li><li><p><a href="https://discord.gg/hH7mPYR9vG"><span>FrameGuard-Discord-Server</span></a></p></li></ul><p><span>Hilfreich für Fehlermeldungen sind die genaue FrameGuard-Ausgabe, Minecraft- und Modloader-Version, betroffene Funktion, eine kurze Anleitung zum Nachstellen und ein vorher geprüftes Diagnosepaket.</span></p></body></html><!--EndFragment-->
+<p><span>Eine gemeinsame Registrierung auf beiden Seiten ist möglich, ersetzt aber keine Datenübertragung zwischen getrennten Installationen.</span></p><h3><span>Früher Dateischutz</span></h3><p><span>API-Ausnahmen gelten erst nach dem Registrierungsaufruf.</span></p><p><span>Soll eine Quelle bereits während früher Startphasen oder bei einem unmittelbar nachgeholten Crash-Export geschützt sein, muss die Regel vorher in der manuellen Blacklist stehen.</span></p><p><span>Die API ersetzt deshalb keine dauerhaft konfigurierte Datenschutzregel.</span></p><h3><span>Integration testen</span></h3><p><span>Mindestens prüfen:</span></p><ol start="1"><li><p><span>Eigene Mod ohne FrameGuard.</span></p></li><li><p><span>Eigene Mod mit einer API-fähigen Forge-Ausgabe.</span></p></li><li><p><span>API vollständig deaktiviert.</span></p></li><li><p><span>Eigene Mod-ID gesperrt oder nicht zugelassen.</span></p></li><li><p><span>Richtige Registry-IDs und Pfadmuster.</span></p></li><li><p><span>Wirkung auf der zuständigen Client- beziehungsweise Serverseite.</span></p></li><li><p><span>Erneute Registrierung nach einem Neustart.</span></p></li><li><p><span>Behandlung aller Registrierungsresultate.</span></p></li></ol><p><span>Die registrierende Mod-ID ist kein kryptografischer Herkunftsnachweis. Mods laufen im selben Java-Prozess. Diese API ist eine kooperative Kompatibilitätsschnittstelle, keine Sicherheits-Sandbox.</span></p><h2><span>17. Offizielle Builds prüfen</span></h2><p><span>Signierte offizielle Forge-Dateien enthalten eine digitale Herkunftssignatur.</span></p><p><span>Das interne Ergebnis erscheint im Log und kann serverseitig abgefragt werden:</span></p><pre><code><span>/frameguard authenticity</span></code></pre><p><span>Für eine unabhängige Prüfung dient der separate Verifier. Er benötigt Java 17 oder neuer und keine laufende Minecraft-Installation.</span></p><p><span>Beispiel für die aktuelle Datei:</span></p><pre><code><span>java -jar frameguard-release-verifier.jar frameguard-0.3.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95</span></code></pre><p><span>Erwartetes erfolgreiches Ergebnis:</span></p><pre><code><span>VERIFIED: Official FrameGuard 0.3.1 Forge build by Nachtvisionar.</span></code></pre><p><span>Der Verifier gehört </span><strong><span>nicht</span></strong><span> in den </span><code><span>mods</span></code><span>-Ordner.</span></p><p><span>Prüfprogramm und erwarteter Fingerabdruck müssen aus einem vertrauenswürdigen offiziellen Kanal stammen.</span></p><p><span>Eine gültige Signatur bestätigt Herkunft und Unverändertheit. Sie garantiert keine Fehlerfreiheit und verhindert weder das Kopieren noch das Dekompilieren einer JAR.</span></p><h2><span>18. Kompatibilität</span></h2><p><span>Mehrere Mods können dieselben Spielbereiche verändern. Besonders relevant sind:</span></p><ul><li><p><span>Explosionen und TNT-Kollisionen.</span></p></li><li><p><span>Item- und XP-Zusammenführung.</span></p></li><li><p><span>Cleanup und Entity-Limits.</span></p></li><li><p><span>Kisten- und Itemrahmendarstellung.</span></p></li><li><p><span>Trichterverarbeitung.</span></p></li><li><p><span>Chunk-Übertragung und Rendering.</span></p></li><li><p><span>Dauerhaft geladene Chunks.</span></p></li></ul><p><span>Bei erkannten Mod-IDs </span><code><span>lithium</span></code><span>, </span><code><span>canary</span></code><span> oder </span><code><span>radium</span></code><span> deaktiviert Forge vorsorglich die überlappenden neuen Explosions- und TNT-Kollisionseingriffe.</span></p><p><span>Damit entfällt auch die über den Explosions-Eingriff eingebundene zusätzliche Drop-Bündelung. Der TNT-Rauchfilter bleibt verfügbar.</span></p><p><span>Diese Erkennung ist keine vollständige Kompatibilitätsgarantie.</span></p><p><span>Bei einem vermuteten Konflikt:</span></p><ol start="1"><li><p><span>Den betroffenen FrameGuard-Bereich deaktivieren.</span></p></li><li><p><span>Verhalten erneut prüfen.</span></p></li><li><p><span>Gegebenenfalls eine gezielte Blacklist-Ausnahme setzen.</span></p></li><li><p><span>Änderungen einzeln testen.</span></p></li></ol><p><span>Eine eigene Shader-Renderunterstützung ist nicht Bestandteil der hier dokumentierten Funktionen oder API.</span></p><h2><span>19. Einrichtung und Updates</span></h2><h3><span>Neue Server einrichten</span></h3><p><span>Nach dem ersten Start besonders sorgfältig prüfen:</span></p><ul><li><p><span>Boden-Item-Cleanup.</span></p></li><li><p><span>Entity Cramming Guard.</span></p></li><li><p><span>Item-Bans.</span></p></li><li><p><span>Optionalen älteren TNT Guard.</span></p></li><li><p><span>Pause oder Entladen dauerhaft geladener Chunks.</span></p></li><li><p><span>Blacklist und API-Freigaben.</span></p></li></ul><p><span>Grenzwerte zuerst in einer Testwelt prüfen. Anschließend TPS, Tickzeiten und Client-Framezeiten unter typischer Last beobachten.</span></p><p><span>Nicht mehrere aggressive Einstellungen gleichzeitig ändern.</span></p><h3><span>Aktualisieren</span></h3><ol start="1"><li><p><span>Changelog der passenden Edition lesen.</span></p></li><li><p><span>Minecraft beziehungsweise Server vollständig beenden.</span></p></li><li><p><span>Welt und Configs sichern.</span></p></li><li><p><span>Alte JAR aus dem aktiven </span><code><span>mods</span></code><span>-Ordner nehmen.</span></p></li><li><p><span>Neue passende JAR einsetzen.</span></p></li><li><p><span>Prüfen, dass nur eine FrameGuard-Version aktiv ist.</span></p></li><li><p><span>Starten und Config sowie Log prüfen.</span></p></li><li><p><span>Wichtige Farmen, Lager und Schutzregeln kontrollieren.</span></p></li></ol><p><span>Bestehende Configs müssen nicht grundsätzlich gelöscht werden.</span></p><p><span>Bei Problemen die Dateien sichern und außerhalb des aktiven Config-Ordners aufbewahren, bevor neue Standarddateien erzeugt werden. Eigene Werte anschließend gezielt übertragen.</span></p><p><span>Forge und NeoForge müssen getrennt aktualisiert werden.</span></p><h2><span>20. Fehlerbehebung</span></h2><h3><span>Minecraft startet nicht</span></h3><p><span>Minecraft-Version, Modloader, Java und Moddatei prüfen. Auch doppelte Dateien und die erste relevante Fehlermeldung im Log kontrollieren.</span></p><h3><span>Das HUD fehlt</span></h3><p><span>Clientinstallation, F9-Belegung, </span><code><span>hud_state.hud_enabled</span></code><span>, Position und mögliche Überschneidungen mit anderen HUDs prüfen.</span></p><h3><span>TPS zeigt N/A</span></h3><p><span>Serverinstallation, TPS-Synchronisierung und empfangenen Serverstatus prüfen.</span></p><h3><span>Ressourcenwerte zeigen N/A</span></h3><p><span>Ressourcenüberwachung, Sichtbarkeitsschalter und verfügbare Messverfahren prüfen. Nicht jede Umgebung stellt jeden Wert bereit.</span></p><h3><span>Items verschwinden</span></h3><p><span>Item-Bans, Cleanup, abgelaufenen Spieler-Drop-Schutz, Entity Cramming und andere Cleanup-Mods prüfen. In Forge zusätzlich die zentralen Ausnahmen kontrollieren.</span></p><h3><span>TNT verhält sich unerwartet</span></h3><p><span>Zunächst prüfen, ob der ältere TNT Guard ausdrücklich freigeschaltet wurde. Danach Profil, TPS-Schwelle, Mengenlimit und Fallback kontrollieren.</span></p><p><span>Bei veränderten Drop-Positionen die Explosions-Drop-Bündelung berücksichtigen.</span></p><h3><span>Chunks erscheinen verzögert</span></h3><p><span>Serverlast, Weltgenerierung, Sichtweite, Übertragungsbudget und Client-Upload-Budget prüfen. Ein sehr kleines Budget kann Lastspitzen glätten, aber den sichtbaren Aufbau verlängern.</span></p><h3><span>Eine Farm oder Maschine pausiert</span></h3><p><code><span>better_worldgen.forced_chunk_relief</span></code><span>, Serverlast, Spielerschutzradius und Ausnahmen prüfen.</span></p><h3><span>Eine Config-Änderung wirkt nicht</span></h3><p><span>Client oder Server vollständig neu starten. Auf richtige Datei, gültige TOML-Struktur und zusätzliche Hauptschalter achten.</span></p><h3><span>Eine API-Ausnahme wirkt nicht</span></h3><p><span>Edition, API-Verfügbarkeit, Registrierungsresultat, Nutzerfreigabe, richtige IDs und zuständige Seite prüfen.</span></p><h3><span>Ein Diagnosepaket enthält weniger Daten als erwartet</span></h3><p><span>Zusammenfassung, Blacklist, Rohdateischalter und Arbeitsgrenzen prüfen. Ein begrenzter Export ist nicht automatisch fehlgeschlagen.</span></p><h3><span>Im Log stehen weiterhin Warnungen</span></h3><p><span>Zwischen FrameGuard-Diagnosen, Warnungen anderer Mods und Meldungen von Minecraft beziehungsweise dem Modloader unterscheiden.</span></p><p><span>Echte Leistungswarnungen werden nicht pauschal unterdrückt. Eine Warnung ist nicht automatisch ein Fehler, sollte bei wiederholten Problemen aber untersucht werden.</span></p><h2><span>21. Modpacks, Lizenz und Support</span></h2><p><span>FrameGuard wird unter </span><strong><span>All Rights Reserved</span></strong><span> veröffentlicht.</span></p><p><span>Unter den Lizenzbedingungen erlaubt sind:</span></p><ul><li><p><span>Nutzung auf privaten und öffentlichen Servern.</span></p></li><li><p><span>Einbindung der unveränderten JAR in kostenlose Modpacks.</span></p></li><li><p><span>Anpassung und Weitergabe von FrameGuard-Konfigurationen.</span></p></li><li><p><span>Freiwillige Spenden, sofern sie keine Voraussetzung für den Zugang sind.</span></p></li></ul><p><span>Nicht erlaubt sind insbesondere:</span></p><ul><li><p><span>Verkauf von FrameGuard oder veränderten Versionen.</span></p></li><li><p><span>Weitergabe veränderter FrameGuard-JARs.</span></p></li><li><p><span>Unberechtigte Veröffentlichung oder Weitergabe des Quellcodes beziehungsweise seiner Assets.</span></p></li><li><p><span>Ausgabe von FrameGuard als eigenes Werk.</span></p></li></ul><p><span>Die Mod soll aus der offiziellen Quelle bezogen werden. Maßgeblich ist die mit der jeweiligen Veröffentlichung gelieferte Lizenz.</span></p><p><span>Die dokumentierte API kann verwendet werden, ohne den FrameGuard-Quellcode zu veröffentlichen oder die FrameGuard-JAR zu verändern.</span></p><p><span>Vor dem Teilen von Diagnosepaketen auch gefilterte Berichte auf persönliche und serverspezifische Informationen prüfen.</span></p><h3><span>Offizielle Links</span></h3><ul><li><p><a href="https://www.curseforge.com/minecraft/mc-mods/frameguard"><span>FrameGuard auf CurseForge</span></a></p></li><li><p><a href="https://discord.gg/hH7mPYR9vG"><span>FrameGuard-Discord-Server</span></a></p></li></ul><p><span>Hilfreich für Fehlermeldungen sind:</span></p><ul><li><p><span>Genaue FrameGuard-Ausgabe.</span></p></li><li><p><span>Minecraft- und Modloader-Version.</span></p></li><li><p><span>Betroffene Funktion.</span></p></li><li><p><span>Kurze Anleitung zum Nachstellen.</span></p></li><li><p><span>Relevante Einstellungen.</span></p></li><li><p><span>Ein vor dem Teilen geprüftes Diagnosepaket.</span></p></li></ul></body></html><!--EndFragment-->
 </body>
 </html># FrameGuard Wiki
 
-FrameGuard ist eine konfigurierbare Performance-, Schutz-, Überwachungs- und Diagnose-Mod für Minecraft. Sie verbindet Optimierungen für typische Lastquellen mit Anzeigen und Werkzeugen, die Spielern und Serverbetreibern bei der Ursachenanalyse helfen.
+## 1. Übersicht
 
-FrameGuard eignet sich unter anderem für große Modpacks, Survival- und Citybuild-Server, technische Welten, Farmen und Server mit vielen Items, Erfahrungskugeln, TNT oder dauerhaft geladenen Chunks.
+**FrameGuard** ist eine konfigurierbare Performance-, Schutz-, Überwachungs- und Diagnose-Mod für Minecraft.
 
-Die einzelnen Bereiche besitzen eigene Einstellungen. So lässt sich FrameGuard an das jeweilige Modpack und Serverkonzept anpassen.
+Die Mod verbindet Optimierungen für typische Lastquellen mit einem Performance-HUD und Werkzeugen zur Fehleranalyse. Sie eignet sich insbesondere für größere Modpacks, technische Welten, Lager, Farmen sowie Survival- und Citybuild-Server.
 
-## 1. Unterstützte Editionen
+FrameGuard kann ausgewählte unnötige Berechnungen und Darstellungsarbeit reduzieren. Sie kann jedoch nicht jede Lag-Ursache beseitigen und garantiert kein dauerhaft ruckelfreies Minecraft. Der erreichbare Nutzen hängt unter anderem von Hardware, Welt, Einstellungen und anderen Mods ab.
 
-FrameGuard wird als getrennte Datei für Forge und NeoForge angeboten.
+Die einzelnen Systeme lassen sich getrennt konfigurieren. Dadurch können Spieler und Serverbetreiber die benötigten Funktionen auswählen und mögliche Konfliktbereiche gezielt deaktivieren.
 
-| Edition | Dokumentierter Stand | Minecraft | Modloader | Java |
+## 2. Unterstützte Editionen
+
+FrameGuard wird als getrennte Forge- und NeoForge-Datei angeboten.
+
+**Dokumentationsstand: 9. Oktober 2026.**
+
+| Edition | Dokumentierter Modstand | Minecraft | Mindestversion des Modloaders | Java |
 | --- | --- | --- | --- | --- |
-| Forge | 0.3.0 | 1.20.1 | Forge 47.4.20 oder neuer, passend zu Minecraft 1.20.1 | 17 |
-| NeoForge | 0.2.0 | 1.21.1 | NeoForge 21.1.230 oder neuer innerhalb der passenden Minecraft-Version | 21 |
-
-**Stand dieser Dokumentation: 4. Oktober 2026.**
+| Forge | 0.3.1 | 1.20.1 | Forge 47.4.20 oder neuer, passend zu Minecraft 1.20.1 | 17 |
+| NeoForge | 0.2.0 | 1.21.1 | NeoForge 21.1.230 oder neuer, passend zu Minecraft 1.21.1 | 21 |
 
 Verwende immer die Datei für deine Minecraft-Version und deinen Modloader. Installiere pro Minecraft-Instanz nur eine passende FrameGuard-Datei.
 
 ### Unterschiede zwischen den Editionen
 
-Der NeoForge-Port ist noch nicht auf dem Funktionsstand von Forge 0.3.0.
+Der NeoForge-Port besitzt derzeit noch nicht sämtliche zusätzlichen Funktionen der Forge-Ausgabe.
 
-| Bereich | Forge 0.3.0 | NeoForge 0.2.0 |
+| Bereich | Forge | NeoForge |
 | --- | --- | --- |
-| Performance-HUD, FPS-Begrenzung für Menüs und Hintergrund | Vorhanden | Vorhanden |
+| Performance-HUD und Ressourcenanzeigen | Vorhanden | Vorhanden |
 | Entity Render Guard | Vorhanden | Vorhanden |
 | XP- und Boden-Item-Zusammenführung | Vorhanden | Vorhanden |
-| Boden-Item-Cleanup, Entity Cramming Guard, Item-Bans | Vorhanden | Vorhanden |
-| Grundlegende Chunk- und Lastdiagnosen | Vorhanden | Vorhanden |
-| Manueller Diagnoseexport und automatischer Crash-Export | Vorhanden | Vorhanden, mit älterem Exportverhalten |
+| Boden-Item-Cleanup, Entity Cramming Guard und Item-Bans | Vorhanden | Vorhanden |
+| TPS-Synchronisierung und grundlegende Lastdiagnosen | Vorhanden | Vorhanden |
+| Manueller Diagnoseexport und automatischer Crash-Export | Vorhanden | Vorhanden, mit älterer Verarbeitung |
 | Zentrale Blacklist und öffentliche Blacklist-API | Vorhanden | Noch nicht vorhanden |
-| Erweiterte TNT- und Explosionsoptimierung | Vorhanden | Noch nicht vorhanden |
+| Erweiterte TNT- und Explosionsoptimierungen | Vorhanden | Noch nicht vorhanden |
 | Einstellbare TNT-Rauchreduzierung | Vorhanden | Noch nicht vorhanden |
-| Statische Kistendarstellung, Itemrahmen-Bündelung, Trichter-Ruhemodus | Vorhanden | Noch nicht vorhanden |
+| Statische Kistendarstellung und Itemrahmen-Bündelung | Vorhanden | Noch nicht vorhanden |
+| Trichter-Ruhemodus | Vorhanden | Noch nicht vorhanden |
 | Adaptive Chunk-Laststeuerung und priorisierte Übertragung | Vorhanden | Noch nicht vorhanden |
-| Client-Budget für Chunk-Darstellung | Vorhanden | Noch nicht vorhanden |
+| Client-Budget für Chunk-Geometrie-Uploads | Vorhanden | Noch nicht vorhanden |
 | Entlastung dauerhaft geladener Chunks | Vorhanden | Noch nicht vorhanden |
-| Detaillierte Zuordnung langsamer Generierungsschritte | Vorhanden | Noch nicht vorhanden |
+| Detaillierte Generierungsdiagnose | Vorhanden | Noch nicht vorhanden |
 | Gefilterter Standardexport mit zusätzlichen Datenschutz- und Arbeitsgrenzen | Vorhanden | Noch nicht vorhanden |
-| Signierte offizielle Builds und unabhängige Echtheitsprüfung | Für die signierte Forge-Veröffentlichung vorhanden | Hier nicht als verfügbar dokumentiert |
+| Signierte offizielle Builds und unabhängige Herkunftsprüfung | Für signierte Forge-Dateien vorhanden | Hier nicht als verfügbar dokumentiert |
 
-Abschnitte mit dem Hinweis **„Forge 0.3.0“** gelten ausschließlich für diese Ausgabe. Die beschriebenen APIs dürfen nicht für NeoForge 0.2.0 vorausgesetzt werden.
+Abschnitte mit dem Hinweis **„Nur Forge“** dürfen nicht für den derzeitigen NeoForge-Port vorausgesetzt werden.
 
-## 2. Installation und Einsatz
+## 3. Installation und Einsatz
 
 ### Nur auf dem Client
 
-Eine reine Clientinstallation stellt die lokalen Funktionen bereit, beispielsweise:
+Eine reine Clientinstallation stellt die lokalen Funktionen bereit:
 
 - Performance-HUD und Ressourcenanzeigen.
-- FPS-Begrenzung für Menüs und Hintergrundbetrieb.
 - Entity Render Guard.
+- Client-Konfigurationsoberfläche.
 - Diagnoseexport.
-- In Forge 0.3.0 zusätzlich TNT-Rauchfilter, optimierte Lagerdarstellung und das Budget für Chunk-Darstellung.
+- In Forge zusätzlich TNT-Rauchfilter, optimierte Lagerdarstellung und Chunk-Upload-Budget.
 
-Serverseitige Optimierungen benötigen FrameGuard auf dem Server.
+Serverseitige Optimierungen funktionieren nur, wenn FrameGuard auch auf dem Server installiert ist.
 
 ### Nur auf dem Server
 
-Eine Serverinstallation ermöglicht die serverseitigen Optimierungen und Schutzsysteme. Dazu gehören beispielsweise XP- und Item-Zusammenführung, Cleanup, Item-Bans und die für die jeweilige Edition verfügbaren Lastdiagnosen.
+Eine Serverinstallation ermöglicht die serverseitigen Optimierungs- und Schutzsysteme der jeweiligen Edition.
 
-FrameGuard ist über die Netzwerkverbindung optional. Spieler benötigen die Mod nicht allein deshalb auf ihrem Client, weil sie auf einem Server installiert ist.
+Spieler benötigen FrameGuard nicht allein deshalb auf ihrem Client, weil die Mod auf dem Server installiert ist. FrameGuard ist über die Netzwerkverbindung optional.
 
 ### Auf Client und Server
 
-Sind beide Seiten ausgestattet, stehen die jeweiligen lokalen Funktionen zur Verfügung. Der Server kann außerdem seinen FrameGuard-Status und TPS-Werte an den Client übertragen.
+Sind beide Seiten ausgestattet, stehen die jeweiligen Funktionen zur Verfügung. Zusätzlich kann der Server seinen FrameGuard-Status und seine TPS-Werte an den Client übertragen.
 
-Die Client- und Serverinstallation sollte jeweils zur gleichen Minecraft- und Modloader-Umgebung passen.
+Client und Server müssen zur gleichen Minecraft- und Modloader-Umgebung passen.
 
 ### Einzelspieler
 
-Im Einzelspieler laufen Client und integrierter Server im selben Spielprozess. Dadurch können sowohl Clientfunktionen als auch serverseitige Systeme wirksam sein.
+Im Einzelspieler laufen Client und integrierter Server im selben Spielprozess. Deshalb können sowohl Clientfunktionen als auch serverseitige Systeme wirksam sein.
 
 ### Installationsschritte
 
-1. Die passende Minecraft-, Modloader- und Java-Version bereitstellen.
+1. Passende Minecraft-, Modloader- und Java-Version bereitstellen.
 2. Minecraft beziehungsweise den Server vollständig beenden.
 3. Die passende FrameGuard-JAR in den Ordner `mods` legen.
-4. Prüfen, dass dort nur eine FrameGuard-Version aktiv ist.
+4. Prüfen, dass nur eine FrameGuard-Version aktiv ist.
 5. Minecraft beziehungsweise den Server starten.
-6. Die erzeugten Konfigurationsdateien und das Log prüfen.
+6. Erzeugte Konfigurationsdateien und Log prüfen.
 
-## 3. Konfigurationsdateien
+## 4. Konfigurationsdateien
 
-Die Einstellungen befinden sich im Minecraft-Spielordner unter:
+Die Einstellungen befinden sich im Spiel- beziehungsweise Serverordner unter:
 
 ```text
 config/frameguard/frameguard-client.toml
 config/frameguard/frameguard-server.toml
 ```
 
-Forge 0.3.0 verwendet zusätzlich:
+Forge verwendet zusätzlich:
 
 ```text
 config/frameguard/frameguard-blacklist.toml
@@ -110,38 +115,51 @@ config/frameguard/frameguard-blacklist.toml
 
 | Datei | Zuständigkeit |
 | --- | --- |
-| `frameguard-client.toml` | HUD, lokale Darstellung, FPS-Verhalten und Clientdiagnose |
+| `frameguard-client.toml` | HUD, lokale Darstellung und Clientdiagnose |
 | `frameguard-server.toml` | Serverseitige Optimierungen, Schutzsysteme, Befehle und Laststeuerung |
-| `frameguard-blacklist.toml` | Ausnahmen und Freigaben für die Blacklist-API; Forge 0.3.0 |
+| `frameguard-blacklist.toml` | Ausnahmen und Freigaben für die Blacklist-API; nur Forge |
 
-Die Serverdatei liegt im allgemeinen Config-Ordner der jeweiligen Installation. Sie ist nicht ausschließlich an einen einzelnen Weltordner gebunden.
+Die Serverdatei liegt im allgemeinen Config-Ordner der Installation. Sie ist nicht ausschließlich an einen einzelnen Weltordner gebunden.
 
-Client und Server besitzen ihre eigenen Dateien. Die zentrale Blacklist ist ebenfalls lokal: Die Blacklist eines dedizierten Servers wird nicht automatisch auf die Clients übertragen.
+Client und Server besitzen eigene lokale Einstellungen. Die Blacklist eines dedizierten Servers wird nicht automatisch auf Clients übertragen.
 
-### Einstellungen ändern
+### Manuelle Änderungen
 
 Für eine verlässliche manuelle Änderung:
 
-1. Minecraft oder den Server beenden.
+1. Minecraft oder den Server vollständig beenden.
 2. Die vorhandene Config sichern.
 3. Gewünschte Werte bearbeiten.
-4. Minecraft oder den Server neu starten.
-5. Im Log auf ungültige Werte achten.
+4. Datei speichern.
+5. Minecraft oder den Server neu starten.
+6. Im Log auf ungültige Werte oder Ladefehler achten.
 
-Mehrere Einstellungen unterstützen ein Neuladen. Ein Neustart stellt jedoch sicher, dass auch startabhängige Entscheidungen berücksichtigt werden.
+Ein automatisches Neuladen extern bearbeiteter oder ersetzter Config-Dateien während des Spiels wird nicht zugesichert.
 
-Die Konfigurationsoberfläche im Modmenü bietet ausgewählte Client-Einstellungen. Die TOML-Dateien enthalten auch Optionen, die nicht als Schaltfläche im Menü angeboten werden.
+### Änderungen über das Modmenü
+
+Die Konfigurationsoberfläche bietet ausgewählte Einstellungen. Weitere Optionen stehen in den TOML-Dateien.
+
+In der aktuellen Forge-Ausgabe:
+
+- Werden nur tatsächlich bearbeitete Werte gespeichert.
+- Bleiben zwischenzeitliche Änderungen anderer Werte erhalten.
+- Wird ein Konflikt gemeldet, wenn dasselbe Feld außerhalb des Menüs verändert wurde.
+- Werden ungültige Eingaben nicht übernommen.
+- Werden erfolgreich gespeicherte Menüänderungen direkt angewendet.
+
+Bei einer Konfliktmeldung das Menü erneut öffnen und die aktuellen Werte prüfen.
 
 ### Hauptschalter und Profile
 
-Der Clientbereich besitzt den Hauptschalter:
+Clientseitige Performancefunktionen verwenden:
 
 ```toml
 [performance.client]
 enabled = true
 ```
 
-Der Serverbereich verwendet:
+Serverseitige Performancefunktionen verwenden:
 
 ```toml
 [performance]
@@ -149,27 +167,43 @@ enabled = true
 profile = "balanced"
 ```
 
-Verfügbare Profilnamen sind `off`, `safe`, `balanced` und `aggressive`.
+Verfügbare Profile:
 
-Profile werden von bestimmten Systemen ausgewertet und ersetzen keine Prüfung der einzelnen Einstellungen. Insbesondere ist `profile = "off"` kein allgemeiner Ausschalter für die gesamte Mod.
+- `off`
+- `safe`
+- `balanced`
+- `aggressive`
 
-Better WorldGen, Item-Bans, TPS-Synchronisierung und Diagnosefunktionen besitzen zusätzliche eigene Schalter. Wer einen Bereich vollständig deaktivieren möchte, verwendet dessen zuständige Einstellung.
+In der aktuellen Forge-Ausgabe deaktivieren der Server-Hauptschalter beziehungsweise das Profil `off` auch die angebundenen Worldgen-Optimierungen, beispielsweise die zusätzliche Chunk-Sendeplanung und Forced-Chunk-Entlastung.
 
-## 4. Client-HUD und Messwerte
+Vorhandene Chunk-Pausen werden beim Abschalten der zuständigen Steuerung aufgehoben.
+
+**Das Profil `off` schaltet nicht die gesamte Mod aus.** Item-Bans, TPS-Synchronisierung, HUD und Diagnosefunktionen besitzen eigene Einstellungen.
+
+Profile ersetzen außerdem nicht die Prüfung der einzelnen Grenzwerte.
+
+## 5. Performance-HUD
 
 ### Anzeigemodi
 
-| Modus | Angezeigte Informationen |
+| Modus | Informationen |
 | --- | --- |
 | Normal | FPS, aktuelle Framezeit, Ping und FrameGuard-Serverstatus |
 | Advanced | Zusätzlich TPS, durchschnittliche Framezeit, P99, maximale Framezeit und 1% Low FPS |
 | Debug | Zusätzlich verfügbare RAM-, CPU- und GPU-Informationen |
 
-Die sichtbaren Werte, Position, Zeilenabstände, Textschatten, Aktualisierungsintervalle und Warnfarben sind konfigurierbar.
+Konfigurierbar sind unter anderem:
 
-### Tasten
+- Sichtbare Werte.
+- Position und Zeilenabstände.
+- Textschatten.
+- Aktualisierungsintervalle.
+- Warnschwellen und Farben.
+- Anzeige nicht verfügbarer Werte.
 
-| Standardtaste | Funktion |
+### Standardtasten
+
+| Taste | Funktion |
 | --- | --- |
 | F9 | HUD ein- oder ausschalten |
 | F10 | Zwischen Normal, Advanced und Debug wechseln |
@@ -177,82 +211,78 @@ Die sichtbaren Werte, Position, Zeilenabstände, Textschatten, Aktualisierungsin
 
 Die Tasten lassen sich über die Minecraft-Steuerung ändern.
 
-Beim Betreten oder Verlassen einer Welt können die Messungen entsprechend der Sitzungseinstellungen automatisch zurückgesetzt werden.
+Sitzungseinstellungen können Messungen beim Betreten oder Verlassen einer Welt automatisch zurücksetzen.
 
-### Bedeutung der Werte
+### Bedeutung der Messwerte
 
-**FPS** zeigen die dargestellten Bilder pro Sekunde. Hohe FPS allein schließen kurze Ruckler nicht aus.
+**FPS:** Dargestellte Bilder pro Sekunde. Hohe FPS allein schließen kurze Ruckler nicht aus.
 
-**Framezeit** beschreibt die Zeit zwischen aufeinanderfolgenden erfassten Bildern. Einzelne hohe Werte machen Ruckler sichtbar.
+**Framezeit:** Zeit zwischen aufeinanderfolgenden erfassten Bildern. Einzelne hohe Werte können sichtbare Ruckler erklären.
 
-**Avg** ist die durchschnittliche Framezeit im aktuellen Messfenster.
+**Avg:** Durchschnittliche Framezeit im aktuellen Messfenster.
 
-**P99** ist das 99. Perzentil der Framezeiten. Es beschreibt den langsamen Rand der erfassten Bilder.
+**P99:** Das 99. Perzentil der Framezeiten. Es beschreibt den langsamen Rand der erfassten Bilder.
 
-**Max** ist die höchste Framezeit im aktuellen Messfenster. In Forge 0.3.0 ist dies kein unbegrenzt gespeicherter Höchstwert seit Spielstart.
+**Max:** Höchste Framezeit im aktuellen Messfenster, nicht ein unbegrenzt gespeicherter Höchstwert seit Spielstart.
 
-**1% Low** wird in der aktuellen Forge-Implementierung aus der P99-Framezeit berechnet:
+**1% Low:** In der aktuellen Forge-Implementierung wird dieser Wert aus der P99-Framezeit berechnet:
 
 ```text
 1% Low FPS = 1000 / P99-Framezeit in Millisekunden
 ```
 
-Das ist eine aus dem Perzentil abgeleitete Anzeige, kein gesondert berechneter Durchschnitt aller langsamsten ein Prozent der Bilder.
+Das ist eine aus dem Perzentil abgeleitete Anzeige, kein gesonderter Durchschnitt sämtlicher langsamster ein Prozent der Bilder.
 
 Die Forge-Framezeitstatistik verwendet ein gleitendes Fenster von bis zu 600 Messungen. Seine zeitliche Länge hängt von der Bildrate ab.
 
-**Ping** beschreibt die Verzögerung der Verbindung zum Server. Ein hoher Ping und niedrige Server-TPS sind unterschiedliche Probleme.
+**Ping:** Verzögerung der Verbindung zum Server. Ein hoher Ping und niedrige Server-TPS sind unterschiedliche Probleme.
 
-**TPS** beschreibt die Server-Tickrate. Für die FrameGuard-Anzeige benötigt der Server FrameGuard und eine aktivierte TPS-Synchronisierung. Minecraft strebt normalerweise 20 TPS an.
+**TPS:** Server-Tickrate. Minecraft strebt normalerweise 20 TPS an. Für den FrameGuard-Wert benötigt der Server FrameGuard und eine aktivierte TPS-Synchronisierung.
 
-**N/A** bedeutet, dass kein verwendbarer Wert vorliegt. Ressourcenwerte hängen von Betriebssystem, Java-Umgebung, Hardware und den erlaubten Messverfahren ab. Optionale System-Fallbacks können einen anderen Umfang als eine reine Minecraft-Prozessmessung haben.
+**N/A:** Es liegt kein verwendbarer Messwert vor. Ressourcenwerte hängen von Betriebssystem, Java, Hardware und den erlaubten Messverfahren ab.
 
-## 5. FPS-Begrenzung für Menüs und Hintergrund
+### Keine zusätzliche aktive FPS-Begrenzung dokumentiert
 
-FrameGuard kann die Bildrate reduzieren, wenn Minecraft im Hintergrund läuft oder ein Bildschirm beziehungsweise Menü geöffnet ist.
+Ältere Config-Schlüssel oder vorhandene Klassen für Menü- und Hintergrund-FPS sind kein Nachweis einer aktiven Funktion.
 
-Die Einstellungen befinden sich unter:
+In den hier geprüften Editionen ist der entsprechende FPS-Limit-Eingriff nicht angebunden. Diese Wiki bewirbt deshalb keine eigene wirksame Menü-, Hintergrund- oder Unlimited-FPS-Steuerung.
 
-```toml
-[fps_control]
-enabled = true
-background_fps = 30
-menu_fps = 60
-```
-
-Im normalen Spiel ohne geöffnetes Menü bleibt die reguläre Minecraft-FPS-Einstellung maßgeblich. Der FPS-Regler in den Minecraft-Optionen wird nicht durch den Menüwert überschrieben.
-
-Der ältere Schlüssel `unlimited_ingame` ist kein aktiver Schalter, mit dem FrameGuard unbegrenzte Ingame-FPS erzwingt.
+Die normalen Minecraft-FPS-Einstellungen bleiben maßgeblich.
 
 ## 6. Entity Render Guard
 
-Der Entity Render Guard kann weiter entfernte lebende Entities ausblenden, wenn die erfasste Entitymenge den konfigurierten Schwellenwert überschreitet.
+Der Entity Render Guard kann weiter entfernte lebende Entities ausblenden, wenn die erfasste Entitymenge den eingestellten Schwellenwert überschreitet.
 
-Er arbeitet ausschließlich an der Darstellung auf dem eigenen Client. Die betroffenen Entities bleiben in der Welt vorhanden.
+Er verändert ausschließlich die Darstellung auf dem eigenen Client:
+
+- Keine Löschung von Entities.
+- Keine Änderung ihrer KI.
+- Keine Änderung von Lebenspunkten.
+- Keine Veränderung der serverseitigen Speicherung.
 
 Konfigurierbar sind unter anderem:
 
-- Aktivierung.
-- Schwellenwert für die erfasste Entitymenge.
-- Entfernung, innerhalb derer Entities nicht durch diesen Guard ausgeblendet werden.
-- Ausnahmen für Spieler, benannte und gezähmte Entities.
+- Aktivierung und Schwellenwert.
+- Entfernung, innerhalb derer Entities geschützt bleiben.
+- Ausnahmen für Spieler.
+- Ausnahmen für benannte und gezähmte Entities.
 - Ausnahmen für Enderdrachen und Wither.
 
-In Forge 0.3.0 können zusätzliche Entitytypen und Namespaces über die zentrale Blacklist oder API geschützt werden.
+Forge unterstützt zusätzliche Typ- und Namespace-Ausnahmen über die zentrale Blacklist und API.
 
-**„Immer darstellen“ bedeutet hier:** FrameGuard blendet diese Entity nicht durch seinen Render Guard aus. Minecraft muss sie weiterhin geladen haben und grundsätzlich darstellen. Die Ausnahme erzwingt keine Darstellung außerhalb der normalen Reichweite und übergeht keine anderen Mods.
+**„Immer darstellen“ bedeutet:** FrameGuard blendet diesen Typ nicht durch seinen Render Guard aus. Minecraft muss die Entity weiterhin geladen haben und grundsätzlich darstellen. Die Ausnahme lädt keine entfernten Entities und übergeht keine anderen Rendering-Mods.
 
 ## 7. Kisten, Itemrahmen und Trichter
 
-**Verfügbar in Forge 0.3.0.**
+**Nur Forge.**
 
-### Kisten
+### Statische Kistendarstellung
 
-Geschlossene unterstützte Vanilla-Kisten werden als statische Geometrie in der Chunk-Darstellung verarbeitet. Beim Öffnen und Schließen verwendet die betroffene Kiste wieder die animierte Darstellung.
+Geschlossene unterstützte Vanilla-Kisten werden als statische Geometrie in der Chunk-Darstellung verarbeitet.
 
-Die eigentlichen Block-Entities und Inventare bleiben erhalten. FrameGuard ersetzt die Kiste nicht durch einen anderen Block und entfernt keine gespeicherten Inhalte.
+Beim Öffnen und Schließen verwendet die betroffene Kiste wieder die animierte Darstellung. Unterstützt werden normale Truhen, Redstone-Truhen und Endertruhen.
 
-Wichtige Einstellungen:
+Die Block-Entities und Inventare bleiben erhalten. FrameGuard ersetzt die Kiste nicht durch einen anderen Block und entfernt keine Inhalte.
 
 ```toml
 [performance.client.static_storage_rendering]
@@ -260,13 +290,13 @@ static_chests = true
 animate_active_chests = true
 ```
 
-Mit `animate_active_chests = false` bleibt die Darstellung auch beim geöffneten Inventar statisch.
+Mit `animate_active_chests = false` bleibt die Darstellung auch während eines geöffneten Inventars statisch.
 
-### Itemrahmen
+### Itemrahmen-Bündelung
 
-Geeignete Vanilla-Itemrahmen und ihre Inhalte können zu gemeinsamen Darstellungsgruppen zusammengefasst werden.
+Geeignete normale und leuchtende Vanilla-Itemrahmen können in gemeinsamen Darstellungsgruppen verarbeitet werden.
 
-Die Entity bleibt für Interaktionen, Speicherung und Spielmechaniken bestehen. Änderungen an Inhalt, Drehung oder Beleuchtung werden regelmäßig überprüft.
+Die eigentlichen Entities bleiben für Interaktionen, Rotation, Redstone und Speicherung bestehen.
 
 ```toml
 [performance.client.static_storage_rendering]
@@ -276,15 +306,17 @@ vanilla_renderer_for_maps = true
 vanilla_renderer_for_modded_items = true
 ```
 
-Dynamische Inhalte benötigen besondere Behandlung. Karten und Mod-Items verwenden standardmäßig den normalen Renderer; auch weitere ungeeignete Darstellungen fallen auf die normale Verarbeitung zurück.
+Änderungen an Inhalt, Rotation oder Beleuchtung werden regelmäßig überprüft.
 
-Die Blacklist kann bestimmte dargestellte Items ausdrücklich von der Bündelung ausnehmen.
+Karten und Mod-Items verwenden standardmäßig den normalen Renderer. Weitere nicht geeignete Inhalte können ebenfalls auf die normale Darstellung zurückfallen.
 
-### Trichter
+Blacklist und API können bestimmte Inhalte ausdrücklich vom gebündelten Renderer ausnehmen.
 
-Trichter können nach wiederholt erfolglosen Transferprüfungen vorübergehend in einen Ruhemodus wechseln.
+### Trichter-Ruhemodus
 
-Inventaränderungen, Itemkontakte und Redstone-Änderungen können sie wieder aufwecken. Zusätzlich erfolgt eine regelmäßige Sicherheitsprüfung.
+Trichter, die wiederholt keine erfolgreiche Übertragung durchführen, können zwischen Prüfungen schlafen.
+
+Inventaränderungen, Itemkontakt und Redstone-Änderungen können sie wecken. Zusätzlich gibt es regelmäßige Sicherheitsprüfungen.
 
 ```toml
 [performance.server.hopper_optimizer]
@@ -292,52 +324,40 @@ enabled = true
 idle_checks_before_sleep = 8
 safety_poll_interval_ticks = 20
 vanilla_inventories_only = true
-debug_logging = false
 ```
 
-Die Standardeinstellung beschränkt den Ruhemodus auf geeignete Situationen mit Vanilla-Inventaren. Bei Änderungen ohne normales Wecksignal kann die nächste Prüfung erst beim Sicherheitsintervall erfolgen.
-
-Block-Entity-Ausnahmen lassen sich über die zentrale Blacklist einrichten.
+Die Beschränkung auf angrenzende Vanilla-Inventare ist eine Kompatibilitätsmaßnahme. Beim Einsatz mit technischen Mods sollten Transferverhalten und Ausnahmen geprüft werden.
 
 ## 8. TNT und Explosionen
 
-### Berechnungsoptimierung
+### Berechnungsoptimierungen
 
-**Verfügbar in Forge 0.3.0.**
+**Nur Forge.**
 
-FrameGuard optimiert unter anderem:
+FrameGuard kann bei geeignetem Vanilla-TNT unter anderem:
 
-- Wiederholte Chunkzugriffe bei Explosionsberechnungen.
-- Zugriffe während der Deckungsprüfung für Entities.
-- Kurzlebige Berechnungsobjekte.
-- Chunkzugriffe bei TNT-Kollisionsprüfungen.
+- Chunk-Zugriffe innerhalb einer Explosion wiederverwenden.
+- Temporäre Objektzuweisungen reduzieren.
+- Die Verarbeitung von Explosions-Sichtschutztests optimieren.
+- Chunk-Zugriffe innerhalb eines TNT-Kollisionsdurchlaufs wiederverwenden.
 
-Die Berechnungen verwenden weiterhin aktuelle Weltzustände. Frühere Explosionsergebnisse werden nicht pauschal auf spätere Explosionen übertragen.
+Die Optimierungen überspringen nicht absichtlich Bewegung, Zündschnur- oder Wasserupdates und verschieben Explosionen nicht auf spätere Ticks.
 
-Die Einstellungen befinden sich unter:
+Wichtige Einstellungen stehen unter:
 
 ```text
 performance.server.tnt_optimization
 ```
 
-Zu den Schaltern gehören:
+Die neuen TNT-Bewegungs- und Explosionsstrahl-Eingriffe setzen geeignetes Vanilla-TNT voraus. Modifizierte TNT-Unterklassen werden nicht pauschal wie Vanilla-TNT behandelt.
 
-| Einstellung | Standard |
-| --- | --- |
-| `enabled` | `true` |
-| `block_access_cache` | `true` |
-| `exposure_optimization` | `true` |
-| `reduce_allocations` | `true` |
-| `movement_chunk_cache` | `true` |
-| `max_cached_positions` | `8192` |
-| `vanilla_only` | `true` |
-| `allow_legacy_ignition_limits` | `false` |
+### Explosions-Drops vor dem Spawnen bündeln
 
-Diese Optimierung arbeitet ohne eine zusätzliche feste Begrenzung der TNT-Anzahl durch den alten Zündschutz.
+**Nur Forge.**
 
-### Explosions-Drops vor dem Erzeugen zusammenfassen
+Kompatible normale Block-Drops können innerhalb einer Explosion gesammelt und zusammengeführt werden, bevor Item-Entities entstehen.
 
-Passende Drops werden bereits gesammelt, bevor daraus einzelne Item-Entities entstehen.
+Loot-Tabellen, Explosionsverfall und Block-Rückrufe bleiben Bestandteil der Verarbeitung. Inhalte von Kisten und eigene, durch Blöcke erzeugte Entities behalten ihre separate Verarbeitung.
 
 ```toml
 [performance.server.explosion_drops]
@@ -346,15 +366,15 @@ tnt_only = false
 max_stack_size = 64
 ```
 
-Itemtyp und zusätzliche Daten müssen zusammenpassen. Das jeweilige Itemlimit begrenzt die Stapelgröße zusätzlich.
+Die maximale Stapelgröße wird zusätzlich durch das normale Stacklimit des jeweiligen Items begrenzt.
 
-Die Kompatibilitätseinstellungen und Blacklist-Ausnahmen bestimmen, welche Drops für die erweiterte Bündelung geeignet sind. Ausgenommene Drops werden weiterhin nach der ursprünglichen Verarbeitung behandelt.
+Die Bündelung kann die Zahl gespawnter Item-Entities reduzieren. Größere Sammelstapel können zugleich verändern, an welcher Stelle innerhalb der Explosion einzelne Drops liegen.
 
-Diese Funktion unterscheidet sich von der Zusammenführung bereits auf dem Boden liegender Items.
+Jede Explosion sammelt getrennt. Blacklist-Ausnahmen können Items von dieser Bündelung ausnehmen.
 
-### TNT-Rauch
+### TNT-Rauch reduzieren
 
-Der Client kann die Anzahl neu erzeugter TNT-Rauchpartikel anhand von Dichte und Entfernung reduzieren.
+**Nur Forge, clientseitig.**
 
 ```toml
 [performance.client.tnt_smoke]
@@ -369,80 +389,77 @@ far_interval_ticks = 8
 ```
 
 - Das Dichtebudget reduziert stark überlappenden Rauch.
-- Das Gesamtbudget begrenzt neue TNT-Rauchpartikel pro Tick.
-- Die Entfernungsintervalle reduzieren die Häufigkeit weiter entfernter Emissionen.
+- Das Gesamtbudget begrenzt neue TNT-Rauchpartikel pro Client-Tick.
+- Entfernungsintervalle reduzieren weiter entfernte Emissionen.
 - `0` deaktiviert das jeweilige Mengenlimit.
 - Ein Entfernungsintervall von `1` deaktiviert die entsprechende zeitliche Ausdünnung.
 
-Der Filter betrifft TNT-Rauch und ist kein allgemeiner Filter für sämtliche Partikel anderer Mods.
+Der Filter betrifft Rauch von gezündetem TNT, nicht sämtliche Partikel anderer Mods.
 
 ### Optionaler älterer TNT Guard
 
-Der frühere TNT Guard ist weiterhin vorhanden. Er kann abhängig von Profil, TPS und Einstellungen in zusätzliche TNT-Aktivität eingreifen.
+Der ältere TNT Guard kann abhängig von Profil, TPS und Mengenlimits zusätzliche TNT-Aktivität blockieren oder über ein Fallback entfernen.
 
-In Forge 0.3.0 ist dafür zunächst ausdrücklich erforderlich:
+In Forge muss er zunächst ausdrücklich freigeschaltet werden:
 
 ```toml
 [performance.server.tnt_optimization]
 allow_legacy_ignition_limits = true
 ```
 
-Zusätzlich müssen die Einstellungen unter `performance.server.tnt_guard` den Guard aktivieren.
+Zusätzlich muss der Guard unter `performance.server.tnt_guard` aktiviert sein.
 
-Die Profile `minimal`, `standard` und `aggressive` steuern seine Eingriffsstärke. Je nach Einstellung können Zündungen blockiert oder bereits erzeugte TNT-Entities über ein Fallback entfernt werden.
+Seine Profile sind:
 
-Dieser Guard kann das Verhalten von TNT-Ketten und technischen Konstruktionen beeinflussen. Seine Einstellungen sind getrennt von den neuen Berechnungsoptimierungen zu betrachten.
+- `minimal`
+- `standard`
+- `aggressive`
 
-NeoForge 0.2.0 besitzt den älteren TNT-Schutz, aber noch nicht die beschriebenen neuen Optimierungen und ihren zusätzlichen Freigabeschalter.
+Dieser Guard kann TNT-Ketten und technische Konstruktionen beeinflussen. Er ist getrennt von den neuen Berechnungsoptimierungen zu betrachten.
 
-## 9. XP-Orb-Zusammenführung
+Der NeoForge-Port besitzt den älteren TNT-Schutz, aber noch nicht die neuen Optimierungen und deren zusätzlichen Freigabeschalter.
 
-FrameGuard kann räumlich nahe Erfahrungskugeln zusammenführen, um die Anzahl aktiver Orb-Entities zu reduzieren.
+## 9. XP-Orbs und Boden-Items
 
-Die vorhandene XP-Menge soll dabei erhalten bleiben. Die Funktion erhöht oder senkt nicht die reguläre Erfahrungsausbeute von Mobs, Blöcken oder Farmen.
+### XP-Orb-Zusammenführung
+
+FrameGuard kann nahe Erfahrungskugeln zusammenführen, um die Zahl aktiver Orb-Entities zu reduzieren und ihre vorhandene XP-Menge zu erhalten.
 
 Konfigurierbar sind:
 
-- Suchradius und Scan-Intervall.
+- Suchradius.
+- Scan-Intervall.
 - Maximaler XP-Wert eines zusammengeführten Orbs.
 - Zahl bearbeiteter Orbs und Zusammenführungen.
-- In Forge 0.3.0 zusätzlich Budgets für untersuchte Entities und Kandidatenpaare.
+- In Forge zusätzliche Arbeitsbudgets für die Suche.
 
 Die Verarbeitung erfolgt getrennt in den jeweiligen Dimensionen. Erfahrung wird nicht zwischen Dimensionen verschoben.
 
-Geschützte Dimensionen können in Forge 0.3.0 über die zentrale Blacklist ausgenommen werden.
+### Boden-Item-Zusammenführung
 
-## 10. Boden-Items und Cleanup
+Kompatible Item-Entities können über einen einstellbaren Radius zusammengeführt werden. Itemtyp und zusätzliche Daten müssen zusammenpassen.
 
-### Zusammenführung
+Boden-Stacklimits verändern nicht die regulären Stackgrößen in Spielerinventaren, Kisten oder Maschinen.
 
-Kompatible Item-Entities können über einen konfigurierbaren Radius zusammengeführt werden. Itemtyp und zusätzliche Daten müssen zusammenpassen.
-
-Die Boden-Stackgröße wird über einen Multiplikator und eine absolute Obergrenze gesteuert. Die Standardeinstellungen erlauben beispielsweise bei einem regulären 64er-Item einen Boden-Stack bis 192.
-
-Das verändert nicht die regulären Stacklimits in Spielerinventaren, Kisten oder Maschinen.
-
-Forge 0.3.0 begrenzt zusätzlich die Sucharbeit pro Scan. Noch nicht bearbeitete Items bleiben für spätere Durchläufe bestehen.
+Forge begrenzt zusätzlich die Sucharbeit pro Scan. Noch nicht bearbeitete Items bleiben für spätere Durchläufe bestehen.
 
 ### Schutz kürzlich gedroppter Spieler-Items
 
-Vom Spieler weggeworfene Items können vorübergehend vor der FrameGuard-Zusammenführung und dem Cleanup geschützt werden.
-
-Die Schutzzeit steht unter:
+Von Spielern weggeworfene Items können vorübergehend vor der FrameGuard-Zusammenführung und dem Cleanup geschützt werden.
 
 ```text
 performance.server.ground_item_merge.player_dropped_protection_ticks
 ```
 
-Standard: `200` Ticks, entsprechend etwa zehn Sekunden bei 20 TPS.
+Standard: `200` Ticks, entsprechend ungefähr zehn Sekunden bei 20 TPS.
 
-Dieser Schutz ist zeitlich begrenzt. Er ersetzt keine dauerhafte Blacklist-Ausnahme und schützt nicht automatisch vor jeder anderen Spielmechanik oder einem administrativen Item-Bann.
+Dieser Schutz ersetzt keine dauerhafte Ausnahme. Er schützt insbesondere nicht automatisch vor anderen Mods oder einem administrativen Item-Bann.
 
-### Cleanup
+### Boden-Item-Cleanup
 
-Überschreitet die Anzahl ungeschützter Item-Entities den eingestellten Grenzwert, kann ein Warn-Countdown beginnen.
+Überschreitet die Anzahl ungeschützter Item-Entities den Grenzwert, kann ein Warn-Countdown beginnen.
 
-Sinkt die Anzahl rechtzeitig wieder unter den Grenzwert, wird der Cleanup abgebrochen. Bleibt die Überschreitung bestehen, entfernt er betroffene ungeschützte Item-Entities.
+Sinkt die Anzahl rechtzeitig wieder unter die Schwelle, wird der Cleanup abgebrochen. Andernfalls entfernt er geeignete ungeschützte Item-Entities.
 
 Wichtige Einstellungen unter `performance.server.ground_item_cleanup`:
 
@@ -456,15 +473,15 @@ Wichtige Einstellungen unter `performance.server.ground_item_cleanup`:
 | `warning_points_seconds` | Zeitpunkte der Warnungen |
 | `max_removed_per_cleanup` | Entfernungsmaximum; `0` bedeutet kein zusätzliches Maximum |
 
-Das Limit zählt Item-Entities, nicht jedes einzelne Item innerhalb ihrer Stapel. Wird eine Item-Entity entfernt, verschwindet ihr gesamter Stapel.
+**Gezählt werden Item-Entities, nicht einzelne Items innerhalb ihrer Stapel.** Wird eine Item-Entity entfernt, verschwindet ihr gesamter Stapel.
 
-Dauerhafte Item-Ausnahmen für Zusammenführung und Cleanup werden in Forge 0.3.0 unter `[ground_items]` in der Blacklist eingetragen.
+Forge bietet dauerhafte Ausnahmen über `[ground_items]` in der Blacklist.
 
-## 11. Entity Cramming Guard
+## 10. Entity Cramming Guard
 
 Dieser Guard überwacht geeignete nicht lebende Entities und optional Rüstungsständer, die sich auf derselben Blockposition sammeln.
 
-Spieler, normale lebende Kreaturen und Erfahrungskugeln werden durch diesen Guard nicht entfernt.
+Spieler, gewöhnliche lebende Kreaturen und Erfahrungskugeln werden durch diesen zusätzlichen Guard nicht entfernt.
 
 Konfigurierbar sind unter anderem:
 
@@ -479,11 +496,11 @@ Bei `max_entity_cramming = 0` verwendet FrameGuard die Vanilla-Regel `maxEntityC
 
 **Dieser Bereich kann Entities tatsächlich löschen.** Für Fahrzeuge, Dekorationen und technische Mod-Entities sollten passende Ausnahmen eingerichtet werden.
 
-Forge 0.3.0 berücksichtigt zusätzlich die zentrale Blacklist.
+Forge berücksichtigt zusätzlich die zentrale Blacklist.
 
-## 12. Item-Ban-System
+## 11. Item-Ban-System
 
-Administratoren können konkrete Item-IDs verbieten, beispielsweise:
+Administratoren können konkrete Item-IDs verbieten:
 
 ```text
 minecraft:bedrock
@@ -491,115 +508,127 @@ minecraft:command_block
 examplemod:problem_item
 ```
 
-Abhängig von der Konfiguration berücksichtigt FrameGuard unter anderem:
+Je nach Einstellung berücksichtigt FrameGuard unter anderem:
 
 - Inventare online befindlicher Spieler.
 - Enderkisten.
-- Geöffnete Container-Menüs und den am Mauszeiger getragenen Stapel.
+- Geöffnete Container-Menüs.
+- Den am Mauszeiger getragenen Stapel.
 - Gedroppte Item-Entities.
 - Aufheben, Benutzung und Interaktionen mit gebannten Items.
 
-Das System ist keine vollständige Suche durch alle gespeicherten, geschlossenen Inventare der gesamten Welt. Es ersetzt weder eine Berechtigungs-Mod noch eine Rezeptverwaltung.
+Das System durchsucht nicht automatisch sämtliche geschlossenen, gespeicherten Inventare der gesamten Welt.
 
-Ein Bann kann vorhandene Exemplare entfernen. Ein späteres Entbannen stellt gelöschte Items nicht wieder her.
+Ein Bann kann vorhandene Exemplare entfernen. **Entbannen stellt gelöschte Items nicht wieder her.**
 
-### Vorrang der Blacklist
+In Forge haben passende zentrale Item-Ausnahmen Vorrang vor der normalen Bannliste. Eine zugelassene API-Registrierung kann ebenfalls eine Bann-Ausnahme erzeugen.
 
-In Forge 0.3.0 haben passende zentrale Item-Ausnahmen Vorrang vor der normalen Bannliste.
+Serverbetreiber sollten deshalb die API-Freigaben passend zu ihrer Bannpolitik konfigurieren.
 
-Das betrifft unter anderem globale Item-Ausnahmen und Einträge unter `[item_ban]`. Eine zugelassene API-Registrierung kann ebenfalls eine Item-Ban-Ausnahme erzeugen.
+## 12. Chunks, Weltgenerierung und Serverlast
 
-Serverbetreiber können solche automatischen Registrierungen über die API-Freigaben steuern.
+### Grundlegende Diagnose
 
-## 13. Chunks, Weltgenerierung und Serverlast
+Beide Editionen können auffällige Chunk-Aktivität und erhöhte Serverlast melden.
 
-### Grundlegende Diagnosen
+Mögliche Ursachen sind:
 
-Beide dokumentierten Editionen können auffällige Chunk-Aktivität und erhöhte Tickzeiten melden.
-
-Mögliche Ursachen sind beispielsweise:
-
-- Erkundung, Elytrenflug und Teleports.
+- Erkundung und schnelle Reisen.
 - Weltstart und Dimensionswechsel.
 - Chunkloader und Pregeneration.
 - Strukturen, Features und neue Dimensionen.
-- Maschinen, Farmen, Entitymengen oder langsame Datenträger.
+- Maschinen, Farmen und große Entitymengen.
+- Langsame Datenträger oder Garbage-Collection.
 
-Eine Warnung zeigt erhöhte Aktivität oder Last an. Sie beweist für sich allein keine bestimmte Ursache.
+Eine Warnung weist auf Aktivität oder Last hin, beweist aber für sich allein keine konkrete Ursache.
+
+### Genauere Lastmessung in Forge
+
+Die aktuelle Forge-Ausgabe verwendet für Lastwarnungen die tatsächliche Rechenzeit abgeschlossener Ticks.
+
+Wartezeiten zwischen Ticks und längere Spielpausen werden nicht als Server-Rechenarbeit gewertet. Tatsächlich langsame Ticks bleiben Bestandteil der Messung.
+
+Zusätzliche Einstellungen:
+
+```toml
+[better_worldgen.diagnostics]
+startup_grace_ticks = 100
+minimum_sample_ticks = 20
+load_warning_mspt = 100.0
+```
+
+- `startup_grace_ticks`: Schonzeit vor dieser Lastdiagnose.
+- `minimum_sample_ticks`: Mindestzahl gemessener Ticks.
+- `load_warning_mspt`: Grenzwert für die allgemeine Lastwarnung.
+
+Diese Werte sind nicht mit den früher reagierenden Schwellen der adaptiven Laststeuerung gleichzusetzen.
+
+Echte Warnungen über langsame Generierungsschritte bleiben aktiv.
 
 ### Adaptive Laststeuerung
 
-**Verfügbar in Forge 0.3.0.**
+**Nur Forge.**
 
-FrameGuard berücksichtigt die durchschnittliche Zeit pro Server-Tick und unterscheidet zwischen normaler, erhöhter und kritischer Last.
+FrameGuard unterscheidet zwischen normaler, erhöhter und kritischer Last.
 
-Standardwerte unter `[better_worldgen.scheduler]`:
+Wichtige Standardwerte unter `[better_worldgen.scheduler]`:
 
-| Einstellung | Standard | Bedeutung |
-| --- | --- | --- |
-| `enabled` | `true` | Laststeuerung aktivieren |
-| `prioritize_player_chunks` | `true` | Spielernähe und Bewegungsrichtung berücksichtigen |
-| `critical_player_radius_chunks` | `2` | Besonders wichtige Umgebung eines Spielers |
-| `throttle_mspt` | `40.0` | Schwelle für erhöhte Last |
-| `critical_mspt` | `47.0` | Schwelle für kritische Last |
-| `recovery_mspt` | `35.0` | Schwelle für die Erholung |
-| `recovery_ticks` | `200` | Erforderliche stabile Erholungsphase |
+| Einstellung | Standard |
+| --- | --- |
+| `enabled` | `true` |
+| `prioritize_player_chunks` | `true` |
+| `critical_player_radius_chunks` | `2` |
+| `throttle_mspt` | `40.0` |
+| `critical_mspt` | `47.0` |
+| `recovery_mspt` | `35.0` |
+| `recovery_ticks` | `200` |
 
-Bei 20 TPS stehen rechnerisch 50 Millisekunden pro Tick zur Verfügung. Die Standardschwellen reagieren daher bereits, bevor diese Zeit dauerhaft ausgeschöpft ist.
+Bei 20 TPS stehen rechnerisch 50 Millisekunden pro Tick zur Verfügung.
 
-### Vorübergehende Sichtweitenanpassung
-
-Bei anhaltender Last kann FrameGuard die serverseitige Sichtweite vorübergehend reduzieren und nach der Erholung wieder erhöhen.
-
-Wichtige Einstellungen:
-
-```text
-better_worldgen.scheduler.adaptive_view_distance
-better_worldgen.scheduler.minimum_view_distance
-better_worldgen.scheduler.maximum_view_distance_reduction
-better_worldgen.scheduler.view_distance_adjustment_interval_ticks
-```
-
-Das reduziert die Nachfrage nach zusätzlichen Chunks. Es verändert nicht das bereits erzeugte Terrain.
+Die Steuerung kann bei anhaltender Last die serverseitige Sichtweite vorübergehend reduzieren und nach der Erholung wieder erhöhen. Sie verändert dabei nicht das erzeugte Terrain.
 
 ### Priorisierte Chunk-Übertragung
 
+**Nur Forge.**
+
 Fertig verfügbare Chunks werden mit einem einstellbaren Budget an Spieler übertragen.
 
-Standardmäßig sind pro Spieler und Tick vorgesehen:
+Standardmäßig pro Spieler und Tick:
 
 - Normal: bis zu 8 Chunks.
 - Erhöhte Last: bis zu 4 Chunks.
 - Kritische Last: bis zu 2 Chunks.
 
-Die Warteschlangen sind begrenzt. Ältere wartende Einträge erhalten zusätzliche Priorität; gültige Übertragungen werden nicht allein wegen ihres Alters stillschweigend verworfen.
+Die Warteschlangen besitzen Grenzen. Ältere Einträge erhalten zusätzliche Priorität. Gültige Übertragungen werden nicht allein wegen ihres Alters stillschweigend verworfen.
 
 Diese Funktion steuert die Übertragung bereits verfügbarer Chunks. Sie erzeugt nicht eigenständig das Terrain anderer Mods.
 
-### Budget für die Clientdarstellung
+### Client-Budget für Chunk-Geometrie
 
-Unter `[performance.client.chunk_render_scheduler]` kann der Client die Übernahme fertiger Chunk-Geometrie über mehrere Bilder verteilen.
+**Nur Forge.**
 
-Standardmäßig gelten:
+Unter `[performance.client.chunk_render_scheduler]` lassen sich fertige Chunk-Geometrie-Uploads über mehrere Bilder verteilen.
+
+Standardmäßig:
 
 - Zeitbudget: 2 Millisekunden pro Bild.
 - Maximal 8 Upload-Aufträge pro Bild.
 - Mindestens 1 Auftrag pro Bild.
 - Unter 45 FPS wird das Zeitbudget mit `0.5` multipliziert.
 
-Ein niedrigeres Budget kann Bildzeitspitzen reduzieren. Gleichzeitig kann die sichtbare Fertigstellung einer großen Menge neuer Chunk-Geometrie länger dauern.
+Ein niedrigeres Budget kann Bildzeitspitzen glätten, zugleich aber die sichtbare Fertigstellung neuer Chunk-Geometrie verlängern.
 
 ### Dauerhaft geladene Chunks entlasten
 
-FrameGuard kann erkannte dauerhaft geladene Chunks bei kritischer Last entlasten. Dabei berücksichtigt es den eingestellten Spielerschutzradius sowie passende Dimensions- und Mod-Ausnahmen.
+**Nur Forge.**
+
+FrameGuard kann unterstützte dauerhaft geladene Chunks bei kritischer Last entlasten. Spielerbereiche sowie passende Dimensions- und Mod-Ausnahmen werden berücksichtigt.
 
 Es gibt zwei Stufen:
 
-**Safe Pause:** Geeignete Block-, Block-Entity- und Nichtspieler-Entity-Ticks werden zeitweise pausiert. Die gespeicherten Chunkloader-Registrierungen bleiben erhalten.
+**Safe Pause:** Geeignete Block-, Block-Entity- und Nichtspieler-Entity-Ticks werden zeitweise pausiert. Gespeicherte Chunkloader-Registrierungen bleiben erhalten.
 
-**Temporäres Entladen:** Optional können laufende Ladetickets vorübergehend gelöst werden. Die gespeicherten Registrierungen bleiben bestehen; nach der Erholung können die Tickets wiederhergestellt werden.
-
-Standardwerte:
+**Temporäres Entladen:** Optional werden laufende Ladetickets vorübergehend gelöst. Die gespeicherten Registrierungen bleiben bestehen und die Tickets können wiederhergestellt werden.
 
 ```toml
 [better_worldgen.forced_chunk_relief]
@@ -611,41 +640,43 @@ temporary_unload = false
 temporary_unload_after_critical_ticks = 200
 ```
 
-Die Funktion betrifft unterstützte persistente Vanilla- und Forge-Tickets. Sie ist kein universeller Ausschalter für jede Art von Chunkloading durch andere Mods.
+Die Funktion betrifft unterstützte persistente Vanilla- und Forge-Tickets. Sie ist kein universeller Ausschalter für alle Chunkloader anderer Mods.
 
-Auch eine Pause beeinflusst den zeitlichen Ablauf von Farmen und Maschinen. Die stärkere Entladestufe ist deshalb standardmäßig deaktiviert.
+Die aktuelle Forge-Ausgabe berücksichtigt bei der Wiederherstellung unter anderem Spielernähe, Ausnahmen und das Abschalten der Entlastung. Fehlgeschlagene Wiederherstellungen bleiben für weitere Versuche vorgemerkt. Nicht mehr registrierte Chunkloader werden nicht wieder aktiviert.
+
+Auch eine sichere Pause verändert den zeitlichen Ablauf von Farmen und Maschinen. Die stärkere Entladestufe ist deshalb standardmäßig deaktiviert.
 
 ### Detaillierte Generierungsdiagnose
 
-Forge 0.3.0 kann zusätzlich langsame Vorgänge zuordnen:
+**Nur Forge.**
+
+FrameGuard kann langsame Vorgänge zuordnen:
 
 - Chunk-Generierungsstufen.
 - Erzeugung von Strukturstarts.
 - Platzierte Features.
 
-Die Ergebnisse lassen sich unter anderem mit folgendem Befehl anzeigen:
+Aufgezeichnete Ergebnisse können mit folgendem Befehl angezeigt werden:
 
 ```text
 /frameguard betterworldgen top
 ```
 
-FrameGuard ersetzt dadurch keinen Weltgenerator und verändert nicht absichtlich Seeds, Biome oder Strukturpositionen.
+FrameGuard ersetzt keinen Weltgenerator und verändert durch diese Diagnose keine Seeds, Biome oder Strukturpositionen.
 
-Ältere Konfigurationsnamen für einen „Chunk Save Optimizer“ oder „Structure Spacing Guard“ sind kein Nachweis für eine aktive Funktion. Diese Wiki führt nicht angebundene Platzhalter nicht als vorhandene Optimierung auf.
+Ältere Config-Bereiche für einen „Chunk Save Optimizer“ oder „Structure Spacing Guard“ stellen keine angebundene aktive Optimierung dar.
 
-## 14. Zentrale Blacklist
+## 13. Zentrale Blacklist
 
-**Verfügbar in Forge 0.3.0.**
-
-Die Datei:
+**Nur Forge.**
 
 ```text
 config/frameguard/frameguard-blacklist.toml
 ```
 
-legt fest, welche Inhalte FrameGuard in den jeweils unterstützten Systemen ausnehmen soll.
+Die Blacklist legt fest, welche Inhalte FrameGuard in den unterstützten Systemen ausnehmen soll.
 
-Hier bedeutet „Blacklist“ überwiegend **Schutz vor FrameGuard-Eingriffen**. Sie ist nicht mit der Bannliste unerlaubter Items zu verwechseln.
+„Blacklist“ bedeutet hier überwiegend **Schutz vor FrameGuard-Eingriffen**. Sie ist nicht mit der Bannliste unerlaubter Items zu verwechseln.
 
 ### Bereiche
 
@@ -654,16 +685,16 @@ Hier bedeutet „Blacklist“ überwiegend **Schutz vor FrameGuard-Eingriffen**.
 | `[global]` | Übergreifende Namespace-, Dimensions- und Item-Ausnahmen |
 | `[entity_render_guard]` | Entities vor FrameGuard-Ausblendung schützen |
 | `[entity_cramming_guard]` | Entitytypen vor Entfernung durch diesen Guard schützen |
-| `[ground_items]` | Items von Zusammenführung, Cleanup und erweiterter Explosions-Drop-Bündelung ausnehmen |
+| `[ground_items]` | Items von Zusammenführung, Cleanup und zusätzlicher Explosions-Drop-Bündelung ausnehmen |
 | `[item_ban]` | Ausnahmen vom Item-Ban-System |
-| `[tnt]` | Explosionsquellen von den neuen TNT-Systemen ausnehmen |
+| `[tnt]` | Quellen von den neuen TNT-Systemen ausnehmen |
 | `[storage_optimizations]` | Block-Entities und Itemrahmen-Inhalte von Lageroptimierungen ausnehmen |
-| `[log_processing]` | Grenzen für Dateianalyse und Export |
+| `[log_processing]` | Regeln für Dateianalyse und Export |
 | `[api]` | Automatische Registrierungen anderer Mods steuern |
 
-### Beispiel für manuelle Ausnahmen
+### Beispiel
 
-Das folgende Beispiel zeigt ausgewählte Abschnitte. Vorhandene Einträge sollten ergänzt und nicht unbeabsichtigt ersetzt werden.
+Die folgenden Ausschnitte werden in die entsprechenden bestehenden Abschnitte eingetragen. Einen TOML-Abschnitt nicht versehentlich doppelt anlegen.
 
 ```toml
 [global]
@@ -673,12 +704,7 @@ protected_item_types = ["examplemod:unique_tool"]
 
 [entity_render_guard]
 always_render_namespaces = []
-always_render_entity_types = [
-    "minecraft:player",
-    "minecraft:ender_dragon",
-    "minecraft:wither",
-    "examplemod:important_npc"
-]
+always_render_entity_types = ["examplemod:important_npc"]
 
 [ground_items]
 protected_namespaces = []
@@ -694,52 +720,46 @@ protected_block_entity_types = ["examplemod:machine"]
 vanilla_item_frame_renderer_for_items = ["examplemod:live_display"]
 ```
 
-`examplemod` und die Beispiel-IDs müssen durch die tatsächlichen Registry-IDs ersetzt werden.
+`examplemod` und die Beispiel-IDs müssen durch echte Registry-IDs ersetzt werden.
 
-Eine Block-Entity-ID muss nicht mit der ID des zugehörigen Blocks identisch sein.
+Eine Block-Entity-Typ-ID muss nicht mit der ID ihres Blocks übereinstimmen.
 
-### Reichweite der Ausnahmen
+### Grenzen der Ausnahmen
 
-Ausnahmen gelten für die FrameGuard-Pfade, die den jeweiligen Blacklist-Bereich auswerten. Sie schalten weder Vanilla-Verhalten noch Eingriffe anderer Mods ab.
+- Ausnahmen gelten für die FrameGuard-Pfade, die den jeweiligen Bereich auswerten.
+- Sie schalten weder Vanilla-Verhalten noch Eingriffe anderer Mods aus.
+- Eine globale Namespace-Ausnahme kann weitreichend sein.
+- Für einzelne problematische Inhalte sind gezielte Ausnahmen meist genauer.
+- Eine Ground-Item-Ausnahme hebt einen Item-Bann nicht automatisch auf.
 
-Ein geschütztes TNT kann beispielsweise von FrameGuards neuer Optimierung ausgenommen sein und trotzdem weiterhin nach den normalen Minecraft-Regeln explodieren.
-
-Globale Namespace-Ausnahmen können weitreichend sein. Für ein einzelnes problematisches Item ist eine gezielte Item-Ausnahme meist genauer.
-
-## 15. Diagnoseexport und Datenschutz
+## 14. Diagnoseexport und Datenschutz
 
 ### Manueller Export
 
-Der Clientbefehl lautet:
+Clientbefehl:
 
 ```text
 /frameguard exportlogs
 ```
 
-Der Export erfolgt im Hintergrund. Die fertige ZIP liegt unter:
+Der Export läuft im Hintergrund. Die ZIP wird unter `frameguard-exports` gespeichert.
 
-```text
-frameguard-exports
-```
+Je nach Einstellung wird nach erfolgreichem Export `FrameGuard_logs_latest.zip` ersetzt oder eine neue Datei mit Zeitangabe erzeugt.
 
-Je nach Einstellung wird die Datei `FrameGuard_logs_latest.zip` nach einem erfolgreichen Export ersetzt oder eine neue Datei mit Zeitangabe erstellt.
+### Forge-Standardexport
 
-### Standardverhalten in Forge 0.3.0
-
-Standardmäßig enthält der Export gefilterte Diagnoseinformationen und eine Zusammenfassung. Ungefilterte Originaldateien sind nicht standardmäßig eingeschlossen.
+Forge exportiert standardmäßig gefilterte Diagnoseinformationen und eine Zusammenfassung, keine ungefilterten Originaldateien:
 
 ```toml
 [log_export]
 include_raw_files = false
 ```
 
-Die Zusammenfassung beschreibt unter anderem, welche Daten verarbeitet, übersprungen oder durch Grenzen gekürzt wurden.
+Die Zusammenfassung beschreibt verarbeitete, übersprungene und durch Grenzen gekürzte Daten.
 
-Bekannte sensible Inhalte werden in der gefilterten Ausgabe bereinigt. Trotzdem sollte jedes Paket vor dem Teilen geprüft werden.
+Bekannte sensible Inhalte werden in gefilterten Ausgaben bereinigt. Trotzdem muss ein Diagnosepaket vor dem Teilen geprüft werden.
 
-### Welche Dateien werden analysiert?
-
-Die Standardfreigabe umfasst:
+### Standardmäßig zugelassene Analysequellen
 
 ```text
 logs/latest.log
@@ -747,93 +767,89 @@ logs/debug.log
 crash-reports/*.txt
 ```
 
-Das sind Dateipfade, keine Filter nach dem Urheber einer Logmeldung. Auch in `latest.log` und `debug.log` können Meldungen anderer Mods stehen.
+Das sind Pfadfreigaben, keine Filter nach dem Urheber einer Meldung. Auch Standard-Logs können Meldungen anderer Mods enthalten.
 
-FrameGuard durchsucht nicht allein aufgrund dieser Freigabe beliebige Mod-Ordner. Das Ergänzen eines Pfades in der Freigabeliste fügt dem Exporter außerdem nicht automatisch eine neue Datenquelle hinzu.
+FrameGuard durchsucht deshalb nicht automatisch beliebige Mod-Ordner. Eine zusätzliche Pfadfreigabe fügt dem Exporter außerdem nicht automatisch eine neue Datenquelle hinzu.
 
 ### Analyse und Export getrennt steuern
 
-Die Blacklist unterscheidet:
+In `[log_processing]`:
 
 | Einstellung | Wirkung |
 | --- | --- |
 | `scan_vanilla_files_only` | Analyse auf die freigegebenen Standardpfade beschränken |
-| `allowed_vanilla_scan_paths` | Pfade, die für die Analyse zulässig sind |
-| `never_scan_paths` | Passende Dateien nicht inhaltlich analysieren |
-| `never_export_paths` | Passende Dateien nicht in das Diagnosepaket aufnehmen |
+| `allowed_vanilla_scan_paths` | Zulässige Analysepfade |
+| `never_scan_paths` | Passende Quellen nicht inhaltlich analysieren |
+| `never_export_paths` | Passende Quellen vom Diagnosepaket ausschließen |
 
-**Ein reines Scan-Verbot ist kein allgemeines Verbot jedes Dateizugriffs.** Bei ausdrücklich aktiviertem Rohdateiexport kann eine nicht analysierte Datei weiterhin kopiert werden, sofern der Export erlaubt ist.
+Ein Scan-Verbot verhindert nicht automatisch das Kopieren einer Datei bei ausdrücklich aktiviertem Rohdateiexport.
 
-Soll eine Datei weder analysiert noch als Rohdatei aufgenommen werden, wird sie in beide Sperrlisten eingetragen.
+Soll eine Quelle weder analysiert noch kopiert werden, muss sie in **beide** Sperrlisten eingetragen werden.
 
-In Forge 0.3.0 verhindert ein Exportverbot außerdem, dass eine gefilterte Analyse dieser Quelle in der ZIP erzeugt wird.
+Ein Exportverbot verhindert in Forge außerdem die Aufnahme einer gefilterten Analyse dieser Quelle in die ZIP.
 
-### Pfadmuster
-
-Pfadmuster beziehen sich auf den Minecraft-Spielordner:
+Beispiel für zusätzliche Sperrmuster:
 
 ```text
+examplemod-data/**
 config/examplemod/**
 logs/private-*.log
-examplemod-data/**
 ```
 
-Verwendet werden relative Pfade mit `/`. Unterstützt werden `*`, `**` und `?`. ID-Listen für Items oder Entities verwenden dagegen konkrete Registry-IDs und keine solchen Pfadwildcards.
+Die Muster sind relativ zum Spielordner und verwenden `/`:
 
-Für Geheimnisse oder private Moddaten sind beide Dateisperren sinnvoll. Absolute Betriebssystempfade und übergeordnete Verzeichnisse sind dafür nicht vorgesehen.
+- `*`: Zeichen innerhalb eines Pfadsegments.
+- `**`: Auch mehrere Verzeichnisebenen.
+- `?`: Ein Zeichen innerhalb eines Pfadsegments.
+
+Registry-ID-Listen für Items und Entities verwenden dagegen konkrete IDs, keine solchen Pfadwildcards.
+
+Bestehende Standard-Sperrlisten beim Ergänzen nicht unbeabsichtigt ersetzen.
 
 ### Rohdateiexport
-
-Mit:
 
 ```toml
 [log_export]
 include_raw_files = true
 ```
 
-können zusätzliche Originaldateien aufgenommen werden, soweit Exportregeln und Budgets dies erlauben. Dazu gehören ausgewählte Logs, Crash-Reports und FrameGuard-Konfigurationen.
+Damit können ausgewählte Original-Logs, Crash-Reports und FrameGuard-Konfigurationen aufgenommen werden, soweit Regeln und Budgets dies erlauben.
 
-Rohdateien können personenbezogene Angaben, Serveradressen, lokale Pfade oder Zugangsdaten enthalten. Sie werden nicht durch die Bereinigung der gefilterten Analyse automatisch anonymisiert.
+**Rohdateien werden nicht durch die Bereinigung gefilterter Analysen automatisch anonymisiert.**
 
-### Arbeitsgrenzen und Filter
+### Arbeitsgrenzen
 
-Forge 0.3.0 bietet Grenzen für:
+Forge begrenzt unter anderem:
 
-- Bytes pro Datei.
-- Insgesamt gelesene Bytes.
+- Gelesene Bytes pro Datei und insgesamt.
 - Archivgröße.
-- Anzahl Dateien beziehungsweise Zugriffe.
-- Länge einzelner Zeilen.
-- Insgesamt gelesene Zeilen.
-- Arbeitszeit.
-- Treffer und ausgegebene Kontextzeilen.
+- Dateianzahl und Zugriffe.
+- Zeilenlänge und gelesene Zeilen.
+- Verarbeitungszeit.
+- Treffer und Kontextausgabe.
 
-Das Zeitbudget wird während der Verarbeitung überprüft. Es ist keine Garantie, dass eine blockierende Betriebssystemoperation exakt nach dieser Zeit beendet wird.
+Ein Zeitbudget garantiert nicht, dass eine blockierende Betriebssystemoperation exakt zu diesem Zeitpunkt abgebrochen wird.
 
-Zusätzliche Ignore-Muster unterstützen eine begrenzte Syntax, unter anderem Klartext, `.*`, `(?i)` und einfache Alternativen wie `(a|b)`. Sie sind keine uneingeschränkte Java-Regex-Schnittstelle.
+Zusätzliche Ignore-Muster verwenden eine begrenzte Syntax. Sie sind keine uneingeschränkte Java-Regex-Schnittstelle.
 
 ### Automatischer Crash-Export
-
-Die Einstellung befindet sich unter:
 
 ```toml
 [crash_export]
 auto_export_on_crash = true
 ```
 
-Bei erkannten Absturzsituationen versucht FrameGuard einen Export. Kann dieser nicht abgeschlossen werden, kann ein ausstehender Export für den nächsten Start vermerkt werden.
+Bei erkannten Absturzsituationen versucht FrameGuard einen Export. Kann dieser nicht abgeschlossen werden, kann ein ausstehender Export für einen späteren Start vermerkt werden.
 
-In Forge 0.3.0 wartet dieser Startversuch auf die geladenen Client- und Blacklist-Einstellungen. Ein harter Prozessabbruch, ein Systemabsturz oder ein sehr früher Ladefehler kann trotzdem verhindern, dass ein Bericht entsteht.
+In Forge wartet die Verarbeitung eines ausstehenden Exports auf geladene Client- und Blacklist-Einstellungen.
 
-### Unterschied zu NeoForge 0.2.0
+Ein sehr früher Startfehler, harter Prozessabbruch oder Systemabsturz kann trotzdem verhindern, dass ein Bericht entsteht.
 
-Der ältere NeoForge-Export kann bereits standardmäßig Original-Logs, Crash-Reports und Konfigurationsdateien enthalten.
+Der ältere NeoForge-Export kann bereits standardmäßig Originaldateien enthalten. Die zusätzlichen Forge-Blacklist-Regeln und Arbeitsgrenzen dürfen dort nicht vorausgesetzt werden.
 
-Die zusätzlichen Blacklist-Regeln, der gefilterte Standardexport und die beschriebenen Forge-0.3.0-Arbeitsgrenzen dürfen für NeoForge 0.2.0 nicht vorausgesetzt werden.
+**FrameGuard lädt Diagnosepakete nicht automatisch zu einem externen Dienst hoch.**
 
-FrameGuard lädt Diagnosepakete nicht automatisch zu einem externen Dienst hoch.
-
-## 16. Befehle
+## 15. Befehle
 
 ### Client
 
@@ -845,13 +861,13 @@ FrameGuard lädt Diagnosepakete nicht automatisch zu einem externen Dienst hoch.
 
 | Befehl | Funktion | Verfügbarkeit |
 | --- | --- | --- |
-| `/frameguard item ban` | Item in der Hand bannen | Beide dokumentierten Editionen |
+| `/frameguard item ban` | Item in der Hand bannen | Beide Editionen |
 | `/frameguard item banlist` | Bannliste anzeigen | Beide |
 | `/frameguard item list` | Alternative für die Bannliste | Beide |
 | `/frameguard item unban <item_id>` | Item entbannen | Beide |
-| `/frameguard betterworldgen status` | Konfigurationsstatus; in Forge zusätzlich erweiterter Laufzeitstatus | Beide, mit unterschiedlichem Umfang |
-| `/frameguard betterworldgen top` | Aufgezeichnete langsame Generierungsvorgänge anzeigen | Forge 0.3.0 |
-| `/frameguard authenticity` | Ergebnis der internen Herkunftsprüfung anzeigen | Forge 0.3.0 |
+| `/frameguard betterworldgen status` | Konfigurationsstatus; Forge zusätzlich erweiterter Laufzeitstatus | Beide, unterschiedlicher Umfang |
+| `/frameguard betterworldgen top` | Aufgezeichnete Generierungsvorgänge anzeigen | Forge |
+| `/frameguard authenticity` | Interne Herkunftsprüfung anzeigen | Forge |
 
 Beispiel:
 
@@ -859,44 +875,42 @@ Beispiel:
 /frameguard item unban minecraft:bedrock
 ```
 
-Die Serverbefehle verwenden die eingestellte Minecraft-Berechtigungsstufe:
+Serverbefehle verwenden die eingestellte Berechtigungsstufe:
 
 ```toml
 [commands]
 permission_level = 3
 ```
 
-Zulässig sind Werte von `0` bis `4`. Item-Ban-Unterbefehle setzen außerdem ein aktiviertes Item-Ban-System voraus.
+Zulässig sind Werte von `0` bis `4`. Item-Ban-Unterbefehle setzen zusätzlich ein aktiviertes Item-Ban-System voraus.
 
-## 17. Entwickler: die Blacklist-API verwenden
+## 16. Entwickler: Blacklist-API verwenden
 
 ### Zweck und Verfügbarkeit
 
-Die aktuelle öffentliche Integrationsschnittstelle ist die **FrameGuard Blacklist API** für **Forge 0.3.0 / Minecraft 1.20.1**.
+Die öffentliche Integrationsschnittstelle ist die **FrameGuard Blacklist API** der Forge-Ausgabe.
 
-Der Klassenname lautet:
+Klassenname:
 
-```java
+```text
 de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi
 ```
 
-Andere Mods können darüber Inhalte von bestimmten FrameGuard-Eingriffen ausnehmen. Dazu benötigen sie keinen Zugriff auf den FrameGuard-Quellcode.
+Andere Mods können damit Inhalte von bestimmten FrameGuard-Eingriffen ausnehmen.
 
-Die API ist derzeit keine allgemeine Rendering-, Shader-, Task-Scheduler- oder Performance-Plugin-Schnittstelle. Sie dient der Registrierung von Ausnahmen.
+Dafür benötigen sie keinen Zugriff auf den FrameGuard-Quellcode und müssen die FrameGuard-JAR nicht verändern.
 
-NeoForge 0.2.0 enthält diese Klasse nicht.
+Die API ist keine allgemeine Shader-, Rendering-, Task-Scheduler- oder Performance-Plugin-Schnittstelle. Der derzeitige NeoForge-Port enthält diese API-Klasse nicht.
 
 ### Grundregeln
 
-- Registrierungen gelten für den aktuellen Spielprozess.
-- Die API schreibt keine Einträge in die TOML-Datei des Nutzers.
-- Eine Mod registriert ihre Ausnahmen bei jedem Start erneut.
-- Der Nutzer entscheidet, welche Mods registrieren dürfen.
-- Registrierungen auf einem dedizierten Server werden nicht automatisch zum Client übertragen.
-- Die eigene Mod muss auch bei fehlendem FrameGuard oder abgelehnter Registrierung sinnvoll weiterarbeiten.
-- Die API wird während der Initialisierung verwendet, nicht in jedem Tick oder Renderdurchlauf.
-
-Für Forge eignet sich das Common-Setup-Ereignis. Die Registrierung kann dort mit `event.enqueueWork(...)` eingeplant werden.
+- Registrierungen gelten nur für den aktuellen Spielprozess.
+- Die API schreibt keine Einträge in die Nutzer-TOML.
+- Die eigene Mod registriert ihre Ausnahmen bei jedem Start erneut.
+- Der Nutzer entscheidet, welche Registrierungen wirksam sein dürfen.
+- Serverregistrierungen werden nicht automatisch auf Clients übertragen.
+- Die eigene Mod muss auch ohne FrameGuard beziehungsweise bei abgelehnter Registrierung funktionieren.
+- Registrierung während der Initialisierung durchführen, nicht in jedem Tick.
 
 ### Freigaben durch den Nutzer
 
@@ -913,74 +927,64 @@ blocked_mod_ids = []
 | Einstellung | Bedeutung |
 | --- | --- |
 | `allow_mod_registrations` | Hauptschalter für automatische Registrierungen |
-| `log_registrations` | Neu akzeptierte Einträge einmalig als INFO protokollieren |
+| `log_registrations` | Neue akzeptierte Einträge einmalig als INFO protokollieren |
 | `allowed_mod_ids` | Optionale Erlaubnisliste; leer erlaubt alle nicht gesperrten Mod-IDs |
-| `blocked_mod_ids` | Sperrliste; hat Vorrang vor der Erlaubnisliste |
+| `blocked_mod_ids` | Sperrliste; hat Vorrang |
 
-Beispiel für eine eingeschränkte Freigabe:
+Die Regeln werden beim Registrieren und beim Verwenden geprüft. Wird eine geänderte Konfiguration geladen, können bestehende Laufzeitregistrierungen dadurch unwirksam werden.
 
-```toml
-[api]
-allow_mod_registrations = true
-log_registrations = true
-allowed_mod_ids = ["examplemod", "another_mod"]
-blocked_mod_ids = ["blocked_mod"]
-```
+Manuelle Blacklist-Einträge bleiben unabhängig davon bestehen.
 
-Die Regeln werden sowohl beim Registrieren als auch beim späteren Verwenden geprüft. Wird eine aktualisierte Konfiguration geladen, können bereits gespeicherte Laufzeitregistrierungen dadurch unwirksam werden.
+Abgelehnte Registrierungen werden nicht vorgemerkt. Nach einer späteren Freigabe muss die Mod erneut registrieren oder Minecraft neu gestartet werden.
 
-Manuelle Blacklist-Einträge bleiben davon unabhängig.
+### Registrierungsmethoden
 
-Abgelehnte Registrierungen werden nicht vorgemerkt. Wird die API später freigegeben, muss die betreffende Mod erneut registrieren oder Minecraft neu gestartet werden.
-
-### Verfügbare Registrierungsmethoden
-
-Alle folgenden Methoden besitzen die Form:
+Die String-Varianten besitzen folgende Form:
 
 ```java
 RegistrationResult methode(String registeringModId, String value);
 ```
 
-Der erste Parameter ist die Mod-ID der registrierenden Mod. Der zweite Parameter enthält die zu schützende ID, einen Namespace oder ein relatives Pfadmuster.
+Der erste Parameter ist die ID der registrierenden Mod.
 
 | Methode | Zweiter Parameter | Wirkung |
 | --- | --- | --- |
-| `registerIgnoredNamespace` | Namespace | Übergreifende Ausnahme in den ID-basierten FrameGuard-Systemen, die die zentrale Blacklist auswerten |
-| `registerIgnoredDimension` | Dimensions-ID | Ausnahme in den dimensionsbezogenen Performance- und Diagnosepfaden |
-| `registerGloballyProtectedItem` | Item-ID | Übergreifender Schutz in den angebundenen itembezogenen Systemen, einschließlich Item-Ban-Ausnahmen |
-| `registerAlwaysRenderedEntity` | Entitytyp-ID | Entity Render Guard darf diesen Typ nicht ausblenden |
-| `registerCrammingProtectedEntity` | Entitytyp-ID | Entity Cramming Guard darf diesen Typ nicht entfernen |
-| `registerProtectedGroundItem` | Item-ID | Keine FrameGuard-Bodenitem-Zusammenführung, kein Cleanup und keine erweiterte Explosions-Drop-Bündelung für dieses Item |
-| `registerProtectedTntEntity` | Entitytyp-ID | Diese Quelle von den neuen TNT-Optimierungen, TNT-Rauchfilterung und zugehöriger Drop-Bündelung ausnehmen |
+| `registerIgnoredNamespace` | Namespace | Übergreifende Ausnahme in angebundenen ID-basierten Systemen |
+| `registerIgnoredDimension` | Dimensions-ID | Ausnahme in angebundenen dimensionsbezogenen Performance- und Diagnosepfaden |
+| `registerGloballyProtectedItem` | Item-ID | Übergreifender Schutz in angebundenen itembezogenen Systemen |
+| `registerAlwaysRenderedEntity` | Entitytyp-ID | Schutz vor Ausblendung durch den Entity Render Guard |
+| `registerCrammingProtectedEntity` | Entitytyp-ID | Schutz vor Entfernung durch den Entity Cramming Guard |
+| `registerProtectedGroundItem` | Item-ID | Ausnahme von Bodenitem-Zusammenführung, Cleanup und zusätzlicher Explosions-Drop-Bündelung |
+| `registerProtectedTntEntity` | Entitytyp-ID | Ausnahme von den neuen TNT-Systemen und zugehöriger Rauchfilterung |
 | `registerItemBanExemption` | Item-ID | Ausnahme vom Item-Ban-System |
 | `registerStorageProtectedBlockEntity` | Block-Entity-Typ-ID | Ausnahme von statischer Kistendarstellung und Trichter-Ruhemodus |
 | `registerStaticFrameProtectedItem` | Item-ID | Itemrahmen mit diesem Inhalt verwenden den normalen dynamischen Renderer |
 | `registerNeverScannedPath` | Relatives Pfadmuster | Quelle nicht durch die Loganalyse lesen lassen |
 | `registerNeverExportedPath` | Relatives Pfadmuster | Quelle vom Diagnoseexport ausschließen |
 
-Für die Registry-ID-Methoden existieren außerdem Überladungen mit `ResourceLocation`.
+Die Registry-ID-Methoden besitzen außerdem Überladungen mit `ResourceLocation`.
 
-**Wichtige Abgrenzungen:**
+Wichtige Abgrenzungen:
 
-- `registerProtectedGroundItem` hebt einen Item-Bann nicht automatisch auf.
-- `registerItemBanExemption` und globale Item-Ausnahmen können einer normalen Bannliste vorgehen.
-- `registerProtectedTntEntity` deaktiviert nicht den separat freigeschalteten älteren TNT-Zündschutz.
-- Eine Render-Ausnahme lädt keine Entity und erzwingt keine Sichtbarkeit außerhalb der normalen Minecraft-Darstellung.
-- Eine Storage-Ausnahme erzeugt keinen eigenen Renderer; sie lässt die normale Verarbeitung bestehen.
-- Es gibt derzeit keine öffentliche Methode zum Entfernen einzelner Registrierungen oder zum dauerhaften Speichern in der Nutzer-Config.
+- `registerProtectedGroundItem` hebt keinen Item-Bann auf.
+- Globale Item-Ausnahmen und `registerItemBanExemption` können einem Bann vorgehen.
+- `registerProtectedTntEntity` deaktiviert nicht den separat freigeschalteten älteren TNT Guard.
+- Eine Render-Ausnahme lädt keine Entity.
+- Eine Storage-Ausnahme erstellt keinen eigenen Renderer.
+- Es gibt keine öffentliche Methode zum Entfernen einzelner Registrierungen oder zum dauerhaften Speichern in der Nutzer-Config.
 
 ### Rückgabewerte
 
 | Ergebnis | Bedeutung |
 | --- | --- |
-| `ADDED` | Eintrag wurde hinzugefügt |
-| `ALREADY_REGISTERED` | Derselbe Eintrag wurde für diese Mod bereits registriert |
-| `API_DISABLED` | Automatische Registrierungen sind deaktiviert |
-| `MOD_NOT_ALLOWED` | Die Mod-ID ist nach der Nutzerkonfiguration nicht zugelassen |
-| `INVALID_MOD_ID` | Die angegebene registrierende Mod-ID ist ungültig |
-| `INVALID_VALUE` | Die übergebene ID oder das Pfadmuster ist ungültig |
+| `ADDED` | Eintrag hinzugefügt |
+| `ALREADY_REGISTERED` | Derselbe Eintrag bereits für diese Mod registriert |
+| `API_DISABLED` | Automatische Registrierungen deaktiviert |
+| `MOD_NOT_ALLOWED` | Mod-ID nach Nutzerkonfiguration nicht zugelassen |
+| `INVALID_MOD_ID` | Registrierende Mod-ID ungültig |
+| `INVALID_VALUE` | ID oder Pfadmuster ungültig |
 
-Eine syntaktisch gültige Registry-ID ist kein Nachweis, dass der betreffende Inhalt tatsächlich registriert ist. Entwickler müssen ihre IDs selbst korrekt angeben.
+Eine syntaktisch gültige Registry-ID beweist nicht, dass der Inhalt tatsächlich existiert.
 
 Zusätzliche Abfragen:
 
@@ -990,15 +994,13 @@ boolean isRegistrationAllowed(String registeringModId);
 int getActiveRegistrationCount(String registeringModId);
 ```
 
-`getActiveRegistrationCount` zählt aktuell wirksame API-Einträge dieser Mod. Manuelle TOML-Einträge sind darin nicht enthalten.
+Die Zählung enthält aktuell wirksame API-Einträge dieser Mod, nicht manuelle TOML-Einträge.
 
-### Beispiel A: optionale Integration ohne FrameGuard-Build-Abhängigkeit
+### Optionales Beispiel ohne FrameGuard-Build-Abhängigkeit
 
-Dieses Beispiel verwendet Java-Reflection. Dadurch benötigt die eigene Mod weder FrameGuard-Quellcode noch einen FrameGuard-Import beim Kompilieren.
+Das folgende Forge-Beispiel verwendet Reflection. Es benötigt keine FrameGuard-Imports und keine FrameGuard-JAR zum Kompilieren.
 
-Die Forge-Imports gehören zur normalen Forge-Entwicklungsumgebung.
-
-Ersetze `examplemod`, das Java-Package und die Beispiel-IDs durch die Angaben deiner Mod. Die Klasse muss im eigenen Modprojekt liegen.
+Ersetze `examplemod`, das Package und die Beispiel-IDs durch die Angaben deiner Mod.
 
 ```java
 package examplemod.compat;
@@ -1014,6 +1016,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 public final class FrameGuardCompat {
 
     private static final String MOD_ID = "examplemod";
+
     private static final String API_CLASS =
             "de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi";
 
@@ -1043,7 +1046,7 @@ public final class FrameGuardCompat {
             if (!Boolean.TRUE.equals(allowed)) {
                 LOGGER.log(
                         System.Logger.Level.INFO,
-                        "FrameGuard-Ausnahmen sind für diese Mod nicht freigegeben."
+                        "FrameGuard-Registrierungen sind nicht freigegeben."
                 );
                 return;
             }
@@ -1064,13 +1067,12 @@ public final class FrameGuardCompat {
                     "examplemod-data/**");
 
         } catch (ClassNotFoundException missingApi) {
-            // FrameGuard oder diese API ist nicht vorhanden.
-            // Die eigene Mod funktioniert ohne die Integration weiter.
+            // FrameGuard oder die API ist nicht vorhanden.
+            // Die eigene Mod arbeitet ohne Integration weiter.
         } catch (ReflectiveOperationException | LinkageError error) {
             LOGGER.log(
                     System.Logger.Level.WARNING,
-                    "Die optionale FrameGuard-Integration konnte "
-                            + "nicht vollständig eingerichtet werden.",
+                    "Optionale FrameGuard-Integration fehlgeschlagen.",
                     error
             );
         }
@@ -1088,250 +1090,269 @@ public final class FrameGuardCompat {
 
         String status = String.valueOf(result);
 
-        if (!"ADDED".equals(status)
-                && !"ALREADY_REGISTERED".equals(status)) {
-            LOGGER.log(
-                    System.Logger.Level.WARNING,
-                    "FrameGuard-Registrierung abgelehnt: "
-                            + methodName + " / " + value + " / " + status
-            );
-        }
-    }
-}
-```
-
-Das Beispiel registriert auf der jeweiligen physischen Seite, auf der die Mod geladen wird. Es benötigt keine zusätzliche Pflichtabhängigkeit zu FrameGuard.
-
-Es sollte nicht gleichzeitig noch einmal über einen zweiten Setup-Listener aufgerufen werden.
-
-### Beispiel B: direkte Java-Aufrufe
-
-Wer direkte Imports bevorzugt, kann die unveränderte FrameGuard-JAR als reine Compile-Abhängigkeit verwenden. Dafür wird kein Quellcode benötigt.
-
-Ein einfaches lokales Gradle-Beispiel für die String-basierten Aufrufe:
-
-```groovy
-dependencies {
-    compileOnly files("libs/frameguard-0.3.0.jar")
-}
-```
-
-Die JAR wird hierfür aus der offiziellen Quelle bezogen und lokal unter `libs` abgelegt. `compileOnly` sorgt nicht dafür, dass FrameGuard automatisch im Spiel geladen oder in die eigene Mod eingebettet wird.
-
-Die Klasse mit direkten API-Verweisen muss getrennt bleiben und erst aufgerufen werden, nachdem eine passende FrameGuard-Ausgabe als vorhanden erkannt wurde.
-
-```java
-package examplemod.compat;
-
-import de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi;
-
-public final class DirectFrameGuardCompat {
-
-    private DirectFrameGuardCompat() {
-    }
-
-    public static void register() {
-        var result =
-                FrameGuardBlacklistApi.registerProtectedGroundItem(
-                        "examplemod",
-                        "examplemod:stateful_item"
-                );
-
-        switch (result) {
-            case ADDED, ALREADY_REGISTERED -> {
+        switch (status) {
+            case "ADDED", "ALREADY_REGISTERED" -> {
                 // Gewünschte Ausnahme ist registriert.
             }
-            case API_DISABLED, MOD_NOT_ALLOWED -> {
-                // Entscheidung des Nutzers respektieren.
-            }
-            case INVALID_MOD_ID, INVALID_VALUE -> {
-                throw new IllegalArgumentException(
-                        "Ungültige FrameGuard-Registrierung: " + result
-                );
-            }
+            case "API_DISABLED", "MOD_NOT_ALLOWED" ->
+                    LOGGER.log(
+                            System.Logger.Level.INFO,
+                            "FrameGuard-Ausnahme nicht freigegeben: "
+                                    + methodName + " / " + value
+                    );
+            default ->
+                    LOGGER.log(
+                            System.Logger.Level.WARNING,
+                            "FrameGuard-Registrierung prüfen: "
+                                    + methodName + " / " + value
+                                    + " / " + status
+                    );
         }
     }
 }
 ```
 
-Ein reiner Test auf die Mod-ID reicht nicht aus, wenn auch ältere FrameGuard-Ausgaben ohne API unterstützt werden sollen. Dann muss zusätzlich die geeignete Version beziehungsweise die API-Verfügbarkeit geprüft werden.
+Die Klasse wird auf der jeweiligen physischen Seite registriert, auf der die eigene Mod geladen wird. Sie sollte nicht zusätzlich über einen zweiten Setup-Listener aufgerufen werden.
 
-FrameGuard-Klassen sollen nicht in die eigene JAR kopiert, verschattet oder als veränderte eingebettete Mod weiterverteilt werden.
+Das Beispiel behandelt eine Nutzerablehnung als normale Entscheidung, nicht als Fehler.
+
+### Direkte API-Aufrufe
+
+Mit einer passenden Compile-Abhängigkeit sind direkte Imports möglich:
+
+```java
+import de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi;
+
+var result = FrameGuardBlacklistApi.registerProtectedGroundItem(
+        "examplemod",
+        "examplemod:stateful_item"
+);
+```
+
+Eine Compile-Abhängigkeit darf nicht automatisch zur Einbettung von FrameGuard-Klassen in die eigene JAR führen.
+
+Direkte API-Verweise sollten in einer getrennten Integrationsklasse liegen und erst nach einer passenden Verfügbarkeitsprüfung geladen werden. Ein Test allein auf die Mod-ID genügt nicht, wenn ältere FrameGuard-Ausgaben ohne API unterstützt werden sollen.
+
+Für eine Integration ohne zusätzliche FrameGuard-Build-Abhängigkeit ist das Reflection-Beispiel geeignet.
 
 ### Client und Server richtig behandeln
 
-| Gewünschte Ausnahme | Wo registrieren? |
+| Ausnahme | Zuständige Seite |
 | --- | --- |
 | Entity nicht durch FrameGuard ausblenden | Client |
 | Itemrahmen-Inhalt dynamisch darstellen | Client |
 | TNT-Rauch ausnehmen | Client |
-| Item vor serverseitigem Cleanup schützen | Server |
+| Item vor Cleanup schützen | Server |
 | Item-Ban-Ausnahme | Server |
 | TNT-Berechnung ausnehmen | Server |
 | Trichter-Ruhemodus ausnehmen | Server |
 | Statische Kistendarstellung ausnehmen | Client |
-| Diagnosequelle sperren | In der Installation, die den Export ausführt |
+| Diagnosequelle sperren | Installation, die den Export ausführt |
 
-Eine gemeinsame Registrierung auf beiden Seiten ist für viele Mods unkompliziert. Sie ersetzt jedoch keine Übertragung zwischen getrennten Installationen.
+Eine gemeinsame Registrierung auf beiden Seiten ist möglich, ersetzt aber keine Datenübertragung zwischen getrennten Installationen.
 
 ### Früher Dateischutz
 
-API-Ausnahmen gelten erst, nachdem die registrierende Mod ihren Aufruf ausgeführt hat.
+API-Ausnahmen gelten erst nach dem Registrierungsaufruf.
 
-Soll eine Datei bereits während früher Startphasen oder bei einem unmittelbar nach dem Start nachgeholten Diagnoseexport geschützt sein, muss die entsprechende Regel schon in der manuellen Blacklist stehen.
+Soll eine Quelle bereits während früher Startphasen oder bei einem unmittelbar nachgeholten Crash-Export geschützt sein, muss die Regel vorher in der manuellen Blacklist stehen.
 
-Die API ist deshalb kein Ersatz für dauerhaft konfigurierte Datenschutzregeln.
+Die API ersetzt deshalb keine dauerhaft konfigurierte Datenschutzregel.
 
-### Integrationen prüfen
+### Integration testen
 
-Vor der Veröffentlichung einer Integration sollten Entwickler mindestens testen:
+Mindestens prüfen:
 
 1. Eigene Mod ohne FrameGuard.
-2. Eigene Mod mit FrameGuard Forge 0.3.0.
+2. Eigene Mod mit einer API-fähigen Forge-Ausgabe.
 3. API vollständig deaktiviert.
-4. Eigene Mod-ID nicht zugelassen beziehungsweise gesperrt.
-5. Gewünschte Ausnahme auf der richtigen Client- oder Serverseite.
-6. Verhalten nach einem Neustart.
-7. Korrekte Behandlung aller Registrierungsresultate.
+4. Eigene Mod-ID gesperrt oder nicht zugelassen.
+5. Richtige Registry-IDs und Pfadmuster.
+6. Wirkung auf der zuständigen Client- beziehungsweise Serverseite.
+7. Erneute Registrierung nach einem Neustart.
+8. Behandlung aller Registrierungsresultate.
 
-Die angegebene registrierende Mod-ID wird für die Nutzerregeln verwendet. Sie ist kein kryptografischer Herkunftsnachweis. Mods laufen im selben Java-Prozess; die API ist eine kooperative Integrationsschnittstelle und keine Sicherheits-Sandbox.
+Die registrierende Mod-ID ist kein kryptografischer Herkunftsnachweis. Mods laufen im selben Java-Prozess. Diese API ist eine kooperative Kompatibilitätsschnittstelle, keine Sicherheits-Sandbox.
 
-## 18. Offizielle Builds prüfen
+## 17. Offizielle Builds prüfen
 
-Signierte offizielle Forge-Veröffentlichungen enthalten eine digitale Signatur. Damit lässt sich prüfen, ob der Inhalt von Nachtvisionar signiert wurde und anschließend unverändert geblieben ist.
+Signierte offizielle Forge-Dateien enthalten eine digitale Herkunftssignatur.
 
-Die Mod zeigt das interne Prüfergebnis im Log. Serveradministratoren können außerdem verwenden:
+Das interne Ergebnis erscheint im Log und kann serverseitig abgefragt werden:
 
 ```text
 /frameguard authenticity
 ```
 
-Für eine unabhängige Prüfung wird der separat veröffentlichte Verifier verwendet. Er benötigt Java 17 und keine laufende Minecraft-Installation.
+Für eine unabhängige Prüfung dient der separate Verifier. Er benötigt Java 17 oder neuer und keine laufende Minecraft-Installation.
+
+Beispiel für die aktuelle Datei:
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.3.0.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.3.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
 ```
 
-Der Verifier gehört nicht in den `mods`-Ordner.
+Erwartetes erfolgreiches Ergebnis:
 
-Verifier und Fingerabdruck müssen aus einem vertrauenswürdigen offiziellen Kanal stammen.
+```text
+VERIFIED: Official FrameGuard 0.3.1 Forge build by Nachtvisionar.
+```
 
-| Ergebnis | Bedeutung |
-| --- | --- |
-| `VERIFIED` mit Exit-Code `0` | Erfolgreich gegen die erwartete Identität geprüft |
-| `UNSIGNED` | Keine nachgewiesene offizielle Signatur |
-| `INVALID` | Signatur, Identität oder Archivinhalt besteht die Prüfung nicht |
+Der Verifier gehört **nicht** in den `mods`-Ordner.
 
-Eine gültige Signatur bestätigt Herkunft und Integrität. Sie garantiert keine Fehlerfreiheit und verhindert weder das Kopieren noch das Dekompilieren einer JAR.
+Prüfprogramm und erwarteter Fingerabdruck müssen aus einem vertrauenswürdigen offiziellen Kanal stammen.
 
-## 19. Kompatibilität
+Eine gültige Signatur bestätigt Herkunft und Unverändertheit. Sie garantiert keine Fehlerfreiheit und verhindert weder das Kopieren noch das Dekompilieren einer JAR.
 
-Mehrere Mods können dieselben Bereiche verändern. Besonders relevant sind Überschneidungen bei:
+## 18. Kompatibilität
 
-- Explosionsberechnung und TNT-Kollisionen.
+Mehrere Mods können dieselben Spielbereiche verändern. Besonders relevant sind:
+
+- Explosionen und TNT-Kollisionen.
 - Item- und XP-Zusammenführung.
 - Cleanup und Entity-Limits.
-- Kisten- und Itemdarstellung.
+- Kisten- und Itemrahmendarstellung.
 - Trichterverarbeitung.
 - Chunk-Übertragung und Rendering.
-- Dauerhaft geladenen Chunks.
+- Dauerhaft geladene Chunks.
 
-Bei erkannten Mod-IDs `lithium`, `canary` oder `radium` deaktiviert Forge 0.3.0 vorsorglich seine überlappenden neuen Explosions- und TNT-Kollisionseingriffe. Dazu gehört die dort eingebundene Drop-Bündelung. Der Rauchfilter bleibt verfügbar.
+Bei erkannten Mod-IDs `lithium`, `canary` oder `radium` deaktiviert Forge vorsorglich die überlappenden neuen Explosions- und TNT-Kollisionseingriffe.
 
-Diese Erkennung ist keine allgemeine Kompatibilitätsgarantie für ein vollständiges Modpack.
+Damit entfällt auch die über den Explosions-Eingriff eingebundene zusätzliche Drop-Bündelung. Der TNT-Rauchfilter bleibt verfügbar.
 
-Bei einem vermuteten Konflikt lässt sich zunächst der betroffene FrameGuard-Bereich deaktivieren oder eine gezielte Blacklist-Ausnahme setzen.
+Diese Erkennung ist keine vollständige Kompatibilitätsgarantie.
 
-Eine eigene Shader-Renderunterstützung ist in der hier dokumentierten API nicht enthalten.
+Bei einem vermuteten Konflikt:
 
-## 20. Einrichtung, Updates und Fehlerbehebung
+1. Den betroffenen FrameGuard-Bereich deaktivieren.
+2. Verhalten erneut prüfen.
+3. Gegebenenfalls eine gezielte Blacklist-Ausnahme setzen.
+4. Änderungen einzeln testen.
+
+Eine eigene Shader-Renderunterstützung ist nicht Bestandteil der hier dokumentierten Funktionen oder API.
+
+## 19. Einrichtung und Updates
 
 ### Neue Server einrichten
 
-Nach dem ersten Start sollten die erzeugten Configs geprüft werden. Besonders relevant sind Funktionen, die Inhalte entfernen oder Abläufe vorübergehend anhalten:
+Nach dem ersten Start besonders sorgfältig prüfen:
 
 - Boden-Item-Cleanup.
 - Entity Cramming Guard.
 - Item-Bans.
-- Optionaler älterer TNT Guard.
+- Optionalen älteren TNT Guard.
 - Pause oder Entladen dauerhaft geladener Chunks.
+- Blacklist und API-Freigaben.
 
-Grenzwerte und Ausnahmen lassen sich zunächst in einer Testwelt prüfen. Anschließend können TPS, Tickzeiten und Client-Framezeiten unter typischer Last beobachtet werden.
+Grenzwerte zuerst in einer Testwelt prüfen. Anschließend TPS, Tickzeiten und Client-Framezeiten unter typischer Last beobachten.
+
+Nicht mehrere aggressive Einstellungen gleichzeitig ändern.
 
 ### Aktualisieren
 
 1. Changelog der passenden Edition lesen.
-2. Minecraft beziehungsweise den Server vollständig beenden.
+2. Minecraft beziehungsweise Server vollständig beenden.
 3. Welt und Configs sichern.
-4. Die alte JAR aus dem aktiven `mods`-Ordner nehmen.
-5. Die neue passende JAR einsetzen.
+4. Alte JAR aus dem aktiven `mods`-Ordner nehmen.
+5. Neue passende JAR einsetzen.
 6. Prüfen, dass nur eine FrameGuard-Version aktiv ist.
 7. Starten und Config sowie Log prüfen.
 8. Wichtige Farmen, Lager und Schutzregeln kontrollieren.
 
-Bestehende Configs müssen nicht grundsätzlich gelöscht werden. Bei Problemen können sie gesichert und außerhalb des aktiven Config-Ordners aufbewahrt werden, bevor neue Standarddateien erzeugt werden.
+Bestehende Configs müssen nicht grundsätzlich gelöscht werden.
 
-### Häufige Fragen
+Bei Problemen die Dateien sichern und außerhalb des aktiven Config-Ordners aufbewahren, bevor neue Standarddateien erzeugt werden. Eigene Werte anschließend gezielt übertragen.
 
-**Minecraft startet nicht**
+Forge und NeoForge müssen getrennt aktualisiert werden.
 
-Minecraft-Version, Modloader, Java und die verwendete FrameGuard-Datei prüfen. Auch doppelte Moddateien und die erste relevante Fehlermeldung im Log kontrollieren.
+## 20. Fehlerbehebung
 
-**Das HUD fehlt**
+### Minecraft startet nicht
+
+Minecraft-Version, Modloader, Java und Moddatei prüfen. Auch doppelte Dateien und die erste relevante Fehlermeldung im Log kontrollieren.
+
+### Das HUD fehlt
 
 Clientinstallation, F9-Belegung, `hud_state.hud_enabled`, Position und mögliche Überschneidungen mit anderen HUDs prüfen.
 
-**TPS zeigt N/A**
+### TPS zeigt N/A
 
 Serverinstallation, TPS-Synchronisierung und empfangenen Serverstatus prüfen.
 
-**Ressourcenwerte zeigen N/A**
+### Ressourcenwerte zeigen N/A
 
-Ressourcenüberwachung, einzelne Sichtbarkeitsschalter und verfügbare Messverfahren prüfen. Nicht jede Umgebung stellt jeden Wert bereit.
+Ressourcenüberwachung, Sichtbarkeitsschalter und verfügbare Messverfahren prüfen. Nicht jede Umgebung stellt jeden Wert bereit.
 
-**Items verschwinden**
+### Items verschwinden
 
 Item-Bans, Cleanup, abgelaufenen Spieler-Drop-Schutz, Entity Cramming und andere Cleanup-Mods prüfen. In Forge zusätzlich die zentralen Ausnahmen kontrollieren.
 
-**TNT verhält sich unerwartet**
+### TNT verhält sich unerwartet
 
-Zunächst feststellen, ob der alte TNT Guard ausdrücklich freigeschaltet wurde. Anschließend dessen Profil, TPS-Schwelle, Mengenlimit und Fallback prüfen. Auch Überschneidungen mit anderen TNT-Mods berücksichtigen.
+Zunächst prüfen, ob der ältere TNT Guard ausdrücklich freigeschaltet wurde. Danach Profil, TPS-Schwelle, Mengenlimit und Fallback kontrollieren.
 
-**Chunks erscheinen verzögert**
+Bei veränderten Drop-Positionen die Explosions-Drop-Bündelung berücksichtigen.
 
-Serverlast, neue Weltgenerierung, Sichtweite, Übertragungsbudget und Client-Upload-Budget prüfen. Ein stark reduziertes Budget kann eine Lastspitze glätten und zugleich den sichtbaren Aufbau verlängern.
+### Chunks erscheinen verzögert
 
-**Eine Farm oder Maschine pausiert**
+Serverlast, Weltgenerierung, Sichtweite, Übertragungsbudget und Client-Upload-Budget prüfen. Ein sehr kleines Budget kann Lastspitzen glätten, aber den sichtbaren Aufbau verlängern.
 
-Die Lastanzeige und `better_worldgen.forced_chunk_relief` prüfen. Eine gezielte Dimensions- oder Mod-Ausnahme kann erforderlich sein.
+### Eine Farm oder Maschine pausiert
 
-**Eine API-Ausnahme wirkt nicht**
+`better_worldgen.forced_chunk_relief`, Serverlast, Spielerschutzradius und Ausnahmen prüfen.
 
-Edition und API-Verfügbarkeit prüfen, Registrierungsresultat auswerten, Nutzerfreigabe und korrekte Registry-ID kontrollieren. Außerdem sicherstellen, dass auf der zuständigen Client- oder Serverseite registriert wurde.
+### Eine Config-Änderung wirkt nicht
 
-**Ein Diagnosepaket enthält weniger Daten als erwartet**
+Client oder Server vollständig neu starten. Auf richtige Datei, gültige TOML-Struktur und zusätzliche Hauptschalter achten.
 
-Zusammenfassung in der ZIP, Blacklist, Rohdateischalter und Arbeitsgrenzen prüfen. Ein begrenzter Export ist nicht automatisch fehlgeschlagen.
+### Eine API-Ausnahme wirkt nicht
 
-FrameGuard kann bestimmte Lastquellen reduzieren. Der erreichbare Nutzen hängt von Hardware, Welt, Einstellungen und Modkombination ab.
+Edition, API-Verfügbarkeit, Registrierungsresultat, Nutzerfreigabe, richtige IDs und zuständige Seite prüfen.
+
+### Ein Diagnosepaket enthält weniger Daten als erwartet
+
+Zusammenfassung, Blacklist, Rohdateischalter und Arbeitsgrenzen prüfen. Ein begrenzter Export ist nicht automatisch fehlgeschlagen.
+
+### Im Log stehen weiterhin Warnungen
+
+Zwischen FrameGuard-Diagnosen, Warnungen anderer Mods und Meldungen von Minecraft beziehungsweise dem Modloader unterscheiden.
+
+Echte Leistungswarnungen werden nicht pauschal unterdrückt. Eine Warnung ist nicht automatisch ein Fehler, sollte bei wiederholten Problemen aber untersucht werden.
 
 ## 21. Modpacks, Lizenz und Support
 
 FrameGuard wird unter **All Rights Reserved** veröffentlicht.
 
-Die Nutzung auf privaten und öffentlichen Servern sowie die Einbindung der unveränderten JAR in kostenlose Modpacks ist unter den Lizenzbedingungen erlaubt. Eigene FrameGuard-Konfigurationen dürfen angepasst und weitergegeben werden.
+Unter den Lizenzbedingungen erlaubt sind:
 
-Die Mod soll aus der offiziellen Quelle bezogen werden. Unzulässig sind insbesondere der Verkauf der Mod, die Weitergabe veränderter JARs, die unberechtigte Weitergabe ihres Quellcodes oder ihrer Assets und die Ausgabe von FrameGuard als eigenes Werk.
+- Nutzung auf privaten und öffentlichen Servern.
+- Einbindung der unveränderten JAR in kostenlose Modpacks.
+- Anpassung und Weitergabe von FrameGuard-Konfigurationen.
+- Freiwillige Spenden, sofern sie keine Voraussetzung für den Zugang sind.
 
-Freiwillige Spenden sind zulässig, solange sie nicht Voraussetzung für den Zugang zu FrameGuard beziehungsweise dem kostenlosen Modpack sind. Maßgeblich ist die mit der jeweiligen Veröffentlichung gelieferte Lizenz.
+Nicht erlaubt sind insbesondere:
 
-Die Nutzung der hier dokumentierten API erfordert keine Veröffentlichung des FrameGuard-Quellcodes und keine Änderung der FrameGuard-JAR.
+- Verkauf von FrameGuard oder veränderten Versionen.
+- Weitergabe veränderter FrameGuard-JARs.
+- Unberechtigte Veröffentlichung oder Weitergabe des Quellcodes beziehungsweise seiner Assets.
+- Ausgabe von FrameGuard als eigenes Werk.
 
-Vor dem Teilen von Diagnosepaketen sollten auch gefilterte Berichte auf persönliche und serverspezifische Informationen geprüft werden.
+Die Mod soll aus der offiziellen Quelle bezogen werden. Maßgeblich ist die mit der jeweiligen Veröffentlichung gelieferte Lizenz.
+
+Die dokumentierte API kann verwendet werden, ohne den FrameGuard-Quellcode zu veröffentlichen oder die FrameGuard-JAR zu verändern.
+
+Vor dem Teilen von Diagnosepaketen auch gefilterte Berichte auf persönliche und serverspezifische Informationen prüfen.
 
 ### Offizielle Links
 
 - [[FrameGuard auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/frameguard)](https://www.curseforge.com/minecraft/mc-mods/frameguard)
 - [[FrameGuard-Discord-Server](https://discord.gg/hH7mPYR9vG)](https://discord.gg/hH7mPYR9vG)
 
-Hilfreich für Fehlermeldungen sind die genaue FrameGuard-Ausgabe, Minecraft- und Modloader-Version, betroffene Funktion, eine kurze Anleitung zum Nachstellen und ein vorher geprüftes Diagnosepaket.
+Hilfreich für Fehlermeldungen sind:
+
+- Genaue FrameGuard-Ausgabe.
+- Minecraft- und Modloader-Version.
+- Betroffene Funktion.
+- Kurze Anleitung zum Nachstellen.
+- Relevante Einstellungen.
+- Ein vor dem Teilen geprüftes Diagnosepaket.
