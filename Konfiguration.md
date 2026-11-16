@@ -4,13 +4,15 @@
 
 | Datei unter `config/frameguard/` | Inhalt |
 | --- | --- |
-| `frameguard-client.toml` | HUD, Sichtweite, Rendering, Partikel und Diagnoseexport |
-| `frameguard-server.toml` | Serveroptimierungen, TPS, Item-Banns, Befehlsrechte und Chunk-Steuerung |
+| `frameguard-client.toml` | HUD, Sichtweite, Shaderpacks, Rendering, Partikel und Diagnoseexport |
+| `frameguard-server.toml` | Serveroptimierungen, TPS, Item-Banns, Befehlsrechte, Lagerhistorie und Weltwerkzeuge |
 | `frameguard-blacklist.toml` | Manuelle Ausnahmen, Diagnosepfade und Freigaben für die Mod-API |
 
 Die Server- und Blacklist-Dateien sind lokale Konfigurationen im normalen `config`-Ordner der jeweiligen Installation. Im Einzelspieler gelten die dortigen Serverwerte für den integrierten Server. Der dedizierte Server lädt seine eigenen Dateien. Die meisten Spieler ändern nur die Client-Datei.
 
 Beende Minecraft oder den Server vor manuellen Änderungen. Sichere die betroffene TOML, ändere vorhandene Abschnitte und starte neu. Jeder Abschnitt soll pro Datei nur einmal deklariert sein. Textwerte stehen in Anführungszeichen, Listen verwenden eckige Klammern und boolesche Werte lauten `true` oder `false`. Die erzeugten Dateien enthalten Kommentare zu weiteren Grenzen und Einheiten.
+
+Beim Versionswechsel auf 0.5.0 legt FrameGuard seine eigenen TOMLs neu an. Übertrage benötigte Werte aus der Sicherung in die neu erzeugten Abschnitte. Die Datei `frameguard-config-version.txt` verwaltet FrameGuard selbst.
 
 ## Häufige Client-Einstellungen
 
@@ -43,8 +45,8 @@ Beende Minecraft oder den Server vor manuellen Änderungen. Sichere die betroffe
 
 | Schlüssel | Standard | Wirkung |
 | --- | --- | --- |
-| `performance.client.adaptive_view_distance.lower_fps` | `60` | Unterhalb dieser Schwelle darf FrameGuard reduzieren. |
-| `performance.client.adaptive_view_distance.upper_fps` | `100` | Oberhalb dieser Schwelle darf FrameGuard erhöhen. |
+| `performance.client.adaptive_view_distance.lower_fps` | `45` | Unterhalb dieser Schwelle darf FrameGuard reduzieren. |
+| `performance.client.adaptive_view_distance.upper_fps` | `55` | Ab dieser Schwelle darf FrameGuard erhöhen. |
 | `performance.client.adaptive_view_distance.sustained_fps_ticks` | `40` | Benötigte aufeinanderfolgende aktive Ticks im selben FPS-Bereich. |
 | `performance.client.adaptive_view_distance.sample_window_ticks` | `200` | Fenster für den gleitenden FPS-Durchschnitt. |
 | `performance.client.adaptive_view_distance.adjustment_interval_ticks` | `2000` | Zeitbasis in aktiven Ticks für die Sichtweitenautomatik. |
@@ -57,6 +59,15 @@ Für eine feste Sichtweite ändere in der bestehenden Client-Datei den Abschnitt
 [performance.client.adaptive_view_distance]
 enabled = false
 ```
+
+### Shaderpacks
+
+| Schlüssel | Standard | Wirkung |
+| --- | --- | --- |
+| `performance.client.experimental_shaders.terrain_pack` | `""` | Dateiname einer ZIP im Ordner `shaderpacks` des Profils. Ein leerer Wert schaltet den Renderer aus. |
+| `performance.client.experimental_shaders.adaptive_water_reflections` | `true` | Aufwand für entfernte Wasserreflexionen in unterstützten Packs reduzieren. |
+
+Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fenstermodus stellst du direkt in den Minecraft-Videooptionen ein. [Anleitung für Spieler](Spieler#fenstermodus-und-shaderpacks)
 
 ### Darstellung und Diagnose abstimmen
 
@@ -73,7 +84,11 @@ enabled = false
 | `performance.profile` | `"balanced"` | Übergeordnetes Serverprofil. `off` schaltet die angeschlossenen Optimierungen ab. |
 | `tps_sync.enabled` | `true` | TPS an kompatible FrameGuard-Clients übertragen. |
 | `tps_sync.interval_ticks` | `20` | Abstand der TPS-Übertragung in Ticks. |
-| `commands.permission_level` | `3` | Mindestberechtigung für die FrameGuard-Serverbefehle. |
+| `commands.permission_level` | `3` | Mindestberechtigung für Item-Banns, Better WorldGen und die Signaturabfrage. |
+| `container_history.enabled` | `true` | Unterstützte Spieleraktionen an Lagerblöcken aufzeichnen. |
+| `container_history.permission_level` | `3` | Mindestberechtigung für die Lagerhistorie. Erlaubt sind die Stufen 2 bis 4. |
+| `world_tools.chunk_reset_enabled` | `true` | Chunk-Reset und Wiederherstellung für OP-Stufe 4 freigeben. |
+| `world_tools.aeronautics_enabled` | `false` | Optionale Schiffsverwaltung aktivieren. Der Schlüssel steht nur in NeoForge zur Verfügung. |
 | `item_ban.enabled` | `true` | Item-Banns separat aktivieren. |
 | `item_ban.banned_items` | `[]` | Liste gebannter Item-IDs. Manuelle Blacklist-Ausnahmen können Vorrang haben. |
 | `performance.server.xp_orb_merge.enabled` | `true` | Nahe XP-Orbs zusammenführen. |
@@ -121,6 +136,6 @@ Für das erforderliche Wiederanzeigen und sicherheitsbedingte Wiederherstellen g
 
 ### Ältere Einträge
 
-In erzeugten TOMLs können ältere oder vorbereitete Schlüssel auftauchen. Die frühere serverweite adaptive Sichtweite ist in 0.4.1 entfallen. Die Statusfelder `chunk_save_optimizer` und `structure_spacing_guard` stehen für vorbereitete Bereiche; in 0.4.1 sind sie keine aktiven Eingriffe. Das reguläre FPS-Limit stellst du in den Minecraft-Videooptionen ein. Die hier dokumentierte Sichtweitenautomatik verwendet eigene FPS-Schwellen.
+In erzeugten TOMLs können ältere oder vorbereitete Schlüssel auftauchen. Die automatische Sichtweitenanpassung von FrameGuard läuft auf dem Client. Die Statusfelder `chunk_save_optimizer` und `structure_spacing_guard` stehen für vorbereitete Bereiche. Das reguläre FPS-Limit stellst du in den Minecraft-Videooptionen ein. Die hier dokumentierte Sichtweitenautomatik verwendet eigene FPS-Schwellen.
 
 [Blacklist](Blacklist) · [Zur Startseite](Home)
