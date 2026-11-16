@@ -15,7 +15,7 @@ Die unveränderte Mod-JAR und eigene FrameGuard-Configs dürfen unter den Lizenz
 1. Starte eine saubere Testinstanz mit der vorgesehenen FrameGuard-Version einmal vollständig und beende sie anschließend.
 2. Verwende die erzeugten Dateien unter `config/frameguard/` als Vorlage. Lege HUD- und Grafikvorgaben in die Client-Datei, Serverregeln in die Server-Datei und Ausnahmen in die Blacklist.
 3. Lege die Dateien über das dafür vorgesehene Override-Verfahren deines Launchers oder Modpack-Formats im gleichen relativen Pfad ab. Prüfe das tatsächlich importierte Pack.
-4. Prüfe eine frische Installation und einen Updatepfad von der vorherigen Pack-Version. Gerade bei 0.4.1 kann der erste Start vorab ausgelieferte TOMLs ersetzen. Wenn das passiert, übertrage deine Pack-Vorgaben nach dem ersten Start und kontrolliere den nächsten Neustart.
+4. Prüfe eine frische Installation und einen Updatepfad von der vorherigen Pack-Version. Beim Versionswechsel auf 0.5.0 legt FrameGuard seine TOMLs mit Standardwerten neu an. Übertrage die Pack-Vorgaben danach in die erzeugten Dateien und kontrolliere den nächsten Neustart.
 5. Prüfe auf einem getrennten dedizierten Server, ob der Server seine eigene Config und Blacklist aus dem dortigen `config/frameguard/` liest. Eigene Client-Ausnahmen müssen im Clientpaket vorhanden sein, wenn sie dort wirken sollen.
 
 `frameguard-config-version.txt` ist eine von FrameGuard verwaltete Markierung für den Config-Stand. Belasse die von der Instanz erzeugte Datei. Bei einem geplanten Upgrade sichere alte Einstellungen außerhalb des aktiven Config-Ordners und übertrage Werte gezielt in die neu erzeugten TOMLs.
@@ -35,6 +35,8 @@ Die Standardwerte für das Zeitprofil sind auf beiden Seiten `balanced`. Wähle 
 
 - **EntityCulling.** Bei erkannter Mod-ID `entityculling` delegiert FrameGuard die eigene Wandverdeckung. Der separate Entity Render Guard hat seinen eigenen Schalter.
 - **Andere Optimierungsmods.** Prüfe besonders Überschneidungen bei Chunk-Laden, Hoppern, TNT, XP- und Item-Merge, Cleanup sowie den Renderern für Lager. Schalte für den Vergleich nur die betroffene Funktion um.
+- **Shaderpacks.** Lege für jedes Profil einen Renderer fest. Erkennt FrameGuard einen anderen unterstützten Renderer wie Iris oder Sodium, bleibt der experimentelle FrameGuard-Renderer inaktiv. Prüfe die gewählte Kombination an Wasseroberflächen, durchsichtigem Glas und beim Beitritt zur Welt. [Shader-Auswahl](Spieler#fenstermodus-und-shaderpacks)
+- **Create Aeronautics.** Die Schiffsverwaltung ist eine optionale NeoForge-Serverfunktion und bleibt ohne Freigabe aus. Teste sie mit einer zur Pack-Version passenden Sable-Installation und einer Weltkopie. [Schiffsbefehle](Serverbetrieb#create-aeronautics-nur-neoforge)
 - **Benutzerdefinierte Renderer.** Eine Ausnahme muss zum tatsächlich betroffenen Typ passen. Ein Schiff kann zum Beispiel eine Entity, mehrere Block-Entities oder reine Render-Geometrie verwenden. [Blacklist](Blacklist)
 
 ## Test und Rollback
@@ -42,7 +44,7 @@ Die Standardwerte für das Zeitprofil sind auf beiden Seiten `balanced`. Wähle 
 1. Sichere Welt und Configs und erstelle eine getrennte Testkopie.
 2. Wähle dieselbe Route, Sichtweite, Simulationsweite, Grafikoptionen und dieselbe Testlast für beide Messläufe. Dokumentiere FPS, P99, 1% Low FPS sowie die Server-Tickdauer, soweit verfügbar.
 3. Schalte jeweils nur eine betroffene Funktion um. Wiederhole denselben Ablauf nach vollständigem Neustart.
-4. Prüfe funktionales Verhalten zusätzlich zur Messung. Dazu gehören ein Farmzyklus, ein voller Lagertransfer, TNT-Ketten, ein Item im Cleanup-Countdown, neu generierte Chunks und das Verhalten von Chunkloadern beim Verlassen und erneuten Annähern.
+4. Prüfe funktionales Verhalten zusätzlich zur Messung. Dazu gehören ein Farmzyklus, ein voller Lagertransfer samt Lagerhistorie, Chunk-Reset und Undo, TNT-Ketten, ein Item im Cleanup-Countdown, neu generierte Chunks und das Verhalten von Chunkloadern beim Verlassen und erneuten Annähern.
 5. Tritt eine Regression auf, starte zuerst mit der betroffenen Funktion aus oder einer gezielten Ausnahme. Für ein vollständiges Rollback verwende die zur früheren JAR gehörende Welt- und Config-Sicherung.
 
 [Serverbetrieb](Serverbetrieb) · [Diagnose und Fehlerbehebung](Fehlerbehebung) · [Zur Startseite](Home)
