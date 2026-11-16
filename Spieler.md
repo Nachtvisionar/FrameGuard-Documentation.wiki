@@ -5,7 +5,7 @@
 1. Öffne das Profil deiner Welt oder deines Modpacks im Launcher und prüfe Minecraft-Version und Modloader.
 2. Verwende für Forge die Ausgabe für Minecraft **1.20.1** mit Java **17** oder für NeoForge die Ausgabe für **1.21.1** mit Java **21**. Die Mindestversionen der Loader stehen auf der [Startseite](Home).
 3. Schließe Minecraft, öffne den Spielordner dieses Profils und lege die passende FrameGuard-JAR in `mods`.
-4. Beim Update auf 0.4.1 sichere vorher `config/frameguard/`. Ersetze die bisherige FrameGuard-JAR durch die neue und starte das Profil einmal. Trage eigene Einstellungen danach in die neu erzeugten Dateien ein.
+4. Beim Update auf 0.5.0 sichere vorher `config/frameguard/`. Ersetze die bisherige FrameGuard-JAR durch die neue und starte das Profil einmal. Trage eigene Einstellungen danach in die neu erzeugten Dateien ein.
 5. Öffne die Welt oder verbinde dich mit dem Server. Auf einem Server ohne FrameGuard bleiben HUD, lokale Darstellung und Diagnoseexport verfügbar. Für Server-TPS benötigt der Server eine kompatible FrameGuard-Installation mit aktivierter TPS-Synchronisierung.
 
 ## HUD bedienen
@@ -34,9 +34,9 @@ Die Belegung findest du in der Minecraft-Steuerung unter **FrameGuard**. Positio
 
 ## Persönliche Sichtweite einstellen
 
-Die Automatik verwendet deine Minecraft-Sichtweite als Obergrenze. Unter 60 FPS kann sie die effektive Sichtweite senken, von 60 bis einschließlich 100 FPS hält sie die aktuelle Stufe, oberhalb von 100 FPS kann sie die Sichtweite schrittweise anheben. Die Standards sehen einen Schritt von einem Chunk, eine Untergrenze von vier Chunks innerhalb der vom Spieler gewählten Reichweite und mindestens 40 aufeinanderfolgende aktive Ticks im gleichen FPS-Bereich vor. Zusätzlich prüft FrameGuard den gleitenden FPS-Durchschnitt und wartet das gewählte Zeitprofil ab.
+Die Automatik verwendet deine Minecraft-Sichtweite als Obergrenze. Unter 45 FPS kann sie die effektive Sichtweite senken. Von 45 bis unter 55 FPS hält sie die aktuelle Stufe. Ab 55 FPS kann sie die Reichweite schrittweise bis zu deiner eingestellten Obergrenze anheben. Die Standards sehen einen Schritt von einem Chunk, eine Untergrenze von vier Chunks innerhalb der vom Spieler gewählten Reichweite und mindestens 40 aufeinanderfolgende aktive Ticks im gleichen FPS-Bereich vor. Zusätzlich prüft FrameGuard den gleitenden FPS-Durchschnitt und wartet das gewählte Zeitprofil ab.
 
-Aktiv zählen Ticks in einer laufenden Welt mit fokussiertem Spielfenster und ohne geöffnetes Menü oder Ladeanzeige. Beim Standardprofil müssen zwischen automatischen Chunk-Aktionen mindestens 2.000 aktive Ticks **und** 100 Sekunden Echtzeit vergehen. Auch die erste automatische Anpassung nach dem Beitritt wartet auf dieses Intervall. Ein festes FPS-Limit oder VSync kann das Überschreiten von 100 FPS verhindern. Wenn dein Monitor bewusst bei 60 FPS begrenzt, kannst du die Sichtweite fest einstellen.
+Aktiv zählen Ticks in einer laufenden Welt mit fokussiertem Spielfenster und ohne geöffnetes Menü oder Ladeanzeige. Beim Standardprofil müssen zwischen automatischen Chunk-Aktionen mindestens 2.000 aktive Ticks **und** 100 Sekunden Echtzeit vergehen. Auch die erste automatische Anpassung nach dem Beitritt wartet auf dieses Intervall. Ein FPS-Limit oder VSync unter 55 FPS kann die Rückkehr zur eingestellten Sichtweite verhindern. Wenn du eine feste Reichweite möchtest, schalte die Automatik aus.
 
 **Feste Sichtweite wählen**
 
@@ -45,6 +45,16 @@ Aktiv zählen Ticks in einer laufenden Welt mit fokussiertem Spielfenster und oh
 - Wenn du die Automatik im laufenden Spiel abschaltest, beachtet die automatische Rückkehr zur gewählten Sichtweite noch das Zeitprofil. Den Minecraft-Regler kannst du direkt verwenden.
 
 Forge begrenzt lokal die Darstellung, während der 1.20.1-Server seine Chunk-Zustellung serverweit verwaltet. NeoForge 1.21.1 kann zusätzlich die persönliche Distanzanforderung des Clients bei der Chunk-Zustellung berücksichtigen. Die Server-Sichtweite bleibt in beiden Editionen Sache des Servers.
+
+## Fenstermodus und Shaderpacks
+
+Öffne in Minecraft **Optionen → Grafikeinstellungen**. Unter **Fenstermodus** stehen **Fenster**, **Rahmenloses Fenster** und **Vollbild** zur Auswahl. Das rahmenlose Fenster füllt den aktuellen Monitor in Desktopauflösung.
+
+1. Öffne im Grafikmenü **FrameGuard-Shaderpacks** und klicke auf **Shaderordner öffnen**. Das öffnet den `shaderpacks`-Ordner dieses Minecraft-Profils.
+2. Lege das Shaderpack als ZIP in diesen Ordner. Klicke auf **Liste aktualisieren** und wähle die ZIP unter **Shaderpack** aus.
+3. Klicke auf **Übernehmen** und kehre ins Spiel zurück. FrameGuard lädt das Pack beim Rendern der Welt. Der Status **Shaderpack aktiv** zeigt an, dass die ausgewählte ZIP gerendert wird. Zum Ausschalten wähle **Aus** und klicke erneut auf **Übernehmen**.
+
+Der experimentelle Renderer ist standardmäßig ausgeschaltet. Complementary Unbound r5.9.3 wurde ohne Iris und Sodium getestet. Beim Aktivieren kann die Darstellung kurz stocken. Bei Wasser und Transparenz sind Darstellungsfehler möglich. **Adaptive Wasserreflexionen** reduziert in unterstützten Packs den Aufwand für entfernte Reflexionen und lässt sich im selben Menü abschalten. [Shaderprobleme eingrenzen](Fehlerbehebung#shaderpack-fehlt-oder-die-grafik-bleibt-gleich)
 
 ## Wenn Objekte oder Effekte fehlen
 
