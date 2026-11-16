@@ -24,7 +24,18 @@ Prüfe, ob FrameGuard im **Clientprofil** installiert ist. Drücke F9 und kontro
 
 ### Die Sichtweite ändert sich oder kehrt zu langsam zurück
 
-Für eine feste Reichweite schalte `[performance.client.adaptive_view_distance].enabled` in der Client-Config aus. Prüfe für die Automatik das Zeitprofil, das FPS-Messfenster und die 40 aufeinanderfolgenden aktiven Ticks als Standard. Ein FPS-Limit oder VSync kann die Rückkehr über die obere FPS-Schwelle verhindern. Das erweiterte HUD kann Wartegrund und Restzeit anzeigen. [Sichtweite einstellen](Spieler)
+Für eine feste Reichweite schalte `[performance.client.adaptive_view_distance].enabled` in der Client-Config aus. Prüfe für die Automatik das Zeitprofil, das FPS-Messfenster und die 40 aufeinanderfolgenden aktiven Ticks als Standard. Ein FPS-Limit oder VSync unter 55 FPS kann die Rückkehr zur eingestellten Reichweite verhindern. Das erweiterte HUD kann Wartegrund und Restzeit anzeigen. [Sichtweite einstellen](Spieler)
+
+### Shaderpack fehlt oder die Grafik bleibt gleich
+
+- Steht die ZIP im `shaderpacks`-Ordner des richtigen Profils? Öffne ihn über **FrameGuard-Shaderpacks → Shaderordner öffnen** und aktualisiere anschließend die Liste.
+- Klicke nach der Auswahl auf **Übernehmen** und öffne eine Welt. Prüfe anschließend den Status im Shader-Menü. Warte bei **Shaderpack wird vorbereitet** kurz auf den ersten Renderdurchlauf.
+- Zeigt der Status einen anderen Renderer an, verwende dessen Shader-Menü oder teste FrameGuard separat. Für den FrameGuard-Renderer muss `performance.client.enabled` aktiviert sein.
+- Bei fehlerhaften Wasserreflexionen vergleiche dieselbe Szene mit ausgeschalteten **Adaptiven Wasserreflexionen**. Bei einem inkompatiblen Pack oder anhaltenden Darstellungsfehlern wähle **Aus** und prüfe `logs/latest.log`.
+
+### Lagerhistorie bleibt leer oder ein Weltbefehl fehlt
+
+Prüfe, ob FrameGuard auf dem Server läuft, die Funktion in der Server-Config aktiv ist und dein Konto die nötige OP-Stufe hat. Die Lagerhistorie erfasst unterstützte Spieleraktionen ab Beginn der Aufzeichnung. Bei Reset oder Undo starte die Vorschau erneut, wenn der Bestätigungscode abgelaufen ist. Für Schiffsbefehle sind NeoForge, eine passende Sable-Installation und `world_tools.aeronautics_enabled = true` erforderlich. [Befehle und Berechtigungen](Serverbetrieb)
 
 ### Eine Entity, ein Schiff oder ein Effekt verschwindet
 
@@ -36,7 +47,7 @@ Prüfe `item_ban.banned_items`, den Boden-Item-Cleanup, die Schutzdauer für Spi
 
 ### Eine Einstellung oder API-Regel greift nicht
 
-Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Beim ersten Start von 0.4.1 können alte Werte ersetzt worden sein. Für eine API-Regel prüfe zusätzlich die Mod-ID-Freigabe, das Rückgabeergebnis, die Registry-ID und die Installation auf der betroffenen Seite. [Konfiguration](Konfiguration) · [API](API)
+Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Beim Versionswechsel auf 0.5.0 werden die FrameGuard-TOMLs mit Standardwerten neu erzeugt. Für eine API-Regel prüfe zusätzlich die Mod-ID-Freigabe, das Rückgabeergebnis, die Registry-ID und die Installation auf der betroffenen Seite. [Konfiguration](Konfiguration) · [API](API)
 
 ## Diagnose-ZIP erstellen und lesen
 
@@ -64,8 +75,8 @@ Wenn der automatische Crash-Export aktiv ist, kann FrameGuard einen aufgezeichne
 Der Serverbefehl `/frameguard authenticity` meldet die in Minecraft erkannte Herkunft. Er verwendet die Server-Berechtigungsstufe. Für eine unabhängige Prüfung starte den separaten Verifier außerhalb von Minecraft mit Java 17 für Forge oder Java 21 für NeoForge. Beziehe Prüfprogramm und erwarteten Fingerabdruck aus einem offiziellen Projektkanal.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.4.1-forge-1.20.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
-java -jar frameguard-release-verifier.jar frameguard-0.4.1-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.5.0-forge-1.20.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.5.0-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
 ```
 
 Ein offizieller, unveränderter Build wird als `VERIFIED` gemeldet. Der Verifier ist ein separat gestartetes Prüfprogramm. In `mods` gehört die FrameGuard-Moddatei deiner Edition.
