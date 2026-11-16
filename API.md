@@ -1,6 +1,6 @@
 # FrameGuard API für Mod-Entwickler
 
-Die öffentliche Java-Schnittstelle von FrameGuard 0.4.1 heißt `de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi`. Sie ist in Forge und NeoForge verfügbar. Andere Mods können damit gezielt Ausnahmen für ihre Inhalte registrieren. Beispiele sind ein eigener Renderer, besondere Explosionsquellen oder Dateien, die aus der Diagnose herausgehalten werden sollen.
+Die öffentliche Java-Schnittstelle von FrameGuard 0.5.0 heißt `de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi`. Sie ist in Forge und NeoForge verfügbar. Andere Mods können damit gezielt Ausnahmen für ihre Inhalte registrieren. Beispiele sind ein eigener Renderer, besondere Explosionsquellen oder Dateien, die aus der Diagnose herausgehalten werden sollen.
 
 Die API liefert Kompatibilitätsausnahmen. Für HUD-Messwerte, Render-Erweiterungen und Shader bietet diese Version keine öffentliche Entwickler-Schnittstelle.
 
@@ -13,7 +13,7 @@ Die API liefert Kompatibilitätsausnahmen. Für HUD-Messwerte, Render-Erweiterun
 
 ### Forge 1.20.1 mit ForgeGradle
 
-Für das Beispiel heißt die lokale Datei `libs/frameguard-0.4.1-forge-1.20.1.jar`. Ergänze die vorhandenen Gradle-Blöcke.
+Für das Beispiel heißt die lokale Datei `libs/frameguard-0.5.0-forge-1.20.1.jar`. Ergänze die vorhandenen Gradle-Blöcke.
 
 ```groovy
 repositories {
@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('local.frameguard:frameguard:0.4.1:forge-1.20.1')
+    compileOnly fg.deobf('local.frameguard:frameguard:0.5.0:forge-1.20.1')
 }
 ```
 
@@ -29,11 +29,11 @@ dependencies {
 
 ### NeoForge 1.21.1 mit ModDevGradle
 
-Lege `libs/frameguard-0.4.1-neoforge-1.21.1.jar` im NeoForge-Projekt ab. Das Beispiel für die gemeinsame Bridge verwendet die String-Überladungen.
+Lege `libs/frameguard-0.5.0-neoforge-1.21.1.jar` im NeoForge-Projekt ab. Das Beispiel für die gemeinsame Bridge verwendet die String-Überladungen.
 
 ```groovy
 dependencies {
-    compileOnly files('libs/frameguard-0.4.1-neoforge-1.21.1.jar')
+    compileOnly files('libs/frameguard-0.5.0-neoforge-1.21.1.jar')
 }
 ```
 
@@ -42,6 +42,8 @@ dependencies {
 Eine zusätzliche Pflichtabhängigkeit in `mods.toml` oder `neoforge.mods.toml` ist für diese optionale Integration nicht erforderlich. Das Beispiel prüft die Version zur Laufzeit.
 
 ## Beispiel für Forge und NeoForge
+
+Das Beispiel kann weiterhin ab FrameGuard 0.4.1 geladen werden. Die verwendeten öffentlichen Methoden sind auch in 0.5.0 vorhanden.
 
 Registriere den Handler beim Aufbau deiner Mod am **Mod-Eventbus**, zum Beispiel mit `modBus.addListener(FrameGuardHook::onCommonSetup)`. Wähle die zwei Imports für deinen Loader. Die Registrierung ist klein, einmalig und eignet sich für Common Setup.
 
@@ -177,7 +179,7 @@ Die Registrierungen leben im laufenden Prozess und werden nach einem Neustart er
 ## Testfälle für die Integration
 
 1. Starte deine Mod allein. Die optionale Bridge darf dabei keine fehlende API-Klasse laden.
-2. Wiederhole den Test mit FrameGuard 0.4.1 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche Verhalten mit und ohne einzelne Regel.
+2. Wiederhole den Test mit FrameGuard 0.5.0 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche Verhalten mit und ohne einzelne Regel.
 3. Setze im Testprofil `[api].allow_mod_registrations = false`. Deine Mod muss normal weiterlaufen und die Laufzeit-Ausnahme darf nicht greifen.
 4. Teste danach erlaubte und gesperrte Mod-IDs sowie dieselbe Registrierung zweimal. Erwarte `ADDED` beim ersten erlaubten Aufruf und `ALREADY_REGISTERED` beim zweiten.
 5. Kontrolliere die Registry-ID und den tatsächlich verwendeten Renderer oder das betroffene Server-System. Eine wirksame API-Regel ändert nur das FrameGuard-Verhalten ihres jeweiligen Bereichs.
