@@ -56,6 +56,6 @@ blocked_mod_ids = []
 
 Das Beispiel erlaubt API-Einträge von `examplemod`. Eine leere `allowed_mod_ids` lässt alle gültigen, nicht gesperrten Mod-IDs zu. `blocked_mod_ids` hat Vorrang. Mit `allow_mod_registrations = false` werden neue Registrierungen abgelehnt und bereits gespeicherte Laufzeit-Einträge wirken unter dieser Richtlinie nicht. Manuelle TOML-Regeln gelten weiterhin.
 
-Bei einem früh beim Start nachgeholten Crash-Export können Entwicklerregistrierungen noch fehlen. Trage dauerhaft benötigte Dateiausnahmen vor dem Start manuell ein. Nach einem Update auf 0.4.1 prüfe die neu erzeugte Blacklist, bevor du die Diagnose mit eigenen Regeln verwendest.
+Bei einem früh beim Start nachgeholten Crash-Export können Entwicklerregistrierungen noch fehlen. Trage dauerhaft benötigte Dateiausnahmen vor dem Start manuell ein. Nach einem Update auf 0.5.0 prüfe die neu erzeugte Blacklist, bevor du die Diagnose mit eigenen Regeln verwendest.
 
 [API für Mod-Entwickler](API) · [Diagnose und Fehlerbehebung](Fehlerbehebung) · [Zur Startseite](Home)
