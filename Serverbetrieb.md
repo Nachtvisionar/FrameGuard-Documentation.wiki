@@ -49,7 +49,7 @@ Die TNT-Optimierung kann Blockzugriffe, Kollisionen und Explosionsberechnungen o
 
 ## Befehle und Rechte
 
-Alle unten aufgeführten Serverbefehle verlangen standardmäßig Berechtigungsstufe **3**. `[commands].permission_level` erlaubt Werte von `0` bis `4`. Den Item-Bann-Zweig gibt es nur bei aktivem Item-Ban-System. In der Serverkonsole schreibst du Befehle ohne führenden Schrägstrich.
+Für die Befehle in dieser Tabelle gilt standardmäßig **OP-Stufe 3**. `[commands].permission_level` erlaubt Werte von `0` bis `4`. Lagerhistorie und Weltwerkzeuge haben eigene Rechte. Den Item-Bann-Zweig gibt es nur bei aktivem Item-Ban-System. In der Serverkonsole schreibst du Befehle ohne führenden Schrägstrich.
 
 | Befehl | Verwendung |
 | --- | --- |
@@ -63,5 +63,37 @@ Alle unten aufgeführten Serverbefehle verlangen standardmäßig Berechtigungsst
 Ein Bann kann bereits vorhandene Exemplare je nach Servereinstellungen aus Spielerinventaren, Enderkisten, geöffneten Container-Menüs und vom Boden entfernen. Aufnahme und Verwendung gebannter Items können unterbunden werden. Die Blacklist kann ausgewählte Items vom Bann ausnehmen. Das Entbannen erlaubt künftige Exemplare. Zuvor entfernte Items können aus einer Sicherung wiederhergestellt werden.
 
 `/frameguard exportlogs` ist ein **Clientbefehl**. Für einen dedizierten Server dienen das Server-Log und die Serverbefehle als Diagnosequellen. [Diagnose und Fehlerbehebung](Fehlerbehebung)
+
+## Lagerhistorie
+
+FrameGuard protokolliert unterstützte Spieleraktionen an platzierten Lagerblöcken wie Truhen, Doppeltruhen, Fässern und kompatiblen Mod-Lagern. Ein Eintrag nennt Spieler, Zeitpunkt, Richtung, Gegenstand und Menge. Ein- und Auslagern werden getrennt erfasst. Die Aufzeichnung beginnt mit der aktivierten Funktion. Automatische Trichter- und Maschinentransfers liegen außerhalb der Spielerhistorie.
+
+| Befehl | Verwendung |
+| --- | --- |
+| `/frameguard history [seite]` | Als Spieler den Lagerblock ansehen und die Einträge seitenweise lesen. |
+| `/frameguard history at <x> <y> <z> [seite]` | Aus dem Spiel die Historie einer geladenen Position in der aktuellen Dimension lesen. |
+
+Die Aufzeichnung ist standardmäßig aktiv. Unter `[container_history]` steuern `enabled` und `permission_level` Aufzeichnung und Zugriff. Zum Lesen ist standardmäßig OP-Stufe 3 nötig. Die Historie bleibt über Neustarts hinweg unter `data/frameguard/container-history/` im Weltordner gespeichert.
+
+## Chunk neu generieren oder wiederherstellen
+
+Die Weltwerkzeuge funktionieren auf Forge und NeoForge im laufenden Server. Sie erfordern **OP-Stufe 4**. `world_tools.chunk_reset_enabled` ist standardmäßig aktiv.
+
+1. Stelle dich in den betroffenen Chunk und gib `/frameguard chunk reset` ein. Die Vorschau nennt Ziel und Bestätigungscode. Der Code gilt 90 Sekunden.
+2. Kontrolliere das Ziel und führe `/frameguard chunk reset confirm <code>` aus. FrameGuard sichert den bisherigen Zustand, generiert den Chunk mit dem Weltseed und dem aktiven Weltgenerator und setzt betroffene Spieler vor dem Austausch in einen sicheren Nachbarchunk. Spielerbauten und der Inhalt platzierter Lager im Zielchunk können durch die Neugenerierung verloren gehen.
+3. Mit `/frameguard chunk undo` erhältst du einen eigenen Code für den zuletzt zurückgesetzten Chunk. Gib `/frameguard chunk undo confirm <code>` ein, um dessen gesicherten Zustand wiederherzustellen. Mit `/frameguard chunk cancel` kannst du eine wartende Vorschau oder eine noch abbrechbare Aktion verwerfen.
+
+## Create Aeronautics nur NeoForge
+
+Die optionale Schiffsverwaltung verwendet die installierte, kompatible Sable-Version. Setze in `config/frameguard/frameguard-server.toml` unter `[world_tools]` den Wert `aeronautics_enabled = true` und starte den Server neu. Standardmäßig ist die Integration ausgeschaltet.
+
+| Befehl | OP-Stufe | Wirkung |
+| --- | --- | --- |
+| `/frameguard ship list [seite]` | 2 | Geladene und gespeicherte Schiffe mit Name, UUID, Dimension und Ladestatus anzeigen. |
+| `/frameguard ship bring <uuid>` | 3 | Ein geeignetes Schiff zu einem Spieler in der gleichen Dimension holen. Führe den Befehl als Spieler aus. |
+| `/frameguard ship delete <uuid>` | 4 | Schiff auswählen und Bestätigungscode anfordern. |
+| `/frameguard ship delete <uuid> confirm <code>` | 4 | Das angegebene Schiff nach Prüfung und Sicherung löschen. Der Code gilt 90 Sekunden. |
+
+Suche das Schiff zuerst über `list` und verwende die angezeigte UUID. Besetzte und verbundene Schiffe sind vor Transport und Löschung geschützt. Vor dem Transport oder Löschen legt FrameGuard eine NBT-Sicherung unter `data/frameguard/ship-recovery/` im Weltordner an.
 
 [Zur Startseite](Home)
