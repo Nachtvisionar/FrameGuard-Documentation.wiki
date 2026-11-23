@@ -1,8 +1,109 @@
-# FrameGuard API für Mod-Entwickler
+# Entwickler-API für FrameGuard 0.6.0
 
-Die öffentliche Java-Schnittstelle von FrameGuard 0.5.0 heißt `de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi`. Sie ist in Forge und NeoForge verfügbar. Andere Mods können damit gezielt Ausnahmen für ihre Inhalte registrieren. Beispiele sind ein eigener Renderer, besondere Explosionsquellen oder Dateien, die aus der Diagnose herausgehalten werden sollen.
+FrameGuard bietet auf **Forge 1.20.1** und **NeoForge 1.21.1** zwei öffentliche Java-Schnittstellen. Mit der **Blacklist-API** kann eine Kompatibilitätsmod bestimmte Inhalte von Optimierungen oder Diagnoseexporten ausnehmen. Die **experimentelle Struktur-API** gibt Integrationen die Bausteine für bewegliche Konstruktionen, Maschinenbetrieb, Interaktion und Darstellung. Ein Add-on legt fest, wie Spieler ein Schiff erstellen, steuern und wem Aktionen an Bord erlaubt sind.
 
-Die API liefert Kompatibilitätsausnahmen. Für HUD-Messwerte, Render-Erweiterungen und Shader bietet diese Version keine öffentliche Entwickler-Schnittstelle.
+## Einstieg in die Struktur-API
+
+### Die richtige Datei einbinden
+
+Verwende die `frameguard-0.6.0-structure-api.jar` aus dem **zur Zielplattform gehörenden Release-Paket**. Die API-Dateien beider Loader tragen denselben Namen. Lege im Entwicklungsprojekt die passende Datei unter `libs/` ab. Für den Spieltest gehört die vollständige FrameGuard-Mod derselben Edition in die Testinstanz. Die API-JAR dient nur zum Kompilieren.
+
+```groovy
+dependencies {
+    compileOnly files('libs/frameguard-0.6.0-structure-api.jar')
+}
+```
+
+Der Einstiegspunkt ist `de.nachtvisionar.frameguard.api.structure.FrameGuardStructureApi`. In 0.6.0 hat `API_VERSION` den Wert `1`. Beide API-JARs enthalten unter `META-INF/frameguard/` die Dateien `STRUCTURE_API.md`, `SUBLEVEL_API.md` und `STRUCTURE_API_USAGE.txt`. In der NeoForge-API-JAR liegen zusätzlich sechs Java-Beispiele unter `META-INF/frameguard/examples/`. Die Nutzungserlaubnis umfasst eigene Add-ons und Kompatibilitätsadapter. Diese dürfen FrameGuard als Pflichtabhängigkeit deklarieren. Die Laufzeit wird separat bezogen.
+
+### Nur die benötigten Dienste anfordern
+
+Das folgende Beispiel gehört in die Integrationsklasse deiner Mod. Rufe `ShipIntegration.register()` einmal im gemeinsamen Mod-Setup auf jeder Seite auf, auf der die Integration installiert ist. Ersetze `examplemod` durch deine Mod-ID. Das Beispiel benötigt ausschließlich die technische Struktur-Engine.
+
+```java
+import de.nachtvisionar.frameguard.api.structure.activation.FrameGuardFeatureRequirements;
+import de.nachtvisionar.frameguard.api.structure.activation.FrameGuardFeatureRequirements.Feature;
+import java.util.Set;
+
+final class ShipIntegration {
+    static void register() {
+        var result = FrameGuardFeatureRequirements.requestFeatures(
+                "examplemod", Set.of(Feature.STRUCTURE_ENGINE));
+        if (!result.registered()) {
+            System.getLogger("examplemod").log(System.Logger.Level.WARNING,
+                    "FrameGuard registration: " + result.status());
+        } else {
+            var policy = result.providerStatus().orElseThrow();
+            if (policy.blocked()) {
+                System.getLogger("examplemod").log(System.Logger.Level.INFO,
+                        "FrameGuard feature policy: " + policy.blockedFeatures());
+            }
+        }
+    }
+}
+```
+
+`registered()` bestätigt die Registrierung. Der zurückgegebene Status beschreibt die automatische Aktivierung durch diesen Anbieter. Mit `status(modId)` kann man die aktuelle Entscheidung erneut abfragen. Manuell aktivierte Dienste können auch bei gesperrter automatischer Aktivierung verfügbar sein. Prüfe beim Verwenden des Dienstes deshalb auch das zurückgegebene `Optional`.
+
+| Aufgabe der Integration | Anzufordernder Dienst |
+| --- | --- |
+| Technische Körper, Kräfte und Impulse | `STRUCTURE_ENGINE` |
+| Bestehende Blöcke von der Welt ins Schiff und zurück übertragen | `BLOCK_TRANSFERS` |
+| Maschinen in einer isolierten lokalen Blockwelt ausführen | `LOCAL_SUBLEVELS` |
+| Maschinen in echten Minecraft-Chunks mit einem `ServerLevel` betreiben | `NATIVE_MACHINE_SPACES` |
+| Strukturzustand zum Client übertragen und auf Schiffblöcke zielen | `STRUCTURE_SYNC` |
+| Auf Schiffblöcke rechtsklicken oder Inventare öffnen | `SHIP_BLOCK_USE`, `SHIP_INVENTORIES` |
+| Spieler an Deck mitnehmen oder an Bord bauen lassen | `SHIP_DECKS`, `SHIP_BUILDING` |
+
+FrameGuard berücksichtigt benötigte Voraussetzungen. Registrierungen gelten für den aktuellen Prozess. Betreiber steuern in `frameguard-server.toml` unter `[api_activation]` mit `automatic_activation_enabled`, `denied_mods` und `force_disabled_features`, was automatisch aktiviert werden darf. Eine erzwungene Sperre der `STRUCTURE_ENGINE` erfasst die abhängigen Dienste. Die Registrierung ändert weder TOML-Dateien noch die Regeln eines verbundenen Servers. [Konfiguration](Konfiguration)
+
+### Einen technischen Körper anlegen
+
+Rufe die folgende Methode auf dem **Serverthread** auf. Deine Integration erzeugt die UUID einmal und speichert sie für spätere Zugriffe. Das Beispiel legt einen leeren Körper an und gibt ihm einen Impuls. Für eine sichtbare Konstruktion braucht er anschließend einen Blockbestand.
+
+```java
+import de.nachtvisionar.frameguard.api.structure.*;
+import net.minecraft.server.level.ServerLevel;
+import java.util.Optional;
+import java.util.UUID;
+
+final class ShipBodies {
+    static Optional<StructureSnapshot> createBody(ServerLevel level, UUID id) {
+        return FrameGuardStructureApi.world(level).flatMap(world -> {
+            var pose = new StructurePose(new StructureVector(0, 100, 0),
+                                         StructureRotation.IDENTITY);
+            world.create(new StructureDefinition(id, "examplemod", pose, 100, 100, 0));
+            world.applyImpulse(id, new StructureVector(100, 0, 0));
+            return world.find(id);
+        });
+    }
+}
+```
+
+Übernimm Blöcke mit `FrameGuardTransferApi.assemble(level, id, positions, origin)`. Voraussetzung sind ein vorhandener leerer Körper und eine zulässige Blockauswahl. Mit `FrameGuardTransferApi.restoreBlocks(level, id, destination)` gibst du die Blöcke an freien Zielzellen zurück. Beide Methoden liegen im Paket `api.structure.transfer` und können eine `IOException` melden. Bei einem fehlgeschlagenen Transfer erst Diagnose und Wiederherstellungsstatus prüfen, bevor das Add-on selbst Weltblöcke verändert. [Transfer-Ausnahmen](Blacklist)
+
+### Maschinen an Bord anbinden
+
+- **Eigenständige Maschinenfamilien.** `FrameGuardPortableBlocks.registerFamily(modId, MyMachineBase.class)` beschreibt eine ganze Familie über ihre gemeinsame Basisklasse. Prüfe vorher, ob ihre beweglichen Daten vollständig im Block bzw. seiner Block-Entity gespeichert sind. Für passende geplante Updates einer Familie gibt es `FrameGuardLocalTicks.registerBlockFamily(...)`.
+- **Isolierte Ausführung.** `FrameGuardSublevelApi.open(host, id)` liefert ein lokales Level. Koordinaten sind relativ zum Schiff. Löse benachbarte Inventare für den aktuellen Zugriff mit `withNeighborCapability(pos, richtung, capability, consumer)` auf. Forge verwendet dafür `ForgeCapabilities.ITEM_HANDLER`, NeoForge `Capabilities.ItemHandler.BLOCK`. Nach einem Blockwechsel wird der Handler neu abgefragt.
+- **Echter Maschinenraum.** `FrameGuardNativeSpaces.open(host, id)` bindet beim ersten Mal einen leeren Körper. `space.activate(0, 0)` aktiviert die lokalen Chunkkoordinaten, `space.nativePosition(BlockPos.ZERO)` übersetzt eine lokale Position in die Maschinenwelt. Halte `space` während des Betriebs offen und rufe beim Beenden `close()` auf, damit die Chunks freigegeben werden. Externe Kabelnetze, absolute Positionen und eigene Datenbanken eines Mods können eine Anpassung der Integration verlangen.
+- **Daten und Threads.** Live-Welten und Block-Entities gehören auf den Serverthread. Für Hintergrundauswertungen stehen unveränderliche Chunk-Snapshots bereit. Bei gespeicherten Items verwendet Forge 1.20.1 das dortige NBT-Format, Minecraft 1.21.1 auf NeoForge verwendet Datenkomponenten. Ein benutzerdefinierter Konverter muss zum Format seiner Edition passen.
+
+### Interaktion, Anzeige und Datenimport
+
+| Ziel | Öffentliche Schnittstelle |
+| --- | --- |
+| Menü für eine Block- und Maschinenfamilie bereitstellen | `FrameGuardShipMachines.register(namespace, blockFamily, machineType, menuFactory)` |
+| Zugriffsregeln für Platzieren und Abbauen an Bord registrieren | `FrameGuardShipBuilding.register(modId, (click, action) -> ...)`; die Integration prüft z. B. die Crewzugehörigkeit von `click.player()`. |
+| Auf dem Client den getroffenen Schiffblock für ein Overlay lesen | `FrameGuardClientStructures.targetedBlock()` liefert ein `Optional<ClientStructureHit>`. Nur im clientseitigen Code verwenden. |
+| Zwei bestehende Körper verbinden | `FrameGuardStructureApi.joints(level)` liefert Zugriff auf das Gelenksystem für Stangen, Seile oder Kugelgelenke. |
+| Daten eines unterstützten Sable-Rumpfs übernehmen | Auf einer Kopie der Quelldatei mit `FrameGuardShipImport.occupiedSlots(path)` und `readSableRecord(path, slot)` den Eintrag auswählen, mit `decodeSableHull(record, layout)` umwandeln und am Serverthread über `FrameGuardStructureApi.importer(level)` importieren. Für private Maschinendaten kann die Integration einen `MachineConverter` übergeben. |
+
+Eine bestehende Schiffsmod muss FrameGuard ausdrücklich über ein Add-on oder eine eigene Integration ansprechen. Für die Verwaltung der beiden Schiffstypen findest du die Befehle auf der Server-Seite. [Serverbetrieb](Serverbetrieb)
+
+## Kompatibilitätsausnahmen mit der Blacklist-API
+
+`de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi` erlaubt gezielte Ausnahmen beispielsweise für eigene Renderer, besondere Explosionsquellen oder sensible Diagnosepfade. Zum Kompilieren dieser Schnittstelle verwende die **vollständige FrameGuard-Mod** für deine Edition. Die separate Struktur-API-JAR enthält die Klassen unter `api.structure`.
 
 ## Abhängigkeit optional halten
 
@@ -13,7 +114,7 @@ Die API liefert Kompatibilitätsausnahmen. Für HUD-Messwerte, Render-Erweiterun
 
 ### Forge 1.20.1 mit ForgeGradle
 
-Für das Beispiel heißt die lokale Datei `libs/frameguard-0.5.0-forge-1.20.1.jar`. Ergänze die vorhandenen Gradle-Blöcke.
+Für das Beispiel heißt die lokale Datei `libs/frameguard-0.6.0-forge-1.20.1.jar`. Ergänze die vorhandenen Gradle-Blöcke.
 
 ```groovy
 repositories {
@@ -21,7 +122,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('local.frameguard:frameguard:0.5.0:forge-1.20.1')
+    compileOnly fg.deobf('local.frameguard:frameguard:0.6.0:forge-1.20.1')
 }
 ```
 
@@ -29,11 +130,11 @@ dependencies {
 
 ### NeoForge 1.21.1 mit ModDevGradle
 
-Lege `libs/frameguard-0.5.0-neoforge-1.21.1.jar` im NeoForge-Projekt ab. Das Beispiel für die gemeinsame Bridge verwendet die String-Überladungen.
+Lege `libs/frameguard-0.6.0-neoforge-1.21.1.jar` im NeoForge-Projekt ab. Das Beispiel für die gemeinsame Bridge verwendet die String-Überladungen.
 
 ```groovy
 dependencies {
-    compileOnly files('libs/frameguard-0.5.0-neoforge-1.21.1.jar')
+    compileOnly files('libs/frameguard-0.6.0-neoforge-1.21.1.jar')
 }
 ```
 
@@ -41,9 +142,9 @@ dependencies {
 
 Eine zusätzliche Pflichtabhängigkeit in `mods.toml` oder `neoforge.mods.toml` ist für diese optionale Integration nicht erforderlich. Das Beispiel prüft die Version zur Laufzeit.
 
-## Beispiel für Forge und NeoForge
+## Blacklist-Beispiel für Forge und NeoForge
 
-Das Beispiel kann weiterhin ab FrameGuard 0.4.1 geladen werden. Die verwendeten öffentlichen Methoden sind auch in 0.5.0 vorhanden.
+Die folgende optionale Bridge verwendet die Blacklist-Methoden, die bereits ab 0.4.1 verfügbar sind. Eine optionale Bridge für die neue Struktur-API muss mindestens 0.6.0 verlangen.
 
 Registriere den Handler beim Aufbau deiner Mod am **Mod-Eventbus**, zum Beispiel mit `modBus.addListener(FrameGuardHook::onCommonSetup)`. Wähle die zwei Imports für deinen Loader. Die Registrierung ist klein, einmalig und eignet sich für Common Setup.
 
@@ -176,13 +277,15 @@ Für Pfadregeln verwende relative Muster bis 512 Zeichen ohne Laufwerksangabe un
 
 Die Registrierungen leben im laufenden Prozess und werden nach einem Neustart erneut gesetzt. Die API schreibt keine TOML-Datei. FrameGuard prüft die Nutzerfreigabe beim Registrieren und bei der Verwendung der Einträge. Die übergebene Mod-ID dient dieser Zuordnung. Die Integration ist kooperativ und bietet keine Sicherheitsgrenze zwischen Mods desselben Prozesses.
 
-## Testfälle für die Integration
+## Testfälle für die Blacklist-Integration
 
 1. Starte deine Mod allein. Die optionale Bridge darf dabei keine fehlende API-Klasse laden.
-2. Wiederhole den Test mit FrameGuard 0.5.0 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche Verhalten mit und ohne einzelne Regel.
+2. Wiederhole den Test mit FrameGuard 0.6.0 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche Verhalten mit und ohne einzelne Regel.
 3. Setze im Testprofil `[api].allow_mod_registrations = false`. Deine Mod muss normal weiterlaufen und die Laufzeit-Ausnahme darf nicht greifen.
 4. Teste danach erlaubte und gesperrte Mod-IDs sowie dieselbe Registrierung zweimal. Erwarte `ADDED` beim ersten erlaubten Aufruf und `ALREADY_REGISTERED` beim zweiten.
 5. Kontrolliere die Registry-ID und den tatsächlich verwendeten Renderer oder das betroffene Server-System. Eine wirksame API-Regel ändert nur das FrameGuard-Verhalten ihres jeweiligen Bereichs.
 6. Starte neu und prüfe, ob die Regeln erneut registriert werden. Teste vertrauliche Diagnosepfade getrennt und sichere sie bei Bedarf zusätzlich in der manuellen Blacklist.
 
-[Blacklist für Betreiber](Blacklist) · [Zur Startseite](Home)
+Für eine Strukturintegration zusätzlich eine gesperrte Funktionsanforderung, Speichern und Wiederladen eines beladenen Schiffs sowie zwei Spieler am selben Inventar prüfen.
+
+[Blacklist für Betreiber](Blacklist) · [Konfiguration](Konfiguration) · [Zur Startseite](Home)
