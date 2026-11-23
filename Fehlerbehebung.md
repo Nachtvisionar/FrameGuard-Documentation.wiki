@@ -35,11 +35,25 @@ Für eine feste Reichweite schalte `[performance.client.adaptive_view_distance].
 
 ### Lagerhistorie bleibt leer oder ein Weltbefehl fehlt
 
-Prüfe, ob FrameGuard auf dem Server läuft, die Funktion in der Server-Config aktiv ist und dein Konto die nötige OP-Stufe hat. Die Lagerhistorie erfasst unterstützte Spieleraktionen ab Beginn der Aufzeichnung. Bei Reset oder Undo starte die Vorschau erneut, wenn der Bestätigungscode abgelaufen ist. Für Schiffsbefehle sind NeoForge, eine passende Sable-Installation und `world_tools.aeronautics_enabled = true` erforderlich. [Befehle und Berechtigungen](Serverbetrieb)
+Prüfe, ob FrameGuard auf dem Server läuft, die Funktion in der Server-Config aktiv ist und dein Konto die nötige OP-Stufe hat. Die Lagerhistorie erfasst unterstützte Spieleraktionen ab Beginn der Aufzeichnung. Bei Reset oder Undo starte die Vorschau erneut, wenn der Bestätigungscode abgelaufen ist. Für die Schiffsverwaltung richtet sich der Befehlsname nach dem Loader und dem Schiffssystem. [Befehle und Berechtigungen](Serverbetrieb)
+
+### Ein Schiff fehlt in der Liste oder lässt sich nicht heranholen
+
+| Welches Schiff? | Liste | Freigaben in der Server-TOML |
+| --- | --- | --- |
+| FrameGuard-Schiff, Forge | `/frameguard ship list` | Unter `[world_tools]` den Schalter `ship_admin_enabled` aktivieren. Die Struktur-Engine muss manuell oder durch eine erlaubte Integration aktiv sein. |
+| FrameGuard-Schiff, NeoForge | `/frameguard structure list` | Dieselben Freigaben wie auf Forge. |
+| Aeronautics-/Sable-Schiff, NeoForge | `/frameguard ship list` | Passende Aeronautics-/Sable-Installation und `aeronautics_enabled = true` unter `[world_tools]`. |
+
+Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importierte Strukturen, auch wenn ihre Gelände-Chunks entladen sind. Drücke hinter `bring ` oder `delete ` die Tabulatortaste, um die UUID zu ergänzen. Auflisten benötigt OP 2, Heranholen OP 3, Löschen OP 4. Zum Heranholen eines FrameGuard-Schiffes muss der Spieler in derselben Dimension stehen. Prüfe freie Zielfläche, Besatzung, Verbindungen und die maximale Ausdehnung von 128 Blöcken je Achse. Zeigt die Löschvorschau einen abgelaufenen Code, fordere die Vorschau für genau diese UUID erneut an. [Befehle und Bestätigung](Serverbetrieb)
+
+### Eine Maschine arbeitet an Land, aber nicht an Bord
+
+Halte die Minecraft-, Loader-, FrameGuard- und Maschinenmod-Version fest. Prüfe in einer Weltkopie zuerst einen einzelnen Rezept- oder Transportzyklus. Vergleiche danach denselben Aufbau an Bord, zähle Ein- und Ausgaben und lade die Welt neu. Prüfe die Anforderung der Integration im Konfigurationsmenü, vorhandene Sperren unter `[api_activation]` und Ausnahmen für den Blocktransfer. Bei Maschinen mit externen Netzen, absoluten Positionen oder einem eigenen Speicherformat kann der Integrationsentwickler zusätzliche Unterstützung vorsehen. Gib ihm die Block-ID und den kleinsten betroffenen Aufbau. [Pack-Tests](Modpacks#bewegliche-schiffe-und-maschinen-im-pack) · [Entwickler-API](API)
 
 ### Eine Entity, ein Schiff oder ein Effekt verschwindet
 
-Schalte zum Vergleich zuerst `occlusion_culling` und danach separat `entity_render_guard` aus. Prüfe bei Itemrahmen und Kisten zusätzlich `static_storage_rendering` und bei Effekten `particle_budget` beziehungsweise `tnt_smoke`. Füge anschließend die engste passende Ausnahme mit der tatsächlichen Registry-ID hinzu. [Blacklist](Blacklist)
+Ist ein registriertes FrameGuard-Schiff für einen Spieler unsichtbar, prüfe zunächst dessen Clientinstallation und `[structure_rendering].enabled`. Fehlt beim Anvisieren die Markierung, kontrolliere auch `[structure_targeting].enabled`. Für die übrige Darstellung schalte zum Vergleich zuerst `occlusion_culling` und danach separat `entity_render_guard` aus. Prüfe bei Itemrahmen und Kisten zusätzlich `static_storage_rendering` und bei Effekten `particle_budget` beziehungsweise `tnt_smoke`. Füge anschließend die engste passende Ausnahme mit der tatsächlichen Registry-ID hinzu. [Blacklist](Blacklist)
 
 ### Items fehlen oder eine Farm pausiert
 
@@ -47,7 +61,7 @@ Prüfe `item_ban.banned_items`, den Boden-Item-Cleanup, die Schutzdauer für Spi
 
 ### Eine Einstellung oder API-Regel greift nicht
 
-Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Beim Versionswechsel auf 0.5.0 werden die FrameGuard-TOMLs mit Standardwerten neu erzeugt. Für eine API-Regel prüfe zusätzlich die Mod-ID-Freigabe, das Rückgabeergebnis, die Registry-ID und die Installation auf der betroffenen Seite. [Konfiguration](Konfiguration) · [API](API)
+Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Beim Versionswechsel auf 0.6.0 werden die FrameGuard-TOMLs mit Standardwerten neu erzeugt. Öffne im Spiel **Mods → FrameGuard → Konfigurieren** und kontrolliere, welche Datei du bearbeitest. Eine auf einem fremden Server im eigenen Menü bearbeitete Server-TOML gehört weiter zu deiner lokalen Installation. Für Blacklist-Registrierungen prüfe die Mod-ID-Freigabe der Blacklist, das Rückgabeergebnis und die Registry-ID. Bei Funktionen einer Struktur-Integration prüfe die gemeldeten Anforderungen und Sperrgründe in der Übersicht im Konfigurationsmenü. [Konfiguration](Konfiguration) · [API](API)
 
 ## Diagnose-ZIP erstellen und lesen
 
@@ -75,8 +89,8 @@ Wenn der automatische Crash-Export aktiv ist, kann FrameGuard einen aufgezeichne
 Der Serverbefehl `/frameguard authenticity` meldet die in Minecraft erkannte Herkunft. Er verwendet die Server-Berechtigungsstufe. Für eine unabhängige Prüfung starte den separaten Verifier außerhalb von Minecraft mit Java 17 für Forge oder Java 21 für NeoForge. Beziehe Prüfprogramm und erwarteten Fingerabdruck aus einem offiziellen Projektkanal.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.5.0-forge-1.20.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
-java -jar frameguard-release-verifier.jar frameguard-0.5.0-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.6.0-forge-1.20.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.6.0-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
 ```
 
 Ein offizieller, unveränderter Build wird als `VERIFIED` gemeldet. Der Verifier ist ein separat gestartetes Prüfprogramm. In `mods` gehört die FrameGuard-Moddatei deiner Edition.
