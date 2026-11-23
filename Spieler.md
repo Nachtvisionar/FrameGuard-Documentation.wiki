@@ -5,7 +5,7 @@
 1. Öffne das Profil deiner Welt oder deines Modpacks im Launcher und prüfe Minecraft-Version und Modloader.
 2. Verwende für Forge die Ausgabe für Minecraft **1.20.1** mit Java **17** oder für NeoForge die Ausgabe für **1.21.1** mit Java **21**. Die Mindestversionen der Loader stehen auf der [Startseite](Home).
 3. Schließe Minecraft, öffne den Spielordner dieses Profils und lege die passende FrameGuard-JAR in `mods`.
-4. Beim Update auf 0.5.0 sichere vorher `config/frameguard/`. Ersetze die bisherige FrameGuard-JAR durch die neue und starte das Profil einmal. Trage eigene Einstellungen danach in die neu erzeugten Dateien ein.
+4. Beim Update auf 0.6.0 sichere vorher `config/frameguard/`. Ersetze die bisherige FrameGuard-JAR durch die neue und starte das Profil einmal. Trage eigene Einstellungen danach in die neu erzeugten Dateien ein.
 5. Öffne die Welt oder verbinde dich mit dem Server. Auf einem Server ohne FrameGuard bleiben HUD, lokale Darstellung und Diagnoseexport verfügbar. Für Server-TPS benötigt der Server eine kompatible FrameGuard-Installation mit aktivierter TPS-Synchronisierung.
 
 ## HUD bedienen
@@ -40,7 +40,7 @@ Aktiv zählen Ticks in einer laufenden Welt mit fokussiertem Spielfenster und oh
 
 **Feste Sichtweite wählen**
 
-- Öffne über die Modliste die FrameGuard-Konfiguration und gehe zu **Client Optimizations**. Schalte **Personal FPS-based view distance** aus und speichere mit **Save**.
+- Öffne **Mods → FrameGuard → Konfigurieren → frameguard-client.toml**. Suche nach `adaptive_view_distance`, schalte `performance.client.adaptive_view_distance.enabled` aus und klicke auf **Speichern**.
 - Alternativ stoppe Minecraft und setze in `config/frameguard/frameguard-client.toml` unter `[performance.client.adaptive_view_distance]` den vorhandenen Wert `enabled = false`. Starte das Profil neu.
 - Wenn du die Automatik im laufenden Spiel abschaltest, beachtet die automatische Rückkehr zur gewählten Sichtweite noch das Zeitprofil. Den Minecraft-Regler kannst du direkt verwenden.
 
@@ -55,6 +55,16 @@ Forge begrenzt lokal die Darstellung, während der 1.20.1-Server seine Chunk-Zus
 3. Klicke auf **Übernehmen** und kehre ins Spiel zurück. FrameGuard lädt das Pack beim Rendern der Welt. Der Status **Shaderpack aktiv** zeigt an, dass die ausgewählte ZIP gerendert wird. Zum Ausschalten wähle **Aus** und klicke erneut auf **Übernehmen**.
 
 Der experimentelle Renderer ist standardmäßig ausgeschaltet. Complementary Unbound r5.9.3 wurde ohne Iris und Sodium getestet. Beim Aktivieren kann die Darstellung kurz stocken. Bei Wasser und Transparenz sind Darstellungsfehler möglich. **Adaptive Wasserreflexionen** reduziert in unterstützten Packs den Aufwand für entfernte Reflexionen und lässt sich im selben Menü abschalten. [Shaderprobleme eingrenzen](Fehlerbehebung#shaderpack-fehlt-oder-die-grafik-bleibt-gleich)
+
+## An Bord eines FrameGuard-Schiffs
+
+Wenn dein Modpack eine Integration für FrameGuard-Schiffe enthält, findest du die Anleitung zum Bauen und Steuern bei dieser Mod. Auf einem freigegebenen Deck kannst du dich bewegen, beim Drehen mitfahren und abspringen. Richte das Fadenkreuz in der Egoperspektive aus deiner normalen Blockreichweite auf einen Schiffsblock. Bei aktivierter Markierung siehst du, welchen Block du triffst.
+
+- **Benutzen:** Öffne eine unterstützte Truhe, ein Fass, eine Werkbank oder einen Ofen mit der normalen Benutzen-Taste. Zwei Spieler können dieselbe Truhe öffnen und sehen denselben Inhalt.
+- **Bauen und Abbauen:** Ob du an Bord Blöcke setzen oder entfernen darfst, entscheidet die Integrationsmod. Die Erlaubnis, ein Inventar zu öffnen, kann davon abweichen.
+- **Darstellung prüfen:** Öffne **Mods → FrameGuard → Konfigurieren → frameguard-client.toml**. Unter `[structure_rendering]` steuert `enabled` die Blockmodelle und `special` die besonderen Darstellungen, etwa den Truhendeckel. Unter `[structure_targeting]` steuert `enabled` die Markierung am Fadenkreuz. Diese Einstellungen gelten für deine eigene Ansicht.
+
+Wenn du ein Schiff vermisst, kann ein Operator seine UUID in der passenden Schiffsliste nachsehen. [Schiffsverwaltung und Befehlsrechte](Serverbetrieb)
 
 ## Wenn Objekte oder Effekte fehlen
 
