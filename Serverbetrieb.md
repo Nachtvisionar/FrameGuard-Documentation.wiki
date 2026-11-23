@@ -83,7 +83,26 @@ Die Weltwerkzeuge funktionieren auf Forge und NeoForge im laufenden Server. Sie 
 2. Kontrolliere das Ziel und führe `/frameguard chunk reset confirm <code>` aus. FrameGuard sichert den bisherigen Zustand, generiert den Chunk mit dem Weltseed und dem aktiven Weltgenerator und setzt betroffene Spieler vor dem Austausch in einen sicheren Nachbarchunk. Spielerbauten und der Inhalt platzierter Lager im Zielchunk können durch die Neugenerierung verloren gehen.
 3. Mit `/frameguard chunk undo` erhältst du einen eigenen Code für den zuletzt zurückgesetzten Chunk. Gib `/frameguard chunk undo confirm <code>` ein, um dessen gesicherten Zustand wiederherzustellen. Mit `/frameguard chunk cancel` kannst du eine wartende Vorschau oder eine noch abbrechbare Aktion verwerfen.
 
-## Create Aeronautics nur NeoForge
+## FrameGuard-Schiffe verwalten
+
+Eine Integrationsmod legt fest, wie Spieler Schiffe bauen und steuern. FrameGuard stellt dafür die Physik, die Speicherung, die Darstellung und die Bedienung an Bord bereit. Die Verwaltung erfasst Schiffe, die mit der FrameGuard-Technik angelegt oder von einer Integration erfolgreich importiert wurden. Auch Schiffe in entladenen Gelände-Chunks lassen sich über ihre UUID finden.
+
+Aktiviere `ship_admin_enabled = true` unter `[world_tools]` in der Server-TOML. Die Struktur-Engine muss ebenfalls laufen. Dafür kannst du unter `[structure_engine]` den Wert `enabled = true` setzen oder einer Integrationsmod die automatische Aktivierung erlauben. Mit der Werkseinstellung ist die Verwaltung ausgeschaltet. [Schalter und Freigaben](Konfiguration#schiffe-und-funktionsfreigaben)
+
+| Aktion | Forge 1.20.1 | NeoForge 1.21.1 | OP-Stufe |
+| --- | --- | --- | --- |
+| Liste mit UUID, zuständiger Mod und Dimension | `/frameguard ship list [Seite]` | `/frameguard structure list [Seite]` | 2 |
+| Schiff in die Nähe des Spielers holen | `/frameguard ship bring <UUID>` | `/frameguard structure bring <UUID>` | 3 |
+| Vorschau zum Löschen anfordern | `/frameguard ship delete <UUID>` | `/frameguard structure delete <UUID>` | 4 |
+| Ausgewähltes Schiff löschen | `/frameguard ship delete <UUID> confirm <Code>` | `/frameguard structure delete <UUID> confirm <Code>` | 4 |
+
+Ein Klick auf die UUID in der Liste kopiert sie. Nach `bring ` oder `delete ` zeigt **Tab** passende UUIDs an. Du kannst zuerst die Anfangszeichen eintippen, um die Auswahl einzugrenzen.
+
+**Heranholen.** Führe den Befehl als Spieler in der Dimension des Schiffs aus. Das Schiff muss unbesetzt und von anderen Schiffen getrennt sein. FrameGuard sucht einen freien, geladenen Zielplatz in deiner Nähe. Das Heranholen unterstützt Außenmaße bis 128 Blöcke je Achse.
+
+**Löschen.** Prüfe UUID und Dimension in der Vorschau. Der Bestätigungsbefehl gilt 90 Sekunden und gehört zum anfordernden Operator. Vor dem Löschen sichert FrameGuard die Schiffsdaten im Weltordner. Ein unbesetztes Schiff kann auch aus einem Verbund entfernt werden. Die anderen Schiffe, ihre Inventare und ihre übrigen Verbindungen bleiben erhalten.
+
+## Create Aeronautics (nur NeoForge)
 
 Die optionale Schiffsverwaltung verwendet die installierte, kompatible Sable-Version. Setze in `config/frameguard/frameguard-server.toml` unter `[world_tools]` den Wert `aeronautics_enabled = true` und starte den Server neu. Standardmäßig ist die Integration ausgeschaltet.
 
@@ -94,6 +113,6 @@ Die optionale Schiffsverwaltung verwendet die installierte, kompatible Sable-Ver
 | `/frameguard ship delete <uuid>` | 4 | Schiff auswählen und Bestätigungscode anfordern. |
 | `/frameguard ship delete <uuid> confirm <code>` | 4 | Das angegebene Schiff nach Prüfung und Sicherung löschen. Der Code gilt 90 Sekunden. |
 
-Suche das Schiff zuerst über `list` und verwende die angezeigte UUID. Besetzte und verbundene Schiffe sind vor Transport und Löschung geschützt. Vor dem Transport oder Löschen legt FrameGuard eine NBT-Sicherung unter `data/frameguard/ship-recovery/` im Weltordner an.
+Nach `bring ` oder `delete ` ergänzt **Tab** die UUID. Auch für gespeicherte Schiffe kannst du die ersten Zeichen eingeben und einen Treffer übernehmen. Zum Heranholen muss das Schiff unbesetzt und eigenständig sein. Beim Löschen kann ein unbesetztes Schiff gezielt aus einer verbundenen Gruppe entfernt werden. Die übrigen Schiffe bleiben erhalten. FrameGuard prüft das ausgewählte Schiff beim Bestätigen erneut und legt vor Transport oder Löschung eine NBT-Sicherung unter `data/frameguard/ship-recovery/` im Weltordner an.
 
 [Zur Startseite](Home)
