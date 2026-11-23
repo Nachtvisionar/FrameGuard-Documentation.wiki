@@ -4,15 +4,25 @@
 
 | Datei unter `config/frameguard/` | Inhalt |
 | --- | --- |
-| `frameguard-client.toml` | HUD, Sichtweite, Shaderpacks, Rendering, Partikel und Diagnoseexport |
-| `frameguard-server.toml` | Serveroptimierungen, TPS, Item-Banns, Befehlsrechte, Lagerhistorie und Weltwerkzeuge |
-| `frameguard-blacklist.toml` | Manuelle Ausnahmen, Diagnosepfade und Freigaben für die Mod-API |
+| `frameguard-client.toml` | HUD, Sichtweite, Shaderpacks, Darstellung und Zielmarkierung von Schiffen, Partikel und Diagnoseexport |
+| `frameguard-server.toml` | Serveroptimierungen, TPS, Item-Banns, Lagerhistorie, Weltwerkzeuge, Schiffstechnik und Freigaben für Integrationsmods |
+| `frameguard-blacklist.toml` | Manuelle Ausnahmen, Diagnosepfade, ausgeschlossene Blöcke für Strukturübernahmen und Freigaben für die Blacklist-API |
 
 Die Server- und Blacklist-Dateien sind lokale Konfigurationen im normalen `config`-Ordner der jeweiligen Installation. Im Einzelspieler gelten die dortigen Serverwerte für den integrierten Server. Der dedizierte Server lädt seine eigenen Dateien. Die meisten Spieler ändern nur die Client-Datei.
 
+### Einstellungen im Spiel bearbeiten
+
+1. Öffne **Mods → FrameGuard → Konfigurieren** und wähle eine der drei TOML-Dateien aus.
+2. Suche nach dem Namen einer Einstellung, zum Beispiel `ship_admin_enabled`. Beim Überfahren des Eintrags siehst du Beschreibung, Standardwert und, wo vorhanden, den Wertebereich.
+3. Ändere den Wert und klicke auf **Speichern**. **Standardwerte** bereitet die Standardwerte der gewählten Datei vor. Erst **Speichern** übernimmt sie. **Abbrechen / Zurück** verwirft offene Änderungen.
+
+Im Mehrspielerbetrieb änderst du die Dateien deiner eigenen Installation. Wer über LAN eine eigene Welt hostet, verwaltet damit auch deren integrierten Server. Einen dedizierten Server konfiguriert der Betreiber über die Dateien dieser Serverinstallation. Über **API-Anforderungen anderer Mods** siehst du, welche Integrationen Dienste anfordern und welche Anforderungen freigegeben oder gesperrt wurden.
+
+### Dateien von Hand bearbeiten und aktualisieren
+
 Beende Minecraft oder den Server vor manuellen Änderungen. Sichere die betroffene TOML, ändere vorhandene Abschnitte und starte neu. Jeder Abschnitt soll pro Datei nur einmal deklariert sein. Textwerte stehen in Anführungszeichen, Listen verwenden eckige Klammern und boolesche Werte lauten `true` oder `false`. Die erzeugten Dateien enthalten Kommentare zu weiteren Grenzen und Einheiten.
 
-Beim Versionswechsel auf 0.5.0 legt FrameGuard seine eigenen TOMLs neu an. Übertrage benötigte Werte aus der Sicherung in die neu erzeugten Abschnitte. Die Datei `frameguard-config-version.txt` verwaltet FrameGuard selbst.
+**Beim Update auf 0.6.0** legt FrameGuard seine eigenen TOMLs mit den Standardwerten neu an. Sichere vor dem ersten Start die bisherigen Dateien, insbesondere eigene Item-Banns, Blacklist-Einträge und Grenzwerte. Übertrage gewünschte Werte anschließend in die neu erzeugten Abschnitte. Die Datei `frameguard-config-version.txt` verwaltet FrameGuard selbst.
 
 ## Häufige Client-Einstellungen
 
@@ -38,6 +48,9 @@ Beim Versionswechsel auf 0.5.0 legt FrameGuard seine eigenen TOMLs neu an. Über
 | `performance.client.chunk_render_scheduler.enabled` | `true` | Uploads fertiger Chunk-Geometrie über Frames verteilen. |
 | `performance.client.chunk_render_scheduler.adaptive_budget` | `true` | Upload-Budget anhand der gemessenen Darstellungsleistung anpassen. |
 | `performance.client.optimization_status.show_in_hud` | `true` | Status der Optimierungen im erweiterten HUD anzeigen. |
+| `structure_rendering.enabled` | `true` | Synchronisierte Schiffsblöcke, transparente Materialien und Flüssigkeiten zeichnen. |
+| `structure_rendering.special` | `true` | Die ursprünglichen Block-Entity-Renderer auf sichtbaren Schiffen verwenden, etwa für Truhendeckel. |
+| `structure_targeting.enabled` | `true` | Den anvisierten Schiffsblock in der Egoperspektive erkennen und umranden. |
 
 `[hud_visible]` enthält die Schalter für einzelne Werte. `[hud_thresholds]`, `[network_thresholds]` und `[debug_hud]` enthalten Warnschwellen. `[session]` bestimmt, wann Messwerte zurückgesetzt werden. Details zu den Anzeigen stehen auf der [Spielerseite](Spieler).
 
@@ -88,7 +101,8 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `container_history.enabled` | `true` | Unterstützte Spieleraktionen an Lagerblöcken aufzeichnen. |
 | `container_history.permission_level` | `3` | Mindestberechtigung für die Lagerhistorie. Erlaubt sind die Stufen 2 bis 4. |
 | `world_tools.chunk_reset_enabled` | `true` | Chunk-Reset und Wiederherstellung für OP-Stufe 4 freigeben. |
-| `world_tools.aeronautics_enabled` | `false` | Optionale Schiffsverwaltung aktivieren. Der Schlüssel steht nur in NeoForge zur Verfügung. |
+| `world_tools.ship_admin_enabled` | `false` | Operatorbefehle für FrameGuard-Schiffe freigeben. Zusätzlich muss die Struktur-Engine aktiv sein. |
+| `world_tools.aeronautics_enabled` | `false` | Auf NeoForge die separate Verwaltung von Aeronautics-Schiffen über eine kompatible Sable-Installation aktivieren. |
 | `item_ban.enabled` | `true` | Item-Banns separat aktivieren. |
 | `item_ban.banned_items` | `[]` | Liste gebannter Item-IDs. Manuelle Blacklist-Ausnahmen können Vorrang haben. |
 | `performance.server.xp_orb_merge.enabled` | `true` | Nahe XP-Orbs zusammenführen. |
@@ -112,6 +126,35 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `better_worldgen.forced_chunk_relief.player_protection_radius_chunks` | `3` | Schutzbereich um Spieler, in Chunks. |
 
 Für Merge und Cleanup sind Suchradien, Scanintervalle und Arbeitsbudgets getrennt einstellbar. Erhöhe Arbeitsbudgets schrittweise. Größere Budgets können mehr Arbeit im selben Tick verursachen. Teste Entfernungsregeln, TNT und Chunkloader mit einer Weltkopie. [Serverbetrieb und Befehle](Serverbetrieb)
+
+### Schiffe und Funktionsfreigaben
+
+Diese Werte stehen in der **Server-TOML**. Sie betreffen die FrameGuard-eigene Schiffstechnik beider Editionen. Der Menüpunkt **API-Anforderungen anderer Mods** hilft zu erkennen, weshalb ein Dienst trotz ausgeschaltetem Eintrag automatisch läuft.
+
+| Schlüssel | Standard | Wirkung |
+| --- | --- | --- |
+| `structure_engine.enabled` | `false` | Struktur-Engine manuell einschalten. |
+| `structure_engine.max_bodies_per_dimension` / `max_blocks_per_structure` | `256` / `4096` | Anzahl der Strukturen je Dimension und Größe einer einzelnen Struktur begrenzen. Beide Werte stehen im Abschnitt `[structure_engine]`. |
+| `structure_engine.overlap_hold_enabled` | `true` | Ineinander verhakte Rümpfe anhalten. |
+| `structure_engine.transfers_enabled` / `max_blocks_per_transfer` | `false` / `64` | Blockübernahme manuell freigeben und die Anzahl Blöcke je Vorgang begrenzen. Beide Werte stehen im Abschnitt `[structure_engine]`. |
+| `structure_engine.sublevels_enabled` | `false` | Isolierte lokale Ausführung geeigneter Schiffsmaschinen manuell freigeben. |
+| `structure_engine.native_spaces.enabled` | `false` | Maschinen in echten Server-Chunks manuell freigeben. |
+| `structure_engine.passenger_decks_enabled` | `false` | Mitfahren auf freigegebenen Decks manuell aktivieren. |
+| `structure_engine.block_use.building_enabled` | `false` | Bauen auf Schiffen manuell freigeben. Die zuständige Integration vergibt die Baurechte. |
+| `api_activation.automatic_activation_enabled` | `true` | Installierten Integrationsmods erlauben, benötigte Strukturdienste im laufenden Spiel anzufordern. |
+| `api_activation.denied_mods` | `[]` | Automatische Anfragen der aufgelisteten Mod-IDs sperren. Manuelle Freigaben gelten weiter. |
+| `api_activation.force_disabled_features` | `[]` | Dienste auch bei manueller Freigabe oder Anfrage einer Mod sperren. |
+
+Beispiel für einen Server, auf dem Integrationsmods ihre übrigen Dienste aktivieren dürfen, während das Bauen auf Schiffen gesperrt bleiben soll. Bearbeite den vorhandenen Abschnitt:
+
+```toml
+[api_activation]
+automatic_activation_enabled = true
+denied_mods = []
+force_disabled_features = ["SHIP_BUILDING"]
+```
+
+Mit `STRUCTURE_ENGINE` in `force_disabled_features` sperrst du auch alle abhängigen Dienste. Automatische Anfragen ändern keine TOML-Datei und gelten nur für die laufende Installation. Einzelne Blöcke lassen sich separat in der Blacklist unter `[structure_transfer]` mit `protected_blocks` von einer Übernahme ausnehmen. [Blacklist](Blacklist) · [Schiffsbefehle und Rechte](Serverbetrieb#frameguard-schiffe-verwalten) · [Entwickler-API](API)
 
 ## Zeitprofile
 
