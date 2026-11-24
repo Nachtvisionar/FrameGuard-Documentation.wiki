@@ -44,7 +44,13 @@ Verwende genau eine FrameGuard-JAR für die Minecraft-Version und den Loader dei
 
 ## Lizenz
 
-FrameGuard erscheint unter **All Rights Reserved**. Die unveränderte JAR darf auf privaten und öffentlichen Servern und in kostenlosen Modpacks verwendet werden. Angepasste FrameGuard-Configs dürfen weitergegeben werden. Freiwillige Spenden sind erlaubt, solange Download und Zugang zu FrameGuard kostenlos bleiben. Verkauf der Mod, Weitergabe modifizierter JARs oder des Quellcodes sowie die Ausgabe als eigenes Werk sind untersagt. Die gesonderten Nutzungsbedingungen der öffentlichen Struktur-API erlauben das Entwickeln und Veröffentlichen eigener Integrationsmods. [Offizielle Projektseite](https://www.curseforge.com/minecraft/mc-mods/frameguard)
+FrameGuard unterliegt einer eigenen Softwarelizenz, der **FrameGuard Software License (FSL)**.
+
+Die offiziellen Lizenzbedingungen sowie sämtliche Nutzungsrechte, Einschränkungen und Bestimmungen zur Weiterverbreitung, Monetarisierung und API-Nutzung sind auf CurseForge hinterlegt.
+
+Bitte beachte die für deine FrameGuard-Version geltenden Lizenzbedingungen.
+
+**[Offizielle FrameGuard-Lizenz auf CurseForge einsehen](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)**
 
 - [FrameGuard auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/frameguard)
 - [FrameGuard Discord](https://discord.gg/hH7mPYR9vG)
