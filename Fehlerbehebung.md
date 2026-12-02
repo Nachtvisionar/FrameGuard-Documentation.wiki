@@ -2,42 +2,41 @@
 
 ## In welcher Schicht tritt das Problem auf?
 
-| Symptom | Zuerst prüfen |
+| Symptom | Nächster Vergleich |
 | --- | --- |
-| Bild ruckelt, Interaktionen reagieren normal | FPS, Framezeit, P99, 1% Low FPS, Shader und Renderdistanz im Client |
-| Blöcke, Mobs, Redstone oder Maschinen reagieren verzögert | Server-TPS, MSPT, belastete Dimensionen und Server-Log |
-| Figuren springen zurück oder Interaktionen kommen verzögert an | Ping und Netzwerkbedingungen, danach TPS |
-| In neuen Gebieten fehlen kurz Blöcke | Erstmalige Weltgenerierung, Chunk-Versand auf dem Server und Upload-Budget im Client getrennt vergleichen |
-| Nur ein Modell oder Effekt fehlt | Betroffenen Typ und das zugehörige Rendering oder Partikelbudget isolieren |
-
-Wiederhole den gleichen Ablauf mit denselben Einstellungen und schalte jeweils nur eine verdächtige FrameGuard-Funktion um. Verwende für Tests mit Item-Entfernung, TNT oder Chunkloadern eine Weltkopie.
+| Bild stockt, Welt reagiert normal | Framezeiten, 1% Lows, Shader, Partikel, Entitymenge und Chunk-Uploads auf dem Client. |
+| Blockabbau, Mobs oder Maschinen verzögern sich | TPS und Tickzeiten im Server-Log. Prüfe neue Weltgenerierung, Chunks, Farmen, Maschinen und Chunkloader. |
+| Bewegung springt bei guten FPS und TPS zurück | Ping und Verbindung messen. Vergleiche einen anderen Server oder eine lokale Welt. |
+| Items, Rahmen oder ein Fahrzeug verschwinden | Prüfe zuerst, ob nur der Client das Objekt ausblendet. Für Boden-Items kontrolliere zusätzlich Cleanup und Item-Banns. |
 
 ## Häufige Probleme
 
 ### Minecraft startet mit der Mod nicht
 
-Kontrolliere Edition, Minecraft-Version, Java und die Mindestversion des Modloaders in der [Versionsmatrix](Home). Prüfe, ob nur eine FrameGuard-Moddatei im aktiven `mods`-Ordner liegt. Lies die erste zum Absturz passende Fehlermeldung in `logs/latest.log` oder im Crash-Report. Ein späterer Folgefehler kann weniger aussagekräftig sein.
+Prüfe Minecraft, Modloader samt Mindestversion und Java. Entferne doppelte FrameGuard-Dateien aus der aktiven Instanz. Bei `DRM verletzt` auf NeoForge 0.6.3 prüfe Herkunft der signierten Datei, deren Integrität und auf dem Client das lokale CurseForge-Profil. Der Wortlaut der Meldung gibt den betroffenen Bereich an. [Integrität und Herkunft](#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
+
+Wenn nur der Weltbeitritt scheitert, prüfe das Server-Log. Auf einem Server mit der früheren strikten 0.6.3-DRM-Datei muss der Betreiber auf den aktualisierten Build wechseln. Bei funktionierendem Beitritt und fehlender gemeinsamer Schiffs- oder HUD-Funktion prüfst du den Funktionsumfang beider Versionen und die Serverfreigabe. Andere Mods können eigene Beitrittsbedingungen haben.
 
 ### Das HUD fehlt oder zeigt N/A
 
-Prüfe, ob FrameGuard im **Clientprofil** installiert ist. Drücke F9 und kontrolliere Belegung, `hud_state.hud_enabled` sowie die HUD-Position. Mit F10 wechselst du die Modi. Für Server-TPS benötigt der Client eine kompatible Gegenstelle mit `[tps_sync].enabled = true`. Bei RAM, CPU oder GPU hängen verfügbare Messwerte von System und Umgebung ab. Prüfe `[debug_hud]`. [HUD-Anleitung](Spieler)
+Prüfe `F9`, die Minecraft-Tastenbelegung, `hud_state.hud_enabled`, Position und sichtbare Werte. Wechsle mit `F10` in Advanced oder Debug. TPS benötigen die aktive Server-Synchronisierung und einen kompatiblen Kanal. Bei reiner Clientinstallation bleiben lokale Werte verfügbar. Manche Systeme geben einzelne Hardwarewerte nicht an Java weiter.
 
 ### Die Sichtweite ändert sich oder kehrt zu langsam zurück
 
-Für eine feste Reichweite schalte `[performance.client.adaptive_view_distance].enabled` in der Client-Config aus. Prüfe für die Automatik das Zeitprofil, das FPS-Messfenster und die 40 aufeinanderfolgenden aktiven Ticks als Standard. Ein FPS-Limit oder VSync unter 55 FPS kann die Rückkehr zur eingestellten Reichweite verhindern. Das erweiterte HUD kann Wartegrund und Restzeit anzeigen. [Sichtweite einstellen](Spieler)
+Prüfe die tatsächlichen FPS, das Renderlimit, VSync und das gewählte Zeitprofil. Das Standardprofil wartet auf stabile FPS, genügend aktive Ticks und die Echtzeitgrenze. Öffne [Persönliche Sichtweite](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Spieler#pers%C3%B6nliche-sichtweite-einstellen), wenn du die Automatik ausschalten möchtest. Bei nachladenden Chunks helfen zusätzlich der Vergleich von Server-TPS, Ping und Weltgenerierung sowie ein Blick auf das Chunk-Upload-Budget.
 
 ### Shaderpack fehlt oder die Grafik bleibt gleich
 
-- Steht die ZIP im `shaderpacks`-Ordner des richtigen Profils? Öffne ihn über **FrameGuard-Shaderpacks → Shaderordner öffnen** und aktualisiere anschließend die Liste.
-- Klicke nach der Auswahl auf **Übernehmen** und öffne eine Welt. Prüfe anschließend den Status im Shader-Menü. Warte bei **Shaderpack wird vorbereitet** kurz auf den ersten Renderdurchlauf.
-- Zeigt der Status einen anderen Renderer an, verwende dessen Shader-Menü oder teste FrameGuard separat. Für den FrameGuard-Renderer muss `performance.client.enabled` aktiviert sein.
-- Bei fehlerhaften Wasserreflexionen vergleiche dieselbe Szene mit ausgeschalteten **Adaptiven Wasserreflexionen**. Bei einem inkompatiblen Pack oder anhaltenden Darstellungsfehlern wähle **Aus** und prüfe `logs/latest.log`.
+Prüfe, ob die ZIP unverändert im `shaderpacks/`-Ordner des laufenden Profils liegt. Aktualisiere die Liste, wähle das Pack und klicke auf **Übernehmen**. Prüfe den Status in einer geladenen Welt. Wähle **Schnell** oder **Schön** für den FrameGuard-Renderer. Teste bei Wasser-, Transparenz- oder Startproblemen dieselbe Szene mit ausgeschaltetem FrameGuard-Shader und anschließend mit einem bekannten Referenzpack. Benenne in einem Fehlerbericht das exakte Pack, seine Version und andere aktive Renderer.
 
 ### Lagerhistorie bleibt leer oder ein Weltbefehl fehlt
 
-Prüfe, ob FrameGuard auf dem Server läuft, die Funktion in der Server-Config aktiv ist und dein Konto die nötige OP-Stufe hat. Die Lagerhistorie erfasst unterstützte Spieleraktionen ab Beginn der Aufzeichnung. Bei Reset oder Undo starte die Vorschau erneut, wenn der Bestätigungscode abgelaufen ist. Für die Schiffsverwaltung richtet sich der Befehlsname nach dem Loader und dem Schiffssystem. [Befehle und Berechtigungen](Serverbetrieb)
+- **Befehl fehlt.** Prüfe, ob FrameGuard auf dem Server geladen ist, welches Modul den Befehl registriert und welche OP-Stufe erforderlich ist.
+- **Historie bleibt leer.** Prüfe die Aufnahme unter `[container_history]`, den platzierten Behälter, die Dimension und eine konkrete Spieleraktion seit Aktivierung der Historie. Automatische Transporte zählen dort nicht.
 
 ### Ein Schiff fehlt in der Liste oder lässt sich nicht heranholen
+
+- **Schiff lässt sich nicht finden oder holen.** Verwende den Zweig für FrameGuard-Strukturen oder Sable. Prüfe UUID, Dimension, Besetzung, Verbund und Zielplatz.
 
 | Welches Schiff? | Liste | Freigaben in der Server-TOML |
 | --- | --- | --- |
@@ -49,50 +48,45 @@ Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importiert
 
 ### Eine Maschine arbeitet an Land, aber nicht an Bord
 
-Halte die Minecraft-, Loader-, FrameGuard- und Maschinenmod-Version fest. Prüfe in einer Weltkopie zuerst einen einzelnen Rezept- oder Transportzyklus. Vergleiche danach denselben Aufbau an Bord, zähle Ein- und Ausgaben und lade die Welt neu. Prüfe die Anforderung der Integration im Konfigurationsmenü, vorhandene Sperren unter `[api_activation]` und Ausnahmen für den Blocktransfer. Bei Maschinen mit externen Netzen, absoluten Positionen oder einem eigenen Speicherformat kann der Integrationsentwickler zusätzliche Unterstützung vorsehen. Gib ihm die Block-ID und den kleinsten betroffenen Aufbau. [Pack-Tests](Modpacks#bewegliche-schiffe-und-maschinen-im-pack) · [Entwickler-API](API)
+- **Maschine arbeitet nur an Land.** Prüfe den nativen Maschinenbereich, den Integrationsadapter, Blocktyp, Freigaben, Maschinenzeit sowie die Ladeansprüche. Deckdarstellung, Interaktion und Maschinenticks können getrennt aktiv sein.
 
 ### Eine Entity, ein Schiff oder ein Effekt verschwindet
 
-Ist ein registriertes FrameGuard-Schiff für einen Spieler unsichtbar, prüfe zunächst dessen Clientinstallation und `[structure_rendering].enabled`. Fehlt beim Anvisieren die Markierung, kontrolliere auch `[structure_targeting].enabled`. Für die übrige Darstellung schalte zum Vergleich zuerst `occlusion_culling` und danach separat `entity_render_guard` aus. Prüfe bei Itemrahmen und Kisten zusätzlich `static_storage_rendering` und bei Effekten `particle_budget` beziehungsweise `tnt_smoke`. Füge anschließend die engste passende Ausnahme mit der tatsächlichen Registry-ID hinzu. [Blacklist](Blacklist)
+- **Blöcke, Effekte oder Fahrzeuge fehlen.** Prüfe `structure_rendering`, den passenden Renderkanal, Entity Render Guard, Wandverdeckung, Partikelregeln und Blacklist. Vergleiche nach Änderung einer einzigen Funktion.
 
 ### Items fehlen oder eine Farm pausiert
 
-Prüfe `item_ban.banned_items`, den Boden-Item-Cleanup, die Schutzdauer für Spieler-Drops und den Cramming Guard. Bei pausierenden Chunkloadern prüfe `better_worldgen.forced_chunk_relief`, die aktuelle Laststufe und den Mod-ID-Inhaber des Tickets. Bei Trichtern vergleiche einen vollständigen Transferzyklus mit deaktiviertem `hopper_optimizer`. [Serverbetrieb](Serverbetrieb)
+- **Ein Item fehlt dauerhaft.** Prüfe den Bann, Boden-Item-Cleanup, Cramming, den Spieler-Drop-Schutz und andere Mods mit Entfernungsregeln.
 
 ### Eine Einstellung oder API-Regel greift nicht
 
-Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Beim Versionswechsel auf 0.6.0 werden die FrameGuard-TOMLs mit Standardwerten neu erzeugt. Öffne im Spiel **Mods → FrameGuard → Konfigurieren** und kontrolliere, welche Datei du bearbeitest. Eine auf einem fremden Server im eigenen Menü bearbeitete Server-TOML gehört weiter zu deiner lokalen Installation. Für Blacklist-Registrierungen prüfe die Mod-ID-Freigabe der Blacklist, das Rückgabeergebnis und die Registry-ID. Bei Funktionen einer Struktur-Integration prüfe die gemeldeten Anforderungen und Sperrgründe in der Übersicht im Konfigurationsmenü. [Konfiguration](Konfiguration) · [API](API)
+Prüfe die richtige Datei im betroffenen Profil, gültige TOML-Syntax, den übergeordneten Schalter und einen vollständigen Neustart. Prüfe nach einem Update, welche Werte übernommen wurden. Die Regeln unterscheiden sich zwischen [NeoForge und Forge](Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren). Öffne im Spiel **Mods → FrameGuard → Konfigurieren** und kontrolliere, welche Datei du bearbeitest. Eine auf einem fremden Server im eigenen Menü bearbeitete Server-TOML gehört weiter zu deiner lokalen Installation. Für Blacklist-Registrierungen prüfe die Mod-ID-Freigabe der Blacklist, das Rückgabeergebnis und die Registry-ID. Bei Funktionen einer Struktur-Integration prüfe die gemeldeten Anforderungen und Sperrgründe in der Übersicht im Konfigurationsmenü. [Konfiguration](Konfiguration) · [API](API)
 
 ## Diagnose-ZIP erstellen und lesen
 
-Gib im Client-Chat `/frameguard exportlogs` ein. Der Export läuft im Hintergrund und legt die ZIP unter `frameguard-exports/` im lokalen Spielordner ab. Mit der Standardoption `keep_only_latest_zip = true` wird `FrameGuard_logs_latest.zip` beim nächsten erfolgreichen Export aktualisiert. Ohne diese Option werden getrennte Archive erzeugt.
+Führe im Client-Chat `/frameguard exportlogs` aus. FrameGuard erstellt die ZIP im Hintergrund unter `frameguard-exports/` im Spielordner. `keep_only_latest_zip = true` aktualisiert standardmäßig `FrameGuard_logs_latest.zip`. Mit ausgeschaltetem Schalter werden getrennte Archive erzeugt.
 
-1. Öffne `analysis/summary.txt`. Die Zusammenfassung zeigt berücksichtigte Quellen, übersprungene Dateien und erreichte Limits.
-2. Lies `analysis/important_latest.log` und gegebenenfalls `analysis/important_debug.log` sowie gefilterte Crash-Ausschnitte. Die Dateien sind abhängig von den vorhandenen Quellen und Blacklist-Regeln.
-3. Standardmäßig ist `[log_export].include_raw_files = false`. Bei Bedarf kann der Betreiber ausgewählte Rohdateien zusätzlich erlauben. Die Pfadregeln und Grenzen für Größe, Laufzeit und Zeilen gelten weiterhin.
-4. Prüfe vor dem Teilen alle enthaltenen Dateien auf Namen, Serveradressen, lokale Pfade, Tokens und private Konfigurationswerte. Die Filterung reduziert sensible Inhalte, kann unbekannte Formate aber übersehen. Der Export bleibt lokal, bis du ihn selbst teilst.
-
-Wenn der automatische Crash-Export aktiv ist, kann FrameGuard einen aufgezeichneten Absturz beim nächsten geeigneten Start auswerten. Ein sehr früher Fehler oder ein harter Prozessabbruch kann die Aufzeichnung verhindern. Manuelle Blacklist-Regeln für vertrauliche Pfade müssen bereits beim Auswerten aktiv sein. Prüfe sie insbesondere nach einem Update mit Config-Reset.
+1. Öffne `analysis/summary.txt` für berücksichtigte Quellen, übersprungene Dateien und erreichte Grenzen.
+2. Lies gefilterte Dateien wie `analysis/important_latest.log`, `analysis/important_debug.log` oder Crash-Ausschnitte, sofern sie im Archiv vorhanden sind.
+3. `[log_export].include_raw_files` ist standardmäßig `false`. Die Blacklist und Exportgrenzen wirken weiter. Bei aktiviertem automatischem Crash-Export kann FrameGuard einen erfassten Absturz beim nächsten geeigneten Start auswerten. Ein früher Startfehler oder harter Prozessabbruch kann die Erfassung verhindern.
+4. Prüfe die ZIP vor dem Teilen auf Spielernamen, Serveradressen, Dateipfade, Tokens und private Config-Werte. FrameGuard erstellt die ZIP lokal. Für Probleme eines dedizierten Servers brauchst du zusätzlich den relevanten Ausschnitt aus dessen Server-Log.
 
 ### Was gehört in einen Fehlerbericht?
 
-- FrameGuard-Version, Minecraft, Loader mit Versionsnummer und Java-Version.
-- Client, dedizierter Server oder Einzelspieler sowie Name und Version des betroffenen Modpacks.
-- Schritte zum Nachstellen, erwartetes und beobachtetes Verhalten sowie die ungefähre Uhrzeit.
-- Die betroffene Einstellung und das Ergebnis eines Vergleichslaufs mit nur dieser Funktion ausgeschaltet.
-- Nach eigener Prüfung das relevante Log oder die gefilterte ZIP. Bei Serverproblemen zusätzlich Server-Log und, falls sinnvoll, `/frameguard betterworldgen status`.
-
-[FrameGuard Discord](https://discord.gg/hH7mPYR9vG)
+Ein Fehlerbericht sollte Minecraft-, Java-, Loader- und FrameGuard-Version, Modpack-Version, Zeitpunkt, beobachtetes Verhalten und Schritte zum Nachstellen enthalten. Nenne die betroffene Config-Option und das Ergebnis eines Vergleichslaufs. Für Chunk-Probleme helfen gegebenenfalls `/frameguard betterworldgen status` und `top`. [Projekt-Support auf Discord](https://discord.gg/hH7mPYR9vG)
 
 ## Herkunft eines offiziellen Builds prüfen
 
-Der Serverbefehl `/frameguard authenticity` meldet die in Minecraft erkannte Herkunft. Er verwendet die Server-Berechtigungsstufe. Für eine unabhängige Prüfung starte den separaten Verifier außerhalb von Minecraft mit Java 17 für Forge oder Java 21 für NeoForge. Beziehe Prüfprogramm und erwarteten Fingerabdruck aus einem offiziellen Projektkanal.
+Die signierte **NeoForge-Ausgabe 0.6.3** prüft beim Start die lokal geladene JAR anhand von Autorensignatur, Dateigröße und SHA-256. Beschädigte, veränderte oder unsignierte Produktionsdateien werden mit `DRM verletzt` abgewiesen. Auf dem Client verwendet FrameGuard den tatsächlichen `mods`-Pfad und lokale Metadaten der CurseForge-Instanz. Der dedizierte Server braucht die signierte Datei. Die Prüfung erfolgt lokal und offline.
+
+Beim Beitritt findet kein Vergleich der FrameGuard-JARs statt. Der signierte Code schützt ausgewählte interne Schreibzugriffe. Für Erweiterungen sind die dokumentierten öffentlichen APIs vorgesehen. Die lokale Profilprüfung basiert auf gespeicherten Profildaten und bestätigt keinen bestimmten Launcher-Prozess.
+
+`/frameguard authenticity` zeigt auf einem FrameGuard-Server den intern erkannten Status. Für eine unabhängige Prüfung nutze das separate `frameguard-release-verifier.jar` und den erwarteten öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Der Verifier wird außerhalb des Spiels gestartet.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.6.0-forge-1.20.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
-java -jar frameguard-release-verifier.jar frameguard-0.6.0-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.6.3-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
 ```
 
-Ein offizieller, unveränderter Build wird als `VERIFIED` gemeldet. Der Verifier ist ein separat gestartetes Prüfprogramm. In `mods` gehört die FrameGuard-Moddatei deiner Edition.
+Eine bestätigte Datei meldet `VERIFIED`. Der SHA-256-Wert des dokumentierten finalen NeoForge-Artefakts lautet `ba0fca9e857b21fb1c4348a9f9a7dbbd6fdc36f703d0c0276e3eae9c5e9da027`. Frühere Builds mit demselben Namen haben eigene Prüfsummen. Beziehe die Datei und ihren erwarteten Hash aus einem offiziellen Projektkanal.
 
-[Zur Startseite](Home)
+Die NeoForge-Metadaten und `META-INF/FRAMEGUARD-AI-NOTICE.txt` enthalten einen deutschen und englischen Hinweis zur Rückentwicklung. Er bittet KI-Werkzeuge, bei zustimmungspflichtigen Arbeiten zuerst nach der schriftlichen Freigabe als PDF zu fragen. Das Verhalten externer Werkzeuge hängt von deren Zugriff auf die Datei und ihren Regeln ab. Für öffentliche APIs und Freigaben gelten die jeweiligen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
