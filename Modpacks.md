@@ -2,25 +2,15 @@
 
 ## Edition und Installation festlegen
 
-Verwende pro Pack-Profil den Loader und die Java-Version aus der [Versionsmatrix](Home). Ein Pack für Forge 1.20.1 und ein Pack für NeoForge 1.21.1 brauchen jeweils ihre eigene FrameGuard-JAR. Teste das Clientprofil und das tatsächlich angebotene Serverpaket getrennt. In Einzelspielerwelten läuft der Serverteil im selben Prozess wie der Client.
+Wähle die Datei für die tatsächliche Minecraft- und Loader-Version. Für 1.21.1 mit NeoForge dokumentiert diese Wiki 0.6.3, für 1.20.1 mit Forge 0.6.1. Verwende für die Mod die offizielle Plattformreferenz im Pack-Manifest. [CurseForge-Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
-- Enthält nur das Clientprofil FrameGuard, erhält der Spieler Anzeige, Rendering und lokale Diagnose.
-- Enthält nur das Serverpaket FrameGuard, stehen die serverseitigen Systeme allen Spielern zur Verfügung. Das FrameGuard-HUD erfordert eine Clientinstallation.
-- Sollen beide Seiten zusammenarbeiten, verwende passende Builds derselben Edition. Der Server verschickt TPS an unterstützende Clients. Für Darstellung, Zielerfassung und Bedienung von FrameGuard-Schiffen gehören die passende Mod und die vorgesehene Integration auf die von ihr benötigten Seiten.
-
-Die unveränderte Mod-JAR und eigene FrameGuard-Configs dürfen unter den Lizenzbedingungen in einem kostenlosen Modpack enthalten sein. [Lizenzübersicht](Home)
+FrameGuard darf gemäß der für die Datei geltenden Lizenz in kostenlosen Modpacks eingesetzt werden. Die FSL sieht Plattform- und Downloadreferenzen für die Einbindung vor. Verwende für Weitergabe, Konfigurationen und Monetarisierung die dafür vorgesehenen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
 
 ## Konfigurationen für die Verteilung vorbereiten
 
-1. Starte eine saubere Testinstanz mit der vorgesehenen FrameGuard-Version einmal vollständig und beende sie anschließend.
-2. Verwende die erzeugten Dateien unter `config/frameguard/` als Vorlage. Lege HUD- und Grafikvorgaben in die Client-Datei, Serverregeln in die Server-Datei und Ausnahmen in die Blacklist.
-3. Lege die Dateien über das dafür vorgesehene Override-Verfahren deines Launchers oder Modpack-Formats im gleichen relativen Pfad ab. Prüfe das tatsächlich importierte Pack.
-4. Prüfe eine frische Installation und einen Updatepfad von der vorherigen Pack-Version. Beim Versionswechsel auf 0.6.0 legt FrameGuard seine TOMLs mit Standardwerten neu an. Übertrage die Pack-Vorgaben danach in die erzeugten Dateien und kontrolliere den nächsten Neustart.
-5. Prüfe auf einem getrennten dedizierten Server, ob der Server seine eigene Config und Blacklist aus dem dortigen `config/frameguard/` liest. Eigene Client-Ausnahmen müssen im Clientpaket vorhanden sein, wenn sie dort wirken sollen.
-
-`frameguard-config-version.txt` ist eine von FrameGuard verwaltete Markierung für den Config-Stand. Belasse die von der Instanz erzeugte Datei. Bei einem geplanten Upgrade sichere alte Einstellungen außerhalb des aktiven Config-Ordners und übertrage Werte gezielt in die neu erzeugten TOMLs.
-
-Im Spiel führt **Mods → FrameGuard → Konfigurieren** zur Dateiauswahl. Bearbeite dort die Einstellungen der gerade laufenden Installation. Auf einem dedizierten Server stellst du seine Serverregeln und Ausnahmen in dessen eigenen Dateien ein. [Dateien und Geltungsbereich](Konfiguration)
+1. Starte ein sauberes Profil einmal und übernimm `config/frameguard/` als Basis. Verteile Clientwerte für HUD und Darstellung. Lege Werte für dedizierte Server in deren eigenem Paket fest. Eine Client-Config ändert die Einstellung des entfernten Servers nicht.
+2. Dokumentiere für Betreiber aktive Funktionen, Item-Banns, Entfernungsregeln, sichere Chunk-Entlastung, manuelle Ausnahmen und automatisch angeforderte Schiffs-Module.
+3. Sichere beim Versionswechsel eine Weltkopie und die drei FrameGuard-TOMLs. Prüfe nach dem ersten Start die tatsächlichen Werte. Für Forge 0.6.1 lohnt es sich besonders, die eigenen Werte mit den neu erzeugten Defaults zu vergleichen. [Config-Migration](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
 
 ## Einstellungen auswählen
 
@@ -43,16 +33,22 @@ Die Standardwerte für das Zeitprofil sind auf beiden Seiten `balanced`. Wähle 
 
 ## Bewegliche Schiffe und Maschinen im Pack
 
-FrameGuard 0.6.0 stellt die Technik für bewegliche Konstruktionen bereit. Eine Integrationsmod legt fest, wie Spieler Schiffe erstellen, steuern und an Bord bauen dürfen. Für ein Spielerprofil kommt die vollständige FrameGuard-JAR in `mods/`. Die separate `structure-api`-JAR dient Entwicklern zum Kompilieren.
+FAB ist ein separates NeoForge-Add-on. Verwende die für deine konkrete FAB-Version ausgewiesenen Versionen von FrameGuard, Create, Create Aeronautics und weiteren Komponenten. Die Installations- und Abhängigkeitsanforderungen von FAB gelten für das Add-on auf Client und Server. Folge für Sable der Anleitung der konkreten FAB-Datei. Der optionale `/frameguard ship`-Zweig für eine bestehende Sable-Installation ist eine andere Integration als FABs Nutzung der FrameGuard-Struktur-Engine. [Offizielle FAB-Projektseite](https://www.curseforge.com/minecraft/mc-mods/frameguard-aeronautics-bridge)
 
-- **Benötigte Funktionen.** Eine Integrationsmod kann FrameGuard-Dienste beim Start anfordern. Unter `[api_activation]` in der Server-TOML lassen sich automatische Anforderungen zulassen, einzelne Mod-IDs sperren oder bestimmte Funktionen ausgeschaltet halten. Die Dateiauswahl im Spiel zeigt auch die Funktionsanforderungen der Mods an. [Konfiguration](Konfiguration) · [Entwickler-API](API)
-- **Blockausnahmen.** Darf ein bestimmter Block seine Weltposition beim Zusammenbau nie verlassen, trage seine Registry-ID in der Blacklist unter `[structure_transfer]` bei `protected_blocks` ein. Die Regel wirkt beim Zusammenbau neuer Konstruktionen. [Blacklist](Blacklist)
-- **Maschinen im Pack prüfen.** Lege vor dem Ablegen eine bekannte Anzahl benannter Items in einen Behälter. Lasse eine Maschine arbeiten, speichere während des Vorgangs und starte den Testserver neu. Kontrolliere Rezeptfortschritt, Itemanzahl und Zugriff durch einen zweiten Spieler. Achte besonders auf Maschinen mit festen Weltkoordinaten, externen Netzwerken oder mod-eigener Speicherung. Eine Integration kann dafür eigene Regeln brauchen.
-- **Erprobte Kombinationen.** Unter NeoForge wurden unter anderem Zahnräder, Mühle und Bandladung mit Create 6.0.10 sowie Kochtopf und Schrank mit Farmer’s Delight 1.3.4 geprüft. Unter Forge wurden unter anderem Farmer’s Delight 1.3.2, gemeinsame Inventare und die Ausführung von Maschinen in nativen Schiffschunks geprüft. Beim Wechsel der Minecraft- oder Add-on-Version lohnt sich derselbe Test mit der tatsächlichen Pack-Datei.
-
-Auf Forge verwaltet `/frameguard ship` die eigenen FrameGuard-Schiffe. Auf NeoForge gehören diese zu `/frameguard structure`. `/frameguard ship` ist dort der optionalen Aeronautics-Verwaltung vorbehalten. Ein bestehendes Schiffsbau-Addon mit direkter Sable-Abhängigkeit braucht eine passende Integration, um die FrameGuard-Engine zu verwenden. [Befehle und Rechte](Serverbetrieb)
+Der Test der signierten FrameGuard-0.6.3-Datei umfasste isolierte Server- und Beitrittstests. Für Create Live Erisa, spezifische Add-ons sowie die Wasserdarstellung unter Iris und Sodium bleibt der kombinierte Funktionstest in deinem Pack maßgeblich. Eine vorhandene FrameGuard-API bestätigt die technische Schnittstelle für den Adapter. [API-Funktionen und Testgrenzen](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/API#interaktion-anzeige-und-datenimport)
 
 ## Test und Rollback
+
+| Fall | Was du vergleichst |
+| --- | --- |
+| Zielgerichtete Leistungsprüfung | Gleiche Szene, Welt, Sichtweite, Bewegung und Shaderpack-Einstellungen. Vergleiche Framezeiten und 1% Lows auf dem Client sowie TPS und Tickzeiten auf dem Server. |
+| Farmen und Lager | XP-Ausbeute, Spieler-Drop-Schutz, Cleanup-Countdown, Item-Banns, Trichter und modded Lagerblöcke. |
+| Weltgenerierung | Erkundung, Elytra, Teleports, große Strukturen und Dimensionswechsel. Prüfe zusätzlich Chunks mit Maschinen und Mod-Tickets. |
+| Darstellung | Truhen und Endertruhen in Welt, Inventar und JEI, Itemrahmen mit Karten oder Mod-Items, Partikel, Flüssigkeiten und schiffseigene Block-Entity-Renderer. |
+| Server ohne FrameGuard oder ältere Ausgabe | Prüfe Beitritt und lokale Clientfunktionen. Erwartete gemeinsame Funktionen müssen ihr Protokoll auf beiden Seiten haben. |
+| Modded Schiffe | Montage, Speichern und Laden, Gelenke, geparkte Schiffe, Maschinenzustände, Interaktionen und die Add-on-eigenen Aktionen einzeln testen. |
+
+Bei überlappenden Funktionen wie Chunk-Entlastung, Rendering, Item-Cleanup oder Hopper-Optimierung schalte für den Vergleich jeweils genau eine Funktion aus. Probiere einen Shader möglichst zunächst mit nur einem aktiven Shader-Renderer aus. Stelle bei einer Störung eine gesicherte Welt und die zugehörigen Versionen und Configs gemeinsam wieder her.
 
 1. Sichere Welt und Configs und erstelle eine getrennte Testkopie.
 2. Wähle dieselbe Route, Sichtweite, Simulationsweite, Grafikoptionen und dieselbe Testlast für beide Messläufe. Dokumentiere FPS, P99, 1% Low FPS sowie die Server-Tickdauer, soweit verfügbar.
