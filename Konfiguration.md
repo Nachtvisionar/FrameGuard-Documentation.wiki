@@ -2,57 +2,46 @@
 
 ## Welche Datei ist zuständig?
 
-| Datei unter `config/frameguard/` | Inhalt |
+| Datei unter `config/frameguard/` | Zuständig für |
 | --- | --- |
-| `frameguard-client.toml` | HUD, Sichtweite, Shaderpacks, Darstellung und Zielmarkierung von Schiffen, Partikel und Diagnoseexport |
-| `frameguard-server.toml` | Serveroptimierungen, TPS, Item-Banns, Lagerhistorie, Weltwerkzeuge, Schiffstechnik und Freigaben für Integrationsmods |
-| `frameguard-blacklist.toml` | Manuelle Ausnahmen, Diagnosepfade, ausgeschlossene Blöcke für Strukturübernahmen und Freigaben für die Blacklist-API |
-
-Die Server- und Blacklist-Dateien sind lokale Konfigurationen im normalen `config`-Ordner der jeweiligen Installation. Im Einzelspieler gelten die dortigen Serverwerte für den integrierten Server. Der dedizierte Server lädt seine eigenen Dateien. Die meisten Spieler ändern nur die Client-Datei.
+| `frameguard-client.toml` | HUD, Render- und Partikeloptimierungen, Sichtweite, Shader, Schiffsanzeige und lokalen Diagnoseexport |
+| `frameguard-server.toml` | TPS, Serveroptimierungen, Item-Banns, Lagerhistorie, Weltwerkzeuge, Schiffstechnik und Integrationsfreigaben |
+| `frameguard-blacklist.toml` | Ausnahmen, Pfade für die Diagnose, geschützte Block- und Itemtypen sowie Blacklist-Registrierungen |
 
 ### Einstellungen im Spiel bearbeiten
 
-1. Öffne **Mods → FrameGuard → Konfigurieren** und wähle eine der drei TOML-Dateien aus.
-2. Suche nach dem Namen einer Einstellung, zum Beispiel `ship_admin_enabled`. Beim Überfahren des Eintrags siehst du Beschreibung, Standardwert und, wo vorhanden, den Wertebereich.
-3. Ändere den Wert und klicke auf **Speichern**. **Standardwerte** bereitet die Standardwerte der gewählten Datei vor. Erst **Speichern** übernimmt sie. **Abbrechen / Zurück** verwirft offene Änderungen.
-
-Im Mehrspielerbetrieb änderst du die Dateien deiner eigenen Installation. Wer über LAN eine eigene Welt hostet, verwaltet damit auch deren integrierten Server. Einen dedizierten Server konfiguriert der Betreiber über die Dateien dieser Serverinstallation. Über **API-Anforderungen anderer Mods** siehst du, welche Integrationen Dienste anfordern und welche Anforderungen freigegeben oder gesperrt wurden.
+Öffne **Mods → FrameGuard → Konfigurieren** und wähle die Datei. Suche nach einer Option und lies Beschreibung, Standard und Wertebereich. **Speichern** übernimmt die Auswahl, **Abbrechen** verwirft offene Änderungen. Der Menüeintrag **API-Anforderungen anderer Mods** zeigt, welche Strukturdienste andere Mods angefordert haben. Das Menü ändert die lokale Installation. Bei einem entfernten Server verwaltet dessen Betreiber die Serverdateien.
 
 ### Dateien von Hand bearbeiten und aktualisieren
 
-Beende Minecraft oder den Server vor manuellen Änderungen. Sichere die betroffene TOML, ändere vorhandene Abschnitte und starte neu. Jeder Abschnitt soll pro Datei nur einmal deklariert sein. Textwerte stehen in Anführungszeichen, Listen verwenden eckige Klammern und boolesche Werte lauten `true` oder `false`. Die erzeugten Dateien enthalten Kommentare zu weiteren Grenzen und Einheiten.
+Beende Minecraft oder den Server für manuelle Änderungen. Sichere den Ordner `config/frameguard/`. Editiere vorhandene Abschnitte und verwende gültige TOML-Listen, Zeichenketten oder boolesche Werte. Die erzeugten Dateien dokumentieren weitere Wertebereiche und Einheiten. Starte die Instanz nach der Änderung neu, wenn ein Modul seine Einstellung beim Laden übernimmt.
 
-**Beim Update auf 0.6.0** legt FrameGuard seine eigenen TOMLs mit den Standardwerten neu an. Sichere vor dem ersten Start die bisherigen Dateien, insbesondere eigene Item-Banns, Blacklist-Einträge und Grenzwerte. Übertrage gewünschte Werte anschließend in die neu erzeugten Abschnitte. Die Datei `frameguard-config-version.txt` verwaltet FrameGuard selbst.
+- **NeoForge 0.6.3** behält gültige Werte der Client-, Server- und Blacklist-Datei. Neue Schlüssel erhalten Standardwerte. Bekannte alte Einträge können an eine neue Stelle übernommen werden. Ungültige oder nicht mehr unterstützte Werte werden einzeln korrigiert oder entfernt. Ist die ganze Datei unlesbar, legt FrameGuard eine Kopie des Originals im Config-Ordner ab und erzeugt eine gültige Datei.
+- **Forge 0.6.1** verwendet beim Versionswechsel noch das frühere Verfahren. Eigene Werte wie Item-Banns, Grenzwerte und Blacklist-Regeln können durch Standardwerte ersetzt werden. Übernimm sie aus deiner Sicherung in die neuen Dateien.
+
+Der Versionsmarker `frameguard-config-version.txt` wird von FrameGuard verwaltet. Übertrage nach einem Update nur Werte, die du tatsächlich weiterverwenden möchtest, und prüfe das Log auf Hinweise zur Migration.
 
 ## Häufige Client-Einstellungen
 
-| Schlüssel | Standard | Wirkung |
-| --- | --- | --- |
-| `hud_state.hud_enabled` | `true` | HUD einschalten. |
-| `hud.position_x` | `6` | Abstand nach rechts in GUI-Koordinaten. `position_y` setzt den Abstand nach unten. |
-| `hud.sample_interval_ms` | `1000` | Abstand zwischen Aktualisierungen der Anzeige in Millisekunden. |
-| `hud_visible.show_tps` | `true` | TPS-Zeile bei verfügbaren Serverwerten anzeigen. |
-| `debug_hud.resource_monitoring_enabled` | `true` | Systemmessung für das Debug-HUD aktivieren. |
-| `performance.client.enabled` | `true` | Hauptschalter für die angeschlossenen Clientoptimierungen. |
-| `performance.client.adaptive_view_distance.enabled` | `true` | Persönliche Sichtweite automatisch anpassen. |
-| `performance.client.occlusion_culling.enabled` | `true` | Vollständig durch eine Wand verdeckte Renderobjekte überspringen. |
-| `performance.client.occlusion_culling.include_modded_types` | `false` | Geeignete modded Renderobjekte in die Prüfung einbeziehen. |
-| `performance.client.occlusion_culling.vanilla_occluders_only` | `true` | Nur geeignete Vanilla-Blöcke als Wände prüfen. |
-| `performance.client.entity_render_guard.enabled` | `true` | Renderlast durch große Ansammlungen lebender Entities begrenzen. |
-| `performance.client.entity_render_guard.max_rendered_entities` | `250` | Schwelle für die Überlastprüfung. Geschützte und nahe Entities können sichtbar bleiben. |
-| `performance.client.static_storage_rendering.static_chests` | `true` | Statisches Rendering für unterstützte geschlossene Truhen. |
-| `performance.client.static_storage_rendering.static_item_frames` | `true` | Unterstützte Itemrahmen als Renderbatches zeichnen. |
-| `performance.client.static_storage_rendering.animate_active_chests` | `true` | Aktive Truhen weiterhin animieren. |
-| `performance.client.particle_budget.enabled` | `true` | Ausgewählte dekorative Partikel begrenzen. |
-| `performance.client.tnt_smoke.enabled` | `true` | Eigene Regeln für Rauch von gezündetem TNT verwenden. |
-| `performance.client.chunk_render_scheduler.enabled` | `true` | Uploads fertiger Chunk-Geometrie über Frames verteilen. |
-| `performance.client.chunk_render_scheduler.adaptive_budget` | `true` | Upload-Budget anhand der gemessenen Darstellungsleistung anpassen. |
-| `performance.client.optimization_status.show_in_hud` | `true` | Status der Optimierungen im erweiterten HUD anzeigen. |
-| `structure_rendering.enabled` | `true` | Synchronisierte Schiffsblöcke, transparente Materialien und Flüssigkeiten zeichnen. |
-| `structure_rendering.special` | `true` | Die ursprünglichen Block-Entity-Renderer auf sichtbaren Schiffen verwenden, etwa für Truhendeckel. |
-| `structure_targeting.enabled` | `true` | Den anvisierten Schiffsblock in der Egoperspektive erkennen und umranden. |
+| Abschnitt oder Schlüssel | Wofür er steht |
+| --- | --- |
+| `[hud_state].hud_enabled` | HUD einschalten. Standard `true`. |
+| `[hud]`, `[hud_visible]` | Position, Abstände, Aktualisierung und sichtbare Zeilen auswählen. |
+| `[hud_thresholds]`, `[network_thresholds]`, `[session]` | Warnfarben und Sitzungs-Resets einstellen. |
+| `[debug_hud].resource_monitoring_enabled` | CPU-, RAM- und GPU-Messung für den Debug-Modus ein- oder ausschalten. |
+| `[performance.client].enabled` | Hauptschalter der angebundenen Clientoptimierungen. |
+| `[performance.client.adaptive_view_distance]` | `enabled`, `lower_fps`, `upper_fps`, `sustained_fps_ticks`, `sample_window_ticks`, `adjustment_interval_ticks`, `minimum_distance` und `chunks_per_adjustment` steuern die persönliche Reichweite. |
+| `[performance.client.entity_render_guard]` | Rendergrenze für große Ansammlungen und Schutzregeln für nahe, benannte, gezähmte oder andere geschützte Entities. |
+| `[performance.client.occlusion_culling]` | Vollständig verdeckte Renderobjekte überspringen, Prüfzeit und Nahbereich begrenzen. Modded Typen bleiben standardmäßig aus dieser Prüfung ausgenommen. |
+| `[performance.client.static_storage_rendering]` | Geeignete geschlossene Truhen und Itemrahmen statisch darstellen. Aktive Truhen können weiter animieren. Vanilla-Renderer für Karten und modded Rahmeninhalte sind separat einstellbar. |
+| `[performance.client.particle_budget]`, `[performance.client.tnt_smoke]` | Ausgewählte dekorative Partikel sowie TNT-Rauch nach Dichte und Entfernung begrenzen. |
+| `[performance.client.chunk_render_scheduler]` | Upload fertiger Chunk-Geometrie über Frames verteilen. `adaptive_budget` koppelt das Budget an die Darstellungsleistung. |
+| `[performance.client.optimization_status].show_in_hud` | Im erweiterten HUD den Status der Clientoptimierungen anzeigen. |
+| `[performance.client.experimental_shaders].terrain_pack` | Dateiname der ausgewählten ZIP. `""` lässt FrameGuards Shader-Renderer aus. `adaptive_water_reflections` steuert die adaptive Wasserreflexion. |
+| `[structure_rendering]`, `[structure_targeting]` | Sichtbare Schiffe, spezielle Block-Entity-Renderer und Zielmarkierung einstellen. |
+| `[log_export]`, `[crash_export]` | Lokale Diagnosepakete und optionalen Crash-Export einstellen. |
 
-`[hud_visible]` enthält die Schalter für einzelne Werte. `[hud_thresholds]`, `[network_thresholds]` und `[debug_hud]` enthalten Warnschwellen. `[session]` bestimmt, wann Messwerte zurückgesetzt werden. Details zu den Anzeigen stehen auf der [Spielerseite](Spieler).
+Wandverdeckung betrifft die Darstellung. Die Weltblöcke und Entities bleiben geladen und der Server simuliert sie weiter. Wenn ein Prüfbudget ausgeschöpft ist, kann FrameGuard unklare Objekte sichtbar lassen. Block-Entities, Partikel und Fahrzeuge lassen sich gezielt über die [Blacklist](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist) schützen.
 
 ### Sichtweite fein einstellen
 
@@ -91,61 +80,25 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 
 ## Server-Einstellungen
 
-| Schlüssel | Standard | Wirkung |
-| --- | --- | --- |
-| `performance.enabled` | `true` | Hauptschalter für die angeschlossenen Serveroptimierungen. |
-| `performance.profile` | `"balanced"` | Übergeordnetes Serverprofil. `off` schaltet die angeschlossenen Optimierungen ab. |
-| `tps_sync.enabled` | `true` | TPS an kompatible FrameGuard-Clients übertragen. |
-| `tps_sync.interval_ticks` | `20` | Abstand der TPS-Übertragung in Ticks. |
-| `commands.permission_level` | `3` | Mindestberechtigung für Item-Banns, Better WorldGen und die Signaturabfrage. |
-| `container_history.enabled` | `true` | Unterstützte Spieleraktionen an Lagerblöcken aufzeichnen. |
-| `container_history.permission_level` | `3` | Mindestberechtigung für die Lagerhistorie. Erlaubt sind die Stufen 2 bis 4. |
-| `world_tools.chunk_reset_enabled` | `true` | Chunk-Reset und Wiederherstellung für OP-Stufe 4 freigeben. |
-| `world_tools.ship_admin_enabled` | `false` | Operatorbefehle für FrameGuard-Schiffe freigeben. Zusätzlich muss die Struktur-Engine aktiv sein. |
-| `world_tools.aeronautics_enabled` | `false` | Auf NeoForge die separate Verwaltung von Aeronautics-Schiffen über eine kompatible Sable-Installation aktivieren. |
-| `item_ban.enabled` | `true` | Item-Banns separat aktivieren. |
-| `item_ban.banned_items` | `[]` | Liste gebannter Item-IDs. Manuelle Blacklist-Ausnahmen können Vorrang haben. |
-| `performance.server.xp_orb_merge.enabled` | `true` | Nahe XP-Orbs zusammenführen. |
-| `performance.server.ground_item_merge.enabled` | `true` | Kompatible Boden-Items zusammenführen. |
-| `performance.server.ground_item_merge.player_dropped_protection_ticks` | `200` | Schutzdauer für neu von Spielern abgeworfene Items. |
-| `performance.server.ground_item_cleanup.enabled` | `true` | Cleanup nach Überschreiten des Limits und Warnfrist. |
-| `performance.server.ground_item_cleanup.max_unprotected_items` | `1000` | Anzahl ungeschützter Boden-Items, ab der der Cleanup eingreifen kann. |
-| `performance.server.ground_item_cleanup.warning_seconds` | `30` | Warnfrist vor der Entfernung. |
-| `performance.server.entity_cramming_guard.delete_excess_entities` | `true` | Entfernung überschüssiger geeigneter Entities erlauben. |
-| `performance.server.hopper_optimizer.enabled` | `true` | Geeignete inaktive Trichter seltener prüfen. |
-| `performance.server.tnt_optimization.enabled` | `true` | Angebundene TNT-Optimierungen aktivieren. |
-| `performance.server.tnt_optimization.allow_legacy_ignition_limits` | `false` | Zusätzliche Freigabe für den älteren TNT Guard. |
-| `performance.server.explosion_drops.enabled` | `true` | Kompatible Explosionsdrops vor dem Erzeugen der Entities bündeln. |
-| `better_worldgen.enabled` | `true` | Übergeordneter Schalter des WorldGen-Bereichs. |
-| `better_worldgen.diagnostics.enabled` | `true` | Aktivitäts- und Lastdiagnose. |
-| `better_worldgen.scheduler.enabled` | `true` | Lastabhängige Chunk-Steuerung. |
-| `better_worldgen.chunk_delivery.enabled` | `true` | Priorisierte Zustellung fertig geladener Chunks. |
-| `better_worldgen.forced_chunk_relief.enabled` | `true` | Entlastung geeigneter dauerhaft geladener Chunks. |
-| `better_worldgen.forced_chunk_relief.safe_pause` | `true` | Geeignete Chunks außerhalb des Spielerschutzes pausieren. |
-| `better_worldgen.forced_chunk_relief.temporary_unload` | `false` | Das zeitweilige Aussetzen geeigneter Ladetickets erlauben. |
-| `better_worldgen.forced_chunk_relief.player_protection_radius_chunks` | `3` | Schutzbereich um Spieler, in Chunks. |
-
-Für Merge und Cleanup sind Suchradien, Scanintervalle und Arbeitsbudgets getrennt einstellbar. Erhöhe Arbeitsbudgets schrittweise. Größere Budgets können mehr Arbeit im selben Tick verursachen. Teste Entfernungsregeln, TNT und Chunkloader mit einer Weltkopie. [Serverbetrieb und Befehle](Serverbetrieb)
+| Abschnitt oder Schlüssel | Typische Einstellung und Wirkung |
+| --- | --- |
+| `[tps_sync]` | `enabled = true` und `interval_ticks = 20` übertragen Werte an kompatible Clients. |
+| `[commands].permission_level` | Standard `3`, Bereich `0` bis `4`. |
+| `[container_history]` | Aufzeichnung ein- oder ausschalten und Zugriff zwischen OP-Stufe 2 und 4 setzen. |
+| `[item_ban].banned_items` | Liste konkreter Item-IDs. `[item_ban].enabled` schaltet das System. |
+| `[performance]` | Hauptschalter und Serverprofil für angeschlossene Optimierungen. |
+| `[performance.server.xp_orb_merge]`, `[performance.server.ground_item_merge]` | Radius, Intervall und Arbeitsbudgets für Erfahrung und Boden-Items. |
+| `[performance.server.ground_item_cleanup]`, `[performance.server.entity_cramming_guard]` | Entfernung, Warnungen und passende Grenzwerte konfigurieren. |
+| `[performance.server.hopper_optimizer]`, `[performance.server.tnt_optimization]`, `[performance.server.explosion_drops]` | Schalter und Budgets für Trichter, TNT und Drop-Bündelung. |
+| `[better_worldgen.diagnostics]`, `[better_worldgen.scheduler]`, `[better_worldgen.chunk_delivery]` | Diagnose, Laststeuerung und Chunk-Versand separat steuern. |
+| `[better_worldgen.forced_chunk_relief]` | `safe_pause = true`, `temporary_unload = false` und Spielerschutzbereich für geeignete Chunk-Tickets. |
+| `[world_tools]` | Chunk-Reset und optionale Admin-Schalter für Schiffe. |
 
 ### Schiffe und Funktionsfreigaben
 
-Diese Werte stehen in der **Server-TOML**. Sie betreffen die FrameGuard-eigene Schiffstechnik beider Editionen. Der Menüpunkt **API-Anforderungen anderer Mods** hilft zu erkennen, weshalb ein Dienst trotz ausgeschaltetem Eintrag automatisch läuft.
+Die Struktur-Engine ist manuell standardmäßig aus. Typische Serveroptionen sind `structure_engine.enabled`, `overlap_hold_enabled`, `passenger_decks_enabled`, `transfers_enabled`, `sublevels_enabled`, `native_spaces.enabled` und `block_use.building_enabled`. Forge und NeoForge können sich im Umfang der verfügbaren Module unterscheiden.
 
-| Schlüssel | Standard | Wirkung |
-| --- | --- | --- |
-| `structure_engine.enabled` | `false` | Struktur-Engine manuell einschalten. |
-| `structure_engine.max_bodies_per_dimension` / `max_blocks_per_structure` | `256` / `4096` | Anzahl der Strukturen je Dimension und Größe einer einzelnen Struktur begrenzen. Beide Werte stehen im Abschnitt `[structure_engine]`. |
-| `structure_engine.overlap_hold_enabled` | `true` | Ineinander verhakte Rümpfe anhalten. |
-| `structure_engine.transfers_enabled` / `max_blocks_per_transfer` | `false` / `64` | Blockübernahme manuell freigeben und die Anzahl Blöcke je Vorgang begrenzen. Beide Werte stehen im Abschnitt `[structure_engine]`. |
-| `structure_engine.sublevels_enabled` | `false` | Isolierte lokale Ausführung geeigneter Schiffsmaschinen manuell freigeben. |
-| `structure_engine.native_spaces.enabled` | `false` | Maschinen in echten Server-Chunks manuell freigeben. |
-| `structure_engine.passenger_decks_enabled` | `false` | Mitfahren auf freigegebenen Decks manuell aktivieren. |
-| `structure_engine.block_use.building_enabled` | `false` | Bauen auf Schiffen manuell freigeben. Die zuständige Integration vergibt die Baurechte. |
-| `api_activation.automatic_activation_enabled` | `true` | Installierten Integrationsmods erlauben, benötigte Strukturdienste im laufenden Spiel anzufordern. |
-| `api_activation.denied_mods` | `[]` | Automatische Anfragen der aufgelisteten Mod-IDs sperren. Manuelle Freigaben gelten weiter. |
-| `api_activation.force_disabled_features` | `[]` | Dienste auch bei manueller Freigabe oder Anfrage einer Mod sperren. |
-
-Beispiel für einen Server, auf dem Integrationsmods ihre übrigen Dienste aktivieren dürfen, während das Bauen auf Schiffen gesperrt bleiben soll. Bearbeite den vorhandenen Abschnitt:
+Auf **NeoForge 0.6.3** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
 
 ```toml
 [api_activation]
@@ -154,28 +107,19 @@ denied_mods = []
 force_disabled_features = ["SHIP_BUILDING"]
 ```
 
-Mit `STRUCTURE_ENGINE` in `force_disabled_features` sperrst du auch alle abhängigen Dienste. Automatische Anfragen ändern keine TOML-Datei und gelten nur für die laufende Installation. Einzelne Blöcke lassen sich separat in der Blacklist unter `[structure_transfer]` mit `protected_blocks` von einer Übernahme ausnehmen. [Blacklist](Blacklist) · [Schiffsbefehle und Rechte](Serverbetrieb#frameguard-schiffe-verwalten) · [Entwickler-API](API)
+Das Beispiel sperrt den Dienst zum Bauen an Bord. `denied_mods` blockiert automatische Anfragen der angegebenen Mod-IDs. `force_disabled_features` hat auch bei manueller Freigabe Vorrang. Ein gesperrter `STRUCTURE_ENGINE`-Dienst blockiert abhängige Strukturdienste. Anforderungen gelten pro laufender Installation. Der Betreiber behält die Kontrolle über seinen Server. [API-Freigaben für Entwickler](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/API#nur-die-ben%C3%B6tigten-dienste-anfordern)
 
 ## Zeitprofile
 
-| Profil | Chunk-bezogene Aktionen bei Standardbasis | Andere sichtbare Aktionen |
+| Profil | Chunkbezogene Aktionen bei Standardbasis | Andere sichtbare Änderungen |
 | --- | --- | --- |
-| `safe` | 4.000 aktive Ticks und mindestens 200 Sekunden | 60 Sekunden Echtzeit |
-| `balanced` | 2.000 aktive Ticks und mindestens 100 Sekunden | 30 Sekunden Echtzeit |
-| `aggressive` | 1.000 aktive Ticks und mindestens 50 Sekunden | 15 Sekunden Echtzeit |
+| `safe` | 4.000 aktive Ticks und 200 Sekunden | 60 Sekunden |
+| `balanced` | 2.000 aktive Ticks und 100 Sekunden | 30 Sekunden |
+| `aggressive` | 1.000 aktive Ticks und 50 Sekunden | 15 Sekunden |
 
-Für Chunk-Aktionen müssen **beide** Grenzen erfüllt sein. Nachgeholte Ticks allein verkürzen die Wartezeit nicht. Die Profile verdoppeln, übernehmen oder halbieren die konfigurierten Zeitbasen. Beim Halbieren ungerader Werte wird aufgerundet. Die FPS-Bestätigungsdauer bleibt separat. Der Client und der Server wählen ihr Profil unabhängig.
+Für Chunk-Aktionen müssen beide Grenzen erfüllt sein. Das Profil skaliert die konfigurierten Zeitbasen. Die Dauer der FPS-Bestätigung bleibt separat. Sicherheitsbedingtes Wiederanzeigen und Wiederherstellen kann sofort erfolgen. Die nächste automatische Entlastung wartet wieder auf den Mindestabstand.
 
-| Seite | Einstellung | Geltungsbereich |
-| --- | --- | --- |
-| Client | `performance.client.visual_change_cooldown.profile` | Profil für automatische sichtbare Änderungen |
-| Client | `performance.client.visual_change_cooldown.minimum_interval_ticks` | Gemeinsame Basis für Chunk-bezogene Änderungen. Für die persönliche Sichtweite kann `adjustment_interval_ticks` strenger sein. |
-| Client | `performance.client.visual_change_cooldown.non_chunk_interval_seconds` | Echtzeitbasis für erneutes Ausblenden, Entity-Guard-Moduswechsel und reine Itemrahmen-Moduswechsel |
-| Server | `better_worldgen.visual_change_cooldown.profile` | Profil für serverseitige Chunk-Aktionen |
-| Server | `better_worldgen.scheduler.minimum_state_change_interval_ticks` | Mindestabstand für automatische Wechsel der Laststufe |
-| Server | `better_worldgen.forced_chunk_relief.minimum_action_interval_ticks` | Mindestabstand für wiederholte automatische Entlastung und normale Wiederherstellung |
-
-Für das erforderliche Wiederanzeigen und sicherheitsbedingte Wiederherstellen gilt Vorrang. Laufende Wartezeiten gelten auch, wenn du das Profil während der Sitzung umstellst.
+Der Client wählt `performance.client.visual_change_cooldown.profile`. Für die Sichtweite kann `adjustment_interval_ticks` zusätzlich gelten. Der Server wählt `better_worldgen.visual_change_cooldown.profile`. `minimum_state_change_interval_ticks` unter dem Scheduler und `minimum_action_interval_ticks` unter der Chunk-Entlastung bestimmen die jeweiligen Tickbasen.
 
 ### Ältere Einträge
 
