@@ -1,62 +1,56 @@
 # Blacklist und Kompatibilitätsausnahmen
 
-Die Datei `config/frameguard/frameguard-blacklist.toml` gehört zur jeweiligen FrameGuard-Installation. Eine Client-Ausnahme für die Darstellung muss im betroffenen Clientprofil stehen. Eine Ausnahme für Server-Cleanup oder Item-Banns gehört auf den Server. Im Einzelspieler nutzen beide Teile dieselbe Installation.
+Bearbeite `config/frameguard/frameguard-blacklist.toml` auf der Seite, auf der die betroffene Funktion läuft. Renderausnahmen gehören in das Clientprofil. Ausnahmen für Cleanup, Item-Banns, Chunk-Tickets oder Schiffsübernahme gehören auf den Server. Eine Registry-ID hat die Form `namespace:pfad`. Verwende die tatsächlich registrierte ID für Item, Block, Entity, Block-Entity oder Partikeltyp.
 
-Unter **Mods → FrameGuard → Konfigurieren → frameguard-blacklist.toml** kannst du die lokale Datei auch im Spiel bearbeiten. Für eine Regel auf einem dedizierten Server muss der Betreiber dessen Blacklist ändern. [Dateiauswahl und Geltungsbereich](Konfiguration)
-
-Eine Registry-ID hat die Form `namespace:pfad`, beispielsweise `minecraft:diamond`. Namen im Spiel, Übersetzungen und Dateinamen einer Mod-JAR können von Registry-IDs abweichen. Achte darauf, ob du einen Block, eine Block-Entity, eine Entity, ein Item oder einen Partikeltyp eintragen willst.
-
-| Was soll geschützt werden? | Bereich und Schlüssel |
+| Was möchtest du ausnehmen? | Abschnitt und Schlüssel |
 | --- | --- |
-| Inhalte eines ganzen Mods in angebundenen ID-basierten Systemen | `[global].ignored_mod_namespaces` |
-| Eine Dimension, etwa für Serveroptimierungen, Chunk-Diagnose und ausgewählte Clientregeln | `[global].ignored_dimensions` |
-| Ein Item vor allen angeschlossenen FrameGuard-Item-Systemen | `[global].protected_item_types` |
-| Eine Entity bei Entity Render Guard und Wandverdeckung | `[entity_render_guard].always_render_entity_types` oder `always_render_namespaces` |
-| Eine Entity vor serverseitigem Cramming | `[entity_cramming_guard].protected_entity_types` oder `protected_namespaces` |
+| Inhalte eines ganzen Mods | `[global].ignored_mod_namespaces` |
+| Eine Dimension | `[global].ignored_dimensions` |
+| Ein Item in angebundenen Item-Systemen | `[global].protected_item_types` |
+| Eine Entity bei Render Guard und Wandverdeckung | `[entity_render_guard].always_render_entity_types` oder `always_render_namespaces` |
+| Eine Entity beim serverseitigen Cramming | `[entity_cramming_guard].protected_entity_types` oder `protected_namespaces` |
 | Eine Block-Entity bei der Wandverdeckung | `[client_visibility].always_render_block_entity_types` |
-| Ein Partikeltyp vor dem dekorativen Filter und bei `minecraft:smoke` auch vor dem TNT-Rauchfilter | `[client_visibility].always_visible_particle_types` |
-| Ein Block, der in FrameGuards Prüfung keine undurchsichtige Wand bilden soll | `[client_visibility].never_occluding_blocks` |
-| Ein Boden-Item vor Merge, Cleanup und FrameGuards zusätzlicher Explosionsdrop-Bündelung | `[ground_items].protected_item_types` oder `protected_namespaces` |
-| Ein Item vor dem Item-Ban-System | `[item_ban].protected_item_types` oder `protected_namespaces` |
-| Eine Block-Entity bei unterstützter Truhendarstellung, Trichteroptimierung und Wandverdeckung | `[storage_optimizations].protected_block_entity_types` oder `protected_block_entity_namespaces` |
-| Itemrahmen mit einem bestimmten Inhalt über den normalen Renderer zeichnen | `[storage_optimizations].vanilla_item_frame_renderer_for_items` |
-| Einem TNT-Quelltyp die normale Verarbeitung ohne die neueren TNT-Eingriffe erhalten | `[tnt].protected_entity_types` oder `protected_namespaces` |
-| Einen platzierten Block von einer neuen Übernahme in ein FrameGuard-Schiff ausschließen | `[structure_transfer].protected_blocks` |
-
-Für dauerhaft geladene Chunks kann `ignored_mod_namespaces` auch den bekannten Inhaber eines Mod-Tickets schützen. Verwende dafür die tatsächliche Mod-ID des Ticket-Inhabers. Eine Ausnahme für die ganze Dimension ist breiter. Der Renderer- oder Item-Namespace ist nicht zwangsläufig der Inhaber des Tickets.
+| Einen Partikeltyp bei dekorativen Filtern | `[client_visibility].always_visible_particle_types` |
+| Einen Block als Sichtbarriere bei FrameGuards Verdeckungsprüfung | `[client_visibility].never_occluding_blocks` |
+| Ein Item als Boden-Entity beim Merge, Cleanup und bei der Drop-Bündelung | `[ground_items].protected_item_types` oder `protected_namespaces` |
+| Ein Item beim Bann | `[item_ban].protected_item_types` oder `protected_namespaces` |
+| Einen Typ bei Lager-, Trichter- und ausgewählten Renderoptimierungen | `[storage_optimizations].protected_block_entity_types` oder `protected_block_entity_namespaces` |
+| Den Itemrahmen-Renderer für einen bestimmten Inhalt | `[storage_optimizations].vanilla_item_frame_renderer_for_items` |
+| Einen TNT-Quelltyp | `[tnt].protected_entity_types` oder `protected_namespaces` |
+| Einen platzierten Block bei neuer Übernahme in ein Schiff | `[structure_transfer].protected_blocks` |
 
 ## Beispiel für ein Mod-Fahrzeug
 
-Ergänze die tatsächlich registrierte ID in der vorhandenen Liste unter `[entity_render_guard]`. Dieses Beispiel verwendet absichtlich eine Platzhalter-ID.
+Ergänze die tatsächliche ID in der vorhandenen Liste und behalte andere Einträge.
 
 ```toml
 [entity_render_guard]
 always_render_entity_types = ["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "examplemod:ship"]
 ```
 
-Wenn eine separate Block-Entity das sichtbare Modell zeichnet, ergänze stattdessen oder zusätzlich deren Block-Entity-Typ unter `[client_visibility].always_render_block_entity_types`. Für ein als unsichtbare Hülle verwendetes Mod-Blockmodell ist `never_occluding_blocks` der passende Test. Eine FrameGuard-Ausnahme bewirkt, dass FrameGuard diese Darstellung in Ruhe lässt. Sichtregeln von Minecraft, vom Fahrzeug-Mod und anderen Renderern gelten weiterhin.
+Wenn eine Block-Entity das Fahrzeug zeichnet, betrifft die Ausnahme deren Typ unter `always_render_block_entity_types`. Eine Clientausnahme überlässt die Darstellung Minecraft und dem jeweiligen Fahrzeug- oder Rendering-Mod. Bei einem über Mod-Tickets geladenen Chunk kann `ignored_mod_namespaces` den bekannten Ticket-Inhaber schützen. Prüfe dessen echte Mod-ID. Der Namespace eines Blockmodells und der Inhaber des Tickets können verschieden sein.
 
 ## Einen Block am ursprünglichen Standort behalten
 
-Ein Chunkloader oder ein an Weltkoordinaten gebundener Maschinencontroller soll beim Zusammenbau eines FrameGuard-Schiffs am Standort bleiben. Ergänze dafür seine **Block-ID** auf dem Server. Ersetze die Platzhalter durch tatsächlich registrierte IDs und behalte bestehende Einträge.
+Um einen Chunkloader oder positionsabhängigen Maschinenblock am Standort zu behalten, ergänze seine Block-ID im vorhandenen Abschnitt.
 
 ```toml
 [structure_transfer]
 protected_blocks = ["examplemod:chunk_loader", "examplemod:network_controller"]
 ```
 
-Ein Zusammenbau, der einen geschützten Block enthält, wird abgewiesen. Der Spieler oder die Integration muss die Blockauswahl ändern. Die Regel greift auch dann, wenn ein Add-on die Maschinenfamilie als übertragbar registriert hat. Sie betrifft neue Übernahmen. Für die Sichtbarkeit oder den Betrieb einer bereits gespeicherten Konstruktion gelten die jeweiligen eigenen Regeln. [Struktur-API für Integrationen](API)
+Eine Auswahl mit einem geschützten Block kann beim neuen Zusammenbau abgewiesen werden. Bereits gespeicherte Rümpfe behalten ihren Zustand.
 
 ## Dateien von der Diagnose ausnehmen
 
-| Schlüssel unter `[log_processing]` | Wirkung |
+| Schlüssel unter `[log_processing]` | Geltung |
 | --- | --- |
-| `scan_vanilla_files_only` | Standardmäßig `true`. Der Analysebereich orientiert sich an der vorgesehenen Positivliste. |
-| `allowed_vanilla_scan_paths` | Standardmäßig `logs/latest.log`, `logs/debug.log` und `crash-reports/*.txt`. Der Exporter arbeitet mit fest vorgesehenen Quellen. Die Liste macht ihn zu keinem Scanner für beliebige Mod-Ordner. |
-| `never_scan_paths` | Blockiert die Analyse des Pfades. Wenn Rohdateien erlaubt sind, wird ihre Aufnahme separat geprüft. |
-| `never_export_paths` | Schließt die Quelle vom Diagnosearchiv aus, einschließlich der Analyse aus dieser Quelle. |
+| `scan_vanilla_files_only` | Standard `true`. Die Analyse arbeitet mit vorgesehenen Log- und Crash-Quellen. |
+| `allowed_vanilla_scan_paths` | Enthält standardmäßig `logs/latest.log`, `logs/debug.log` und `crash-reports/*.txt`. Diese Positivliste bestimmt zulässige Pfade im Rahmen der angebotenen Quellen. |
+| `never_scan_paths` | Sperrt die Analyse eines Pfads. Für die Aufnahme der Rohdatei gilt die eigene Exportregel. |
+| `never_export_paths` | Schließt die Quelle samt ihrer Analyse aus dem Diagnosepaket aus. |
 
-Muster sind relativ zum Minecraft-Spielordner. `*` steht für beliebig viele Zeichen innerhalb einer Pfadkomponente, `?` für ein einzelnes Zeichen und `**` kann auch mehrere Verzeichnisebenen abdecken. Verwende beispielsweise `crash-reports/private-*.txt` und behalte die vorhandenen Standardeinträge. Für vertrauliche Dateien, die weder gelesen noch im ZIP enthalten sein sollen, ergänze beide Sperrlisten. Logzeilen, die ein anderer Mod bereits nach `logs/latest.log` geschrieben hat, sind Inhalt dieser Logdatei.
+Pfadmuster beziehen sich auf den Spielordner. `*` gilt innerhalb eines Pfadteils, `?` für ein Zeichen und `**` über Verzeichnisebenen hinweg. Wenn eine vertrauliche Datei weder analysiert noch ins ZIP aufgenommen werden soll, ergänze beide Sperrlisten. Meldungen, die ein anderer Mod bereits in `logs/latest.log` geschrieben hat, gehören zum Inhalt dieser Datei. [Diagnose und Datenschutz](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#diagnose-zip-erstellen-und-lesen)
 
 ## Automatische Einträge anderer Mods steuern
 
@@ -68,10 +62,4 @@ allowed_mod_ids = ["examplemod"]
 blocked_mod_ids = []
 ```
 
-Das Beispiel erlaubt API-Einträge von `examplemod`. Eine leere `allowed_mod_ids` lässt alle gültigen, nicht gesperrten Mod-IDs zu. `blocked_mod_ids` hat Vorrang. Mit `allow_mod_registrations = false` werden neue Registrierungen abgelehnt und bereits gespeicherte Laufzeit-Einträge wirken unter dieser Richtlinie nicht. Manuelle TOML-Regeln gelten weiterhin.
-
-Bei einem früh beim Start nachgeholten Crash-Export können Entwicklerregistrierungen noch fehlen. Trage dauerhaft benötigte Dateiausnahmen vor dem Start manuell ein. Bei der Aktualisierung auf 0.6.0 erzeugt FrameGuard seine eigenen TOML-Dateien neu. Sichere die bisherigen Ausnahmen vor dem ersten Start und übernimm weiterhin benötigte Regeln in die neue Datei.
-
-Die Blacklist-Registrierung und die automatische Aktivierung benötigter Schiffsdienste haben getrennte Schalter. Für Schiffsdienste ist `[api_activation]` in der Server-TOML zuständig. [API-Freigaben](Konfiguration)
-
-[API für Mod-Entwickler](API) · [Diagnose und Fehlerbehebung](Fehlerbehebung) · [Zur Startseite](Home)
+Eine leere `allowed_mod_ids` lässt alle gültigen, nicht blockierten Mod-IDs zu. `blocked_mod_ids` hat Vorrang. `allow_mod_registrations = false` sperrt automatische Registrierungen und deren Wirkung unter der aktuellen Richtlinie. Manuelle Blacklist-Werte gelten weiter. Trage dauerhafte Diagnoseausnahmen vor dem Start manuell ein, damit sie auch bei einem früh nachgeholten Crash-Export vorhanden sind. Die automatische Freigabe von Schiffsmodulen läuft separat über `[api_activation]` in der Server-TOML. [Blacklist-API](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/API#kompatibilit%C3%A4tsausnahmen-mit-der-blacklist-api)
