@@ -1,6 +1,6 @@
 # Entwickler-API für FrameGuard
 
-Die Beispiele unterscheiden **NeoForge 0.6.3** (Minecraft 1.21.1) und **Forge 0.6.1** (Minecraft 1.20.1). Die neuen Schnittstellen sind, soweit angegeben, auf NeoForge 0.6.3 beschränkt.
+Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.4** (Minecraft 1.21.1) und **Forge 0.6.4** (Minecraft 1.20.1). Versions- und loaderabhängige Schnittstellen sind gekennzeichnet. Die [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta) bietet eine eigene Blacklist-API und Java-8-Beispiele.
 
 ## Einstieg in die Struktur-API
 
@@ -17,11 +17,11 @@ Die Beispiele unterscheiden **NeoForge 0.6.3** (Minecraft 1.21.1) und **Forge 0.
 | Abfragen und Ereignisse | `FrameGuardShipQueries`, `FrameGuardProjectileContacts`, `FrameGuardShipEvents` |
 | Clientabfragen, Wasser und Licht | `FrameGuardClientStructures`, `FrameGuardClientShipQueries`, `FrameGuardWaterMasks`, `FrameGuardShipLight` |
 
-Die Tabelle beschreibt den NeoForge-Stand 0.6.3. Für Forge 0.6.1 prüfe die in dessen Entwickler-JAR angebotenen Typen und Fähigkeiten. Die passende Struktur-API enthält die dokumentierten Einstiegspunkte und Beispiele unter `META-INF/frameguard/` sowie Java-Beispiele unter `META-INF/frameguard/examples/`. Prüfe vor dem Lesen, ob deine jeweilige Entwickler-JAR die zugehörigen Dokumente enthält.
+Die Tabelle beschreibt den NeoForge-Stand 0.6.4. Prüfe für Forge 0.6.4 die Typen und Fähigkeiten der Forge-Entwickler-JAR. Die passende Struktur-API kann Dokumente unter `META-INF/frameguard/` und Java-Beispiele unter `META-INF/frameguard/examples/` enthalten. Entscheidend für eine laufende Installation sind die tatsächlich gemeldeten Fähigkeiten.
 
 ### Die richtige Datei einbinden
 
-Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.3 nutzt Java 21. Die passende `frameguard-0.6.3-structure-api.jar` enthält die öffentlichen Strukturtypen, Beispiele und API-Dokumente. Sie dient als Compile-only-Abhängigkeit. In die laufende Minecraft-Instanz gehört die offizielle Mod-JAR. Forge 0.6.1 benötigt Java 17 und seine eigene Forge-API-Datei. Bei der Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
+Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.4 nutzt Java 21, Forge 0.6.4 Java 17. Die beiden separaten Entwicklerdateien heißen jeweils `frameguard-0.6.4-structure-api.jar`. Binde die passende Datei als Compile-only-Abhängigkeit ein. Die offizielle Mod-JAR gehört in die Startumgebung. Für die Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
 
 ### Nur die benötigten Dienste anfordern
 
@@ -86,7 +86,7 @@ final class ShipBodies {
 
 Eine bestehende Schiffsmod muss FrameGuard ausdrücklich über ein Add-on oder eine eigene Integration ansprechen. Für die Verwaltung der beiden Schiffstypen findest du die Befehle auf der Server-Seite. [Serverbetrieb](Serverbetrieb)
 
-**Neue Schnittstellen in NeoForge 0.6.3**
+**Erweiterte Schnittstellen auf NeoForge 0.6.4, eingeführt mit 0.6.3**
 
 **Kontakte, Rückstoß und Gelenke.** `FrameGuardBlockContacts` liefert Kontaktnormale, Kontaktpunkt und relative Geschwindigkeit einschließlich Drehung und erlaubt eine tangentiale Kontaktantwort. Nutze `watchResolved` für tatsächlich aufgelöste Kontakte. Plane dauerhafte Änderungen aus einem Beobachter für einen späteren Serverdurchlauf ein. `FrameGuardWorldAnchors` verbindet einen Körper mit einem festen Weltpunkt und hat eigene Gelände-Kontaktregeln. `FrameGuardProjectileContacts.sweep` prüft einen Punktpfad gegen bewegte Schiffsblöcke. Der Adapter entscheidet über Projektilschaden und wendet die ausgewählte Antwort an.
 
@@ -128,6 +128,21 @@ final class ExampleShipPause {
 
 Weiterführende Referenzen in der passenden API-JAR sind `FAB_API_063_DE.md`, `FAB_API_014_DE.md`, `FAB_API_NATIVE_DE.md`, `STRUCTURE_API.md` und `SUBLEVEL_API.md`. Prüfe den tatsächlichen Einsatz mit dem jeweiligen Adapter und den Originalmods. Der FrameGuard-Release-Test deckt die dokumentierten FrameGuard-Schnittstellen ab und ersetzt keine Abnahme jedes Add-ons.
 
+### Schiffsgeräusche und Partikel
+
+Seit 0.6.4 können Integrationen in beiden modernen Ausgaben einmalige Effekte an der aktuellen Weltposition eines Schiffspunkts erzeugen. Prüfe `FrameGuardStructureApi.Capability.SHIP_POSITIONAL_EFFECTS` und rufe `de.nachtvisionar.frameguard.api.structure.effects.FrameGuardShipEffects` auf dem Serverthread auf. Gib die Serverwelt des Schiffs, dessen UUID und einen Punkt relativ zum Schiff an.
+
+```java
+var localPoint = new StructureVector(2.5, 1.2, 0.5);
+boolean played = FrameGuardShipEffects.sound(
+        hostLevel, shipId, localPoint, soundHolder, SoundSource.BLOCKS, 0.7F, 1.0F);
+int recipients = FrameGuardShipEffects.particles(
+        hostLevel, shipId, localPoint, ParticleTypes.SMOKE,
+        6, new StructureVector(0.15, 0.10, 0.15), 0.02);
+```
+
+`soundHolder` ist ein `Holder<SoundEvent>`. `played` meldet, ob der Geräuschaufruf angenommen wurde. Bei Partikeln liefert die Methode die Anzahl der Empfänger. Eine positive Partikelanzahl verwendet die angegebenen Streuungswerte entlang der Weltachsen. Mit `count = 0` wird ein gerichteter Partikel mit schiffslokaler Richtung ausgelöst. Die Aufrufe verwenden Vanilla-Effekte. Betreiber können das Effektmodul und seine Budgets über `[structure_engine.effects]` einstellen.
+
 ## Kompatibilitätsausnahmen mit der Blacklist-API
 
 `de.nachtvisionar.frameguard.api.FrameGuardBlacklistApi` erlaubt kompatibilitätsbezogene Laufzeitausnahmen pro Mod-ID. Registriere sie auf der betroffenen Seite. Die Registrierung schreibt keine TOML und gilt in der laufenden Installation. Betreiber können sie über `[api]` in der lokalen Blacklist sperren.
@@ -149,7 +164,7 @@ Für ForgeGradle verwende das Forge-Artefakt und den zum Projekt passenden Abhä
 ```groovy
 // NeoForge 1.21.1 mit ModDevGradle, die Datei liegt lokal im Projekt unter libs/.
 dependencies {
-    compileOnly files('libs/frameguard-0.6.3-structure-api.jar')
+    compileOnly files('libs/frameguard-0.6.4-structure-api.jar')
 }
 ```
 
@@ -251,6 +266,7 @@ Alle folgenden Methoden erwarten als ersten Parameter deine Mod-ID (`String`) un
 | `registerGloballyProtectedItem` | Item-ID | Item von den angebundenen FrameGuard-Item-Systemen ausnehmen. |
 | `registerAlwaysRenderedEntity` | Entity-Typ-ID | Entity-Typ vor FrameGuards Entity Render Guard und Wandverdeckung schützen. |
 | `registerCrammingProtectedEntity` | Entity-Typ-ID | Entity-Typ vor dem FrameGuard Cramming Guard schützen. |
+| `registerMobStackingProtectedEntity` | Entity-Typ-ID | Typ von FrameGuards Mob-Stapeln ausnehmen. |
 | `registerAlwaysRenderedBlockEntity` | Block-Entity-Typ-ID | Block-Entity-Typ von der Wandverdeckung ausnehmen. |
 | `registerAlwaysVisibleParticle` | Partikeltyp-ID | Partikeltyp vom dekorativen Budget ausnehmen. `minecraft:smoke` ist zugleich die Ausnahme für FrameGuards TNT-Rauchbudget. |
 | `registerNonOccludingBlock` | Block-ID | Blocktyp aus der Prüfung möglicher undurchsichtiger Wände ausschließen. |
@@ -293,7 +309,7 @@ Die Registrierungen leben im laufenden Prozess und werden nach einem Neustart er
 ## Testfälle für die Blacklist-Integration
 
 1. Starte deine Mod allein. Die optionale Bridge darf dabei keine fehlende API-Klasse laden.
-2. Wiederhole den Test mit FrameGuard 0.6.1 auf Forge beziehungsweise 0.6.3 auf NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche Verhalten mit und ohne einzelne Regel.
+2. Wiederhole den Test mit FrameGuard 0.6.4 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche das Verhalten mit und ohne die einzelne Regel.
 3. Setze im Testprofil `[api].allow_mod_registrations = false`. Deine Mod muss normal weiterlaufen und die Laufzeit-Ausnahme darf nicht greifen.
 4. Teste danach erlaubte und gesperrte Mod-IDs sowie dieselbe Registrierung zweimal. Erwarte `ADDED` beim ersten erlaubten Aufruf und `ALREADY_REGISTERED` beim zweiten.
 5. Kontrolliere die Registry-ID und den tatsächlich verwendeten Renderer oder das betroffene Server-System. Eine wirksame API-Regel ändert nur das FrameGuard-Verhalten ihres jeweiligen Bereichs.
