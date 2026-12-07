@@ -10,16 +10,21 @@
 
 ### Einstellungen im Spiel bearbeiten
 
-Öffne **Mods → FrameGuard → Konfigurieren** und wähle die Datei. Suche nach einer Option und lies Beschreibung, Standard und Wertebereich. **Speichern** übernimmt die Auswahl, **Abbrechen** verwirft offene Änderungen. Der Menüeintrag **API-Anforderungen anderer Mods** zeigt, welche Strukturdienste andere Mods angefordert haben. Das Menü ändert die lokale Installation. Bei einem entfernten Server verwaltet dessen Betreiber die Serverdateien.
+Öffne **Mods → FrameGuard → Konfigurieren** und wähle die Datei. Suche nach einer Option und lies Beschreibung, Standard und Wertebereich. **Speichern** übernimmt die Auswahl, **Abbrechen** verwirft offene Änderungen. Der Menüeintrag **API-Anforderungen anderer Mods** zeigt in den modernen Ausgaben, welche Strukturdienste andere Mods angefordert haben. Das Menü ändert die lokale Installation. Bei einem entfernten Server verwaltet dessen Betreiber die Serverdateien. Für die eigenen Schalter der 1.16.5-Beta siehe [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta).
 
 ### Dateien von Hand bearbeiten und aktualisieren
 
 Beende Minecraft oder den Server für manuelle Änderungen. Sichere den Ordner `config/frameguard/`. Editiere vorhandene Abschnitte und verwende gültige TOML-Listen, Zeichenketten oder boolesche Werte. Die erzeugten Dateien dokumentieren weitere Wertebereiche und Einheiten. Starte die Instanz nach der Änderung neu, wenn ein Modul seine Einstellung beim Laden übernimmt.
 
-- **NeoForge 0.6.3** behält gültige Werte der Client-, Server- und Blacklist-Datei. Neue Schlüssel erhalten Standardwerte. Bekannte alte Einträge können an eine neue Stelle übernommen werden. Ungültige oder nicht mehr unterstützte Werte werden einzeln korrigiert oder entfernt. Ist die ganze Datei unlesbar, legt FrameGuard eine Kopie des Originals im Config-Ordner ab und erzeugt eine gültige Datei.
-- **Forge 0.6.1** verwendet beim Versionswechsel noch das frühere Verfahren. Eigene Werte wie Item-Banns, Grenzwerte und Blacklist-Regeln können durch Standardwerte ersetzt werden. Übernimm sie aus deiner Sicherung in die neuen Dateien.
+**Forge und NeoForge 0.6.4** behalten gültige Werte der Client-, Server- und Blacklist-Datei. Neue Schlüssel erhalten Standardwerte und bekannte alte Einträge können an eine neue Stelle wandern. Ein ungültiger Einzelwert kann korrigiert werden. Ist die ganze Datei unlesbar, legt FrameGuard eine Kopie des Originals im Config-Ordner ab und erzeugt eine gültige Datei.
 
-Der Versionsmarker `frameguard-config-version.txt` wird von FrameGuard verwaltet. Übertrage nach einem Update nur Werte, die du tatsächlich weiterverwenden möchtest, und prüfe das Log auf Hinweise zur Migration.
+Beim Wechsel auf 0.6.4 werden die folgenden Werte einmal auf `true` gesetzt.
+
+- **Server** `performance.server.mob_stacking.enabled`, `better_worldgen.forced_chunk_relief.temporary_unload`, `better_worldgen.generation_efficiency.cache_structure_decoration`, `better_worldgen.diagnostics.notify_ops_in_chat`, `regional_load.enabled` und `regional_load.notify_ops_in_chat`.
+- **Client** `performance.client.occlusion_culling.include_modded_types`.
+- **Nur NeoForge** `world_tools.ship_commands_auto_with_aeronautics`.
+
+Nach der einmaligen Migration kannst du diese Werte wieder ändern. Beim normalen Neustart werden die gespeicherten Werte übernommen. Prüfe beim ersten Start das Log auf Hinweise zur Migration.
 
 ## Häufige Client-Einstellungen
 
@@ -32,13 +37,14 @@ Der Versionsmarker `frameguard-config-version.txt` wird von FrameGuard verwaltet
 | `[performance.client].enabled` | Hauptschalter der angebundenen Clientoptimierungen. |
 | `[performance.client.adaptive_view_distance]` | `enabled`, `lower_fps`, `upper_fps`, `sustained_fps_ticks`, `sample_window_ticks`, `adjustment_interval_ticks`, `minimum_distance` und `chunks_per_adjustment` steuern die persönliche Reichweite. |
 | `[performance.client.entity_render_guard]` | Rendergrenze für große Ansammlungen und Schutzregeln für nahe, benannte, gezähmte oder andere geschützte Entities. |
-| `[performance.client.occlusion_culling]` | Vollständig verdeckte Renderobjekte überspringen, Prüfzeit und Nahbereich begrenzen. Modded Typen bleiben standardmäßig aus dieser Prüfung ausgenommen. |
+| `[performance.client.occlusion_culling]` | Vollständig verdeckte Renderobjekte überspringen, Prüfzeit und Nahbereich begrenzen. `include_modded_types = true` bezieht Mod-Entitäten ein, sofern die Verdeckungsprüfung aktiv ist und keine Ausnahme greift. |
 | `[performance.client.static_storage_rendering]` | Geeignete geschlossene Truhen und Itemrahmen statisch darstellen. Aktive Truhen können weiter animieren. Vanilla-Renderer für Karten und modded Rahmeninhalte sind separat einstellbar. |
 | `[performance.client.particle_budget]`, `[performance.client.tnt_smoke]` | Ausgewählte dekorative Partikel sowie TNT-Rauch nach Dichte und Entfernung begrenzen. |
 | `[performance.client.chunk_render_scheduler]` | Upload fertiger Chunk-Geometrie über Frames verteilen. `adaptive_budget` koppelt das Budget an die Darstellungsleistung. |
 | `[performance.client.optimization_status].show_in_hud` | Im erweiterten HUD den Status der Clientoptimierungen anzeigen. |
 | `[performance.client.experimental_shaders].terrain_pack` | Dateiname der ausgewählten ZIP. `""` lässt FrameGuards Shader-Renderer aus. `adaptive_water_reflections` steuert die adaptive Wasserreflexion. |
 | `[structure_rendering]`, `[structure_targeting]` | Sichtbare Schiffe, spezielle Block-Entity-Renderer und Zielmarkierung einstellen. |
+| `[join_chat].hide_system_messages` | Systemmeldungen im Chat während der ersten Sekunde eines Welt- oder Serverbeitritts ausblenden. Standard `true`. |
 | `[log_export]`, `[crash_export]` | Lokale Diagnosepakete und optionalen Crash-Export einstellen. |
 
 Wandverdeckung betrifft die Darstellung. Die Weltblöcke und Entities bleiben geladen und der Server simuliert sie weiter. Wenn ein Prüfbudget ausgeschöpft ist, kann FrameGuard unklare Objekte sichtbar lassen. Block-Entities, Partikel und Fahrzeuge lassen sich gezielt über die [Blacklist](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist) schützen.
@@ -90,15 +96,20 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `[performance.server.xp_orb_merge]`, `[performance.server.ground_item_merge]` | Radius, Intervall und Arbeitsbudgets für Erfahrung und Boden-Items. |
 | `[performance.server.ground_item_cleanup]`, `[performance.server.entity_cramming_guard]` | Entfernung, Warnungen und passende Grenzwerte konfigurieren. |
 | `[performance.server.hopper_optimizer]`, `[performance.server.tnt_optimization]`, `[performance.server.explosion_drops]` | Schalter und Budgets für Trichter, TNT und Drop-Bündelung. |
-| `[better_worldgen.diagnostics]`, `[better_worldgen.scheduler]`, `[better_worldgen.chunk_delivery]` | Diagnose, Laststeuerung und Chunk-Versand separat steuern. |
-| `[better_worldgen.forced_chunk_relief]` | `safe_pause = true`, `temporary_unload = false` und Spielerschutzbereich für geeignete Chunk-Tickets. |
-| `[world_tools]` | Chunk-Reset und optionale Admin-Schalter für Schiffe. |
+| `[performance.server.mob_stacking]` | `enabled = true`. `min_mobs = 4`, `max_mobs = 64` und `allowed_entity_types` steuern die Stapel. |
+| `[better_worldgen.diagnostics]`, `[better_worldgen.scheduler]`, `[better_worldgen.chunk_delivery]` | Diagnose, Laststeuerung und Chunk-Versand getrennt regeln. |
+| `[better_worldgen.generation_efficiency].cache_structure_decoration` | Wiederverwendung von Vorbereitung für Strukturdekoration, standardmäßig aktiv. |
+| `[better_worldgen.pack_coordination].preferred_sources` | Pro konkurrierender Datei eine Quelle in der Form `namespace:pfad/datei.json=pack-id` auswählen. Verwende die tatsächlichen IDs aus der Konfliktmeldung im Log. |
+| `[better_worldgen.forced_chunk_relief]` | `safe_pause = true`, `temporary_unload = true` und Schutzbereich für Spieler. `respect_mod_chunk_tickets` berücksichtigt standardmäßig Mod-Tickets. |
+| `[regional_load]` | Messung und OP-Meldungen sind aktiv. Standardmäßig 8 × 8 Chunks, 200 Ticks Messfenster, Stichprobe alle 4 Ticks, Warnschwelle 8 ms/Tick und 60 s Warnabstand. |
+| `[operator_warnings].muted_worldgen` | Liste einzelner WorldGen-Warnungstypen, die in der OP-Chat-Zusammenfassung ausgeblendet werden. |
+| `[world_tools]` | Chunk-Reset und optionale Admin-Schalter für Schiffe. `chunk_reset_max_chunks = 0` setzt kein Auswahlmaximum in der Config. |
 
 ### Schiffe und Funktionsfreigaben
 
 Die Struktur-Engine ist manuell standardmäßig aus. Typische Serveroptionen sind `structure_engine.enabled`, `overlap_hold_enabled`, `passenger_decks_enabled`, `transfers_enabled`, `sublevels_enabled`, `native_spaces.enabled` und `block_use.building_enabled`. Forge und NeoForge können sich im Umfang der verfügbaren Module unterscheiden.
 
-Auf **NeoForge 0.6.3** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
+Auf **NeoForge 0.6.4** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
 
 ```toml
 [api_activation]
