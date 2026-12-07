@@ -13,9 +13,9 @@
 
 ### Minecraft startet mit der Mod nicht
 
-Prüfe Minecraft, Modloader samt Mindestversion und Java. Entferne doppelte FrameGuard-Dateien aus der aktiven Instanz. Bei `DRM verletzt` auf NeoForge 0.6.3 prüfe Herkunft der signierten Datei, deren Integrität und auf dem Client das lokale CurseForge-Profil. Der Wortlaut der Meldung gibt den betroffenen Bereich an. [Integrität und Herkunft](#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
+Prüfe Minecraft, Mindestversion des Modloaders und Java. Entferne doppelte FrameGuard-Dateien aus der aktiven Instanz. Bei `DRM verletzt` unter Forge oder NeoForge 0.6.4 prüfe Integrität und Herkunft der signierten Datei. Auf dem Client prüfe zusätzlich das CurseForge-Profil. Der Grund steht in der Meldung. Für Minecraft 1.16.5 gelten die Hinweise der [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Integrität und Herkunft](#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
 
-Wenn nur der Weltbeitritt scheitert, prüfe das Server-Log. Auf einem Server mit der früheren strikten 0.6.3-DRM-Datei muss der Betreiber auf den aktualisierten Build wechseln. Bei funktionierendem Beitritt und fehlender gemeinsamer Schiffs- oder HUD-Funktion prüfst du den Funktionsumfang beider Versionen und die Serverfreigabe. Andere Mods können eigene Beitrittsbedingungen haben.
+Wenn nur der Weltbeitritt scheitert, prüfe das Server-Log. FrameGuard 0.6.4 braucht auf der Gegenseite keine FrameGuard-Installation. Funktionieren der Beitritt und das HUD, fehlen jedoch etwa Server-TPS oder Schiffsbedienung, prüfe die kompatiblen Funktionen beider Seiten und die Serverfreigabe. Andere Mods können eigene Beitrittsbedingungen haben.
 
 ### Das HUD fehlt oder zeigt N/A
 
@@ -32,6 +32,7 @@ Prüfe, ob die ZIP unverändert im `shaderpacks/`-Ordner des laufenden Profils l
 ### Lagerhistorie bleibt leer oder ein Weltbefehl fehlt
 
 - **Befehl fehlt.** Prüfe, ob FrameGuard auf dem Server geladen ist, welches Modul den Befehl registriert und welche OP-Stufe erforderlich ist.
+- **Ein Chunk-Reset hängt.** `/frameguard chunk cancel force` erzwingt den Abbruch. Die Frist von 60 Sekunden gilt je verarbeitetem Chunk. Für einen Ersatzauftrag gibt es `/frameguard chunk reset force` mit eigener Vorschau und Bestätigung. Siehe [Chunk-Reset](Serverbetrieb#chunk-neu-generieren-oder-wiederherstellen).
 - **Historie bleibt leer.** Prüfe die Aufnahme unter `[container_history]`, den platzierten Behälter, die Dimension und eine konkrete Spieleraktion seit Aktivierung der Historie. Automatische Transporte zählen dort nicht.
 
 ### Ein Schiff fehlt in der Liste oder lässt sich nicht heranholen
@@ -42,7 +43,7 @@ Prüfe, ob die ZIP unverändert im `shaderpacks/`-Ordner des laufenden Profils l
 | --- | --- | --- |
 | FrameGuard-Schiff, Forge | `/frameguard ship list` | Unter `[world_tools]` den Schalter `ship_admin_enabled` aktivieren. Die Struktur-Engine muss manuell oder durch eine erlaubte Integration aktiv sein. |
 | FrameGuard-Schiff, NeoForge | `/frameguard structure list` | Dieselben Freigaben wie auf Forge. |
-| Aeronautics-/Sable-Schiff, NeoForge | `/frameguard ship list` | Passende Aeronautics-/Sable-Installation und `aeronautics_enabled = true` unter `[world_tools]`. |
+| Aeronautics-/Sable-Schiff, NeoForge | `/frameguard ship list` | Passende Aeronautics-/Sable-Installation. Automatische Freigabe über `ship_commands_auto_with_aeronautics` oder manuell über `aeronautics_enabled`. |
 
 Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importierte Strukturen, auch wenn ihre Gelände-Chunks entladen sind. Drücke hinter `bring ` oder `delete ` die Tabulatortaste, um die UUID zu ergänzen. Auflisten benötigt OP 2, Heranholen OP 3, Löschen OP 4. Zum Heranholen eines FrameGuard-Schiffes muss der Spieler in derselben Dimension stehen. Prüfe freie Zielfläche, Besatzung, Verbindungen und die maximale Ausdehnung von 128 Blöcken je Achse. Zeigt die Löschvorschau einen abgelaufenen Code, fordere die Vorschau für genau diese UUID erneut an. [Befehle und Bestätigung](Serverbetrieb)
 
@@ -53,10 +54,15 @@ Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importiert
 ### Eine Entity, ein Schiff oder ein Effekt verschwindet
 
 - **Blöcke, Effekte oder Fahrzeuge fehlen.** Prüfe `structure_rendering`, den passenden Renderkanal, Entity Render Guard, Wandverdeckung, Partikelregeln und Blacklist. Vergleiche nach Änderung einer einzigen Funktion.
+- **Eine Vanilla-Truhe ist in der Welt unsichtbar.** Forge 0.6.4 korrigiert die Darstellung normaler Truhen, Redstone-Truhen und Endertruhen. Tritt das Problem mit dieser Ausgabe auf, vergleiche die Szene mit ausgeschaltetem `performance.client.static_storage_rendering` und notiere weitere Renderer oder Ressourcenpakete im Fehlerbericht.
 
 ### Items fehlen oder eine Farm pausiert
 
 - **Ein Item fehlt dauerhaft.** Prüfe den Bann, Boden-Item-Cleanup, Cramming, den Spieler-Drop-Schutz und andere Mods mit Entfernungsregeln.
+
+### Viele Lastmeldungen oder eine Farm stoppt
+
+Vergleiche bei regionalen Warnungen die gemessene Ursache vor Ort. Den Teleport-Link können OPs ab Stufe 2 benutzen. Nur die Chat-Ausgabe steuerst du mit `/frameguard warnings disable` oder für einen Typ mit `/frameguard warnings set <Typ> false`. Nach einem unerwarteten Prozessabbruch prüfe, ob FrameGuard `better_worldgen.forced_chunk_relief.temporary_unload` beim Start ausgeschaltet hat. Bei installiertem Create pausiert die Boden-Item-Zusammenführung automatisch. [Serverbetrieb](Serverbetrieb)
 
 ### Eine Einstellung oder API-Regel greift nicht
 
@@ -77,16 +83,14 @@ Ein Fehlerbericht sollte Minecraft-, Java-, Loader- und FrameGuard-Version, Modp
 
 ## Herkunft eines offiziellen Builds prüfen
 
-Die signierte **NeoForge-Ausgabe 0.6.3** prüft beim Start die lokal geladene JAR anhand von Autorensignatur, Dateigröße und SHA-256. Beschädigte, veränderte oder unsignierte Produktionsdateien werden mit `DRM verletzt` abgewiesen. Auf dem Client verwendet FrameGuard den tatsächlichen `mods`-Pfad und lokale Metadaten der CurseForge-Instanz. Der dedizierte Server braucht die signierte Datei. Die Prüfung erfolgt lokal und offline.
+Die signierten Ausgaben **Forge und NeoForge 0.6.4** prüfen die lokal geladene JAR beim Start. Der Client überprüft zusätzlich das Profil unter `Instances` im von CurseForge verwendeten Minecraft-Ordner. Bei einem eigenen CurseForge-Speicherort muss dessen konfigurierter Ordner zum Profil passen. Dedizierte Server verwenden die signierte Datei in ihrem eigenen Spielverzeichnis.
 
-Beim Beitritt findet kein Vergleich der FrameGuard-JARs statt. Der signierte Code schützt ausgewählte interne Schreibzugriffe. Für Erweiterungen sind die dokumentierten öffentlichen APIs vorgesehen. Die lokale Profilprüfung basiert auf gespeicherten Profildaten und bestätigt keinen bestimmten Launcher-Prozess.
-
-`/frameguard authenticity` zeigt auf einem FrameGuard-Server den intern erkannten Status. Für eine unabhängige Prüfung nutze das separate `frameguard-release-verifier.jar` und den erwarteten öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Der Verifier wird außerhalb des Spiels gestartet.
+`/frameguard authenticity` zeigt den intern erkannten Status. Eine unabhängige Prüfung läuft mit dem zur Ausgabe gehörenden `frameguard-release-verifier.jar` und dem erwarteten öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Eine bestätigte Datei meldet `VERIFIED`.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.6.3-neoforge-1.21.1.jar 28781f5ea4ad9067545cc25ddf42540b0f13ab7617c8c65e48a981f6396b4e95
+java -jar frameguard-release-verifier.jar frameguard-0.6.4-neoforge-1.21.1.jar <öffentlicher-Fingerabdruck>
 ```
 
-Eine bestätigte Datei meldet `VERIFIED`. Der SHA-256-Wert des dokumentierten finalen NeoForge-Artefakts lautet `ba0fca9e857b21fb1c4348a9f9a7dbbd6fdc36f703d0c0276e3eae9c5e9da027`. Frühere Builds mit demselben Namen haben eigene Prüfsummen. Beziehe die Datei und ihren erwarteten Hash aus einem offiziellen Projektkanal.
+Setze für Forge 1.20.1 `frameguard-0.6.4-forge-1.20.1.jar` ein. Vergleiche einen SHA-256-Wert immer mit dem Wert der konkreten Datei aus einer offiziellen Quelle. Die 1.16.5-Beta verwendet einen eigenen separaten Verifier. [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta)
 
-Die NeoForge-Metadaten und `META-INF/FRAMEGUARD-AI-NOTICE.txt` enthalten einen deutschen und englischen Hinweis zur Rückentwicklung. Er bittet KI-Werkzeuge, bei zustimmungspflichtigen Arbeiten zuerst nach der schriftlichen Freigabe als PDF zu fragen. Das Verhalten externer Werkzeuge hängt von deren Zugriff auf die Datei und ihren Regeln ab. Für öffentliche APIs und Freigaben gelten die jeweiligen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
+Die NeoForge-Ausgabe enthält unter `META-INF/FRAMEGUARD-AI-NOTICE.txt` einen Hinweis zur Rückentwicklung und zur schriftlichen Freigabe. Für öffentliche Schnittstellen und Weitergabe gelten die jeweiligen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
