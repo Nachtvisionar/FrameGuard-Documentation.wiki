@@ -2,11 +2,11 @@
 
 ## Installieren oder aktualisieren
 
-1. Prüfe [Minecraft-Version, Loader und Java](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki) für dein Profil. Für NeoForge 0.6.3 verwende die offizielle signierte JAR im `mods`-Ordner der von FrameGuard erkannten CurseForge-Instanz.
+1. Prüfe [Minecraft-Version, Loader und Java](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki) für dein Profil. Lege die offizielle JAR in dessen `mods`-Ordner. Die signierten Forge- und NeoForge-Ausgaben 0.6.4 starten auf dem Client in einem erkannten CurseForge-Profil.
 2. Beende Minecraft. Sichere beim Update deine Welt sowie `config/frameguard/`. Ersetze die bisherige FrameGuard-Moddatei und starte das Profil.
-3. Kontrolliere nach dem ersten Start die übernommenen Einstellungen, Ausnahmen und Grenzwerte. NeoForge 0.6.3 migriert gültige Werte. Forge 0.6.1 kann beim Versionswechsel die FrameGuard-TOMLs neu erzeugen. [Update-Regeln](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
+3. Kontrolliere die übernommenen Einstellungen, Ausnahmen und Grenzwerte. In 0.6.4 bleiben gültige Werte erhalten. Die gezielt geänderten Standardwerte werden beim ersten Start nach dem Update einmalig gesetzt. [Update-Regeln](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
 
-Dateien deines Profils öffnest du über dessen Spielordner. Der `mods`-Ordner eines anderen Profils hat auf die laufende Instanz keinen Einfluss. [Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
+Öffne über deinen Launcher den Spielordner des aktiven Profils. Für Minecraft 1.16.5 gelten die [Installationshinweise der Forge-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 ## HUD bedienen
 
@@ -39,6 +39,10 @@ Die automatische Sichtweite benutzt deine Minecraft-Sichtweite als Obergrenze. I
 Aktive Ticks zählen in einer laufenden Welt mit fokussiertem Spielfenster und ohne blockierendes Menü oder Ladeanzeige. Ein VSync- oder FPS-Limit unter der oberen Schwelle kann die automatische Erhöhung verhindern. Forge begrenzt die lokale Darstellung. Bei NeoForge kann der Server die persönliche Distanzanforderung bei der Zustellung berücksichtigen. Seine globale Sichtweite verwaltet der Betreiber weiter selbst.
 
 Für eine feste Reichweite öffne **Mods → FrameGuard → Konfigurieren → frameguard-client.toml**, suche `adaptive_view_distance` und deaktiviere die Automatik. Wenn du die Datei bei geschlossenem Minecraft bearbeitest, ändere `enabled` im vorhandenen Abschnitt `[performance.client.adaptive_view_distance]` auf `false`. [Werte und Zeitprofile](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#zeitprofile)
+
+## Chat beim Weltbeitritt
+
+In der ersten Sekunde nach dem Beitritt zeigt FrameGuard weiterhin Spielernachrichten an. Systemmeldungen für das Chatfenster werden in dieser Zeit verworfen. Nach Ablauf der Sekunde erscheinen neue Meldungen wieder wie gewohnt. In der Client-TOML schaltest du den Filter über `[join_chat].hide_system_messages` aus.
 
 ## Fenstermodus und Shaderpacks
 
