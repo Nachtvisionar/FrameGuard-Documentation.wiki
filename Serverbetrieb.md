@@ -1,20 +1,27 @@
 # FrameGuard auf Servern
 
-FrameGuard liest die Server-TOML und die Blacklist aus `config/frameguard/` der Serverinstallation. Beim selbst gehosteten Einzelspieler oder LAN-Spiel übernimmt der integrierte Server diese Rolle. Ein dedizierter NeoForge-Server verwendet die offizielle signierte JAR. Er läuft ohne CurseForge-Clientprofil. [Installation und Startprüfung](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
+FrameGuard liest die Server-TOML und die Blacklist aus `config/frameguard/` der Serverinstallation. Beim selbst gehosteten Einzelspieler oder LAN-Spiel übernimmt der integrierte Server diese Rolle. Dedizierte Server verwenden die passende signierte JAR in ihrem eigenen Spielverzeichnis. Für Minecraft 1.16.5 gilt die separate [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Startprüfung](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
 
 ## Leistung beobachten
 
 Vergleiche bei Serverrucklern TPS, durchschnittliche Tickdauer in Millisekunden (MSPT) und einzelne Spitzen. Bei 20 TPS hat der Server ungefähr 50 ms pro Tick. Eine erhöhte Chunk-Aktivität kann von neuen Weltbereichen, Teleports, Elytra, Maschinen, Chunkloadern oder dem Serverstart kommen. Das Laden vorhandener Chunks und die erstmalige Weltgenerierung verursachen unterschiedliche Last.
 
+### Regionale Lastwarnungen
+
+FrameGuard nimmt serverseitig Stichproben der Tickzeit für Entities, Block-Entities und Chunks. Eine Warnung nennt Dimension und Position, die geschätzte Last in Millisekunden pro Tick und die größte gemessene Ursache. Der Standardgrenzwert beträgt **8 ms pro Tick je Gebiet** mit **8 × 8 Chunks**. Die Angaben sind Stichproben. Vergleiche sie vor Ort, beispielsweise mit einer Maschine im Betrieb und im Stillstand.
+
+Der Teleport-Link in der Warnung ist für OPs verfügbar und führt per `/frameguard load tp <ID>` zum betroffenen Gebiet. Er setzt OP-Stufe 2 voraus. Die Messung und ihre Meldungen sind standardmäßig eingeschaltet. [Einstellungen](Konfiguration#server-einstellungen)
+
 ## Chunk-Steuerung
 
 | System | Was FrameGuard tut |
 | --- | --- |
-| Better WorldGen | Misst Chunk-Aktivität und Ticklast, protokolliert Auffälligkeiten und sammelt gegebenenfalls Werte zu langsamer Generierung. |
-| Scheduler | Wechselt nach bestätigter Belastung oder Erholung zwischen Laststufen. Für wiederholte Wechsel gilt ein Mindestabstand. |
-| Chunk Delivery | Priorisiert fertige Chunks beim Versand nach Spielerposition. Die Versandreihenfolge kann sich ändern. |
+| Better WorldGen | Misst Chunk-Aktivität und Ticklast, sammelt Daten zu langsamer Generierung und meldet konkurrierende WorldGen-Dateien. Die Quelle einer bestimmten Datei lässt sich in der Config bevorzugen. |
+| Scheduler | Passt Laststufen nach bestätigter Belastung oder Erholung an und priorisiert wartende Chunks in Bewegungsrichtung. Für wiederholte Stufenwechsel gilt ein Mindestabstand. |
+| Chunk Delivery | Priorisiert fertige Chunks beim Versand nach Spielerposition. |
+| Cache für Strukturdekoration | Kann bei kompatibler Weltgenerierung die Vorbereitung für die Dekoration wiederverwenden. Standardmäßig aktiv. |
 | Safe Pause | Pausiert geeignete dauerhaft geladene Chunks außerhalb des Spielerschutzbereichs in kritischen Phasen. Standardmäßig aktiv. |
-| Temporary Unload | Setzt geeignete aktive Tickets vorübergehend aus. Deren gespeicherte Registrierung bleibt erhalten. Standardmäßig aus. |
+| Temporary Unload | Setzt geeignete aktive Tickets vorübergehend aus und behält ihre gespeicherte Registrierung. Standardmäßig aktiv. Nach einem normalen Stopp bleibt die Einstellung erhalten. Erkennt FrameGuard einen unerwarteten Prozessabbruch, deaktiviert es beim nächsten Start das Entladen. Safe Pause bleibt getrennt verfügbar. |
 
 Der Status kann `NORMAL`, `THROTTLED` oder `CRITICAL` anzeigen. Die Rückkehr eines Spielers in den Schutzbereich, eine neue Ausnahme oder das Abschalten der Entlastung können eine frühere Wiederherstellung auslösen. Erneute automatische Eingriffe beachten die Wartezeit. Schütze wichtige Farmen über den tatsächlichen Besitzer eines Mod-Tickets oder über eine Dimensionsausnahme. Die globale Sichtweite verwaltet der Betreiber weiter selbst. [Zeitprofile](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#zeitprofile) und [Blacklist](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist)
 
@@ -25,8 +32,12 @@ Das übergeordnete Serverprofil unter `[performance]` bietet `off`, `safe`, `bal
 ### Zusammenführung und Cleanup
 
 - **XP-Orbs** können in einem begrenzten Umkreis zu weniger Entities zusammengeführt werden. Die Summe der Erfahrung bleibt dabei erhalten. Suchradius, Höchstwert und Arbeitsbudget begrenzen die Verarbeitung.
-- **Boden-Items** lassen sich bei passendem Itemtyp und passenden Zusatzdaten zusammenführen. Größere Mengen gelten nur für die Boden-Entity. Normale Inventar- und Containergrenzen bleiben erhalten. Spieler-Drops sind standardmäßig 200 Ticks gegen FrameGuard-Merge und Cleanup geschützt.
+- **Boden-Items** lassen sich bei passendem Typ und passenden Zusatzdaten zusammenführen. Vergrößerte Mengen gelten für Boden-Entities. Spieler-Drops sind standardmäßig 200 Ticks gegen FrameGuard-Merge und Cleanup geschützt. Erkennt FrameGuard Create, setzt es seine Boden-Item-Zusammenführung aus und teilt bereits übergroße Bodenstapel unter Erhalt der Gesamtmenge auf normale Stapel auf.
 - **Boden-Item-Cleanup** kann bei mehr als 1.000 ungeschützten Boden-Items eine Warnfrist von standardmäßig 30 Sekunden starten. Sinkt die Anzahl rechtzeitig, wird der Cleanup abgebrochen. Ein Entfernungsmaximum von `0` bedeutet, dass es kein zusätzliches Limit pro Lauf gibt.
+
+### Mob-Stapel
+
+Geeignete erwachsene Mobs desselben Typs werden an derselben Blockposition zusammengefasst. Die Zahl über dem Mob steht für die enthaltenen Exemplare. Ein wirksamer Spielerangriff reduziert den Stapel um ein Exemplar. Das System ist standardmäßig aktiv. Standardmäßig beginnt es ab vier geeigneten Mobs und begrenzt einen Stapel auf 64. `allowed_entity_types` steuert die Typauswahl. Namensräume und einzelne Entity-Typen lassen sich über die [Blacklist](Blacklist) schützen.
 
 ### Entity Cramming
 
@@ -39,7 +50,7 @@ Das übergeordnete Serverprofil unter `[performance]` bietet `off`, `safe`, `bal
 
 ## Befehle und Rechte
 
-Die folgenden allgemeinen Serverbefehle nutzen standardmäßig **OP-Stufe 3**. Stelle sie bei Bedarf über `[commands].permission_level` von `0` bis `4` ein. Lagerhistorie und Weltwerkzeuge haben eigene Rechte. In einer Serverkonsole entfällt der führende Schrägstrich. Befehle, die einen Spieler, seine Hand oder den Standort benötigen, führst du im Spiel aus.
+Die allgemeinen Serverbefehle nutzen standardmäßig **OP-Stufe 3**. Stelle sie bei Bedarf über `[commands].permission_level` von `0` bis `4` ein. Warnungssteuerung, Lagerhistorie und Weltwerkzeuge verwenden eigene Rechte. FrameGuard gibt Befehlsantworten im Spiel der ausführenden Person aus und schreibt sie ins Log. Ausdrücklich öffentliche Spielmeldungen wie ein Cleanup-Countdown können weiterhin mehrere Personen erreichen. In der Serverkonsole entfällt der führende Schrägstrich.
 
 | Befehl | Wirkung |
 | --- | --- |
@@ -52,6 +63,16 @@ Die folgenden allgemeinen Serverbefehle nutzen standardmäßig **OP-Stufe 3**. S
 
 Bei aktivem Item-Ban-System können Exemplare aus Spielerinventaren, Enderkisten, offenen Menüs, vom Mauszeiger und vom Boden entfernt werden. Je nach Einstellung lassen sich auch Aufheben und Benutzung unterbinden. Blacklist-Ausnahmen werden berücksichtigt. Ein Entbannen gibt die Item-ID für die Zukunft frei. Eine Wiederherstellung bereits entfernter Exemplare benötigt eine Sicherung. `/frameguard exportlogs` wird auf dem Client ausgeführt. [Diagnose-Export](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#diagnose-zip-erstellen-und-lesen)
 
+### Warnungen im OP-Chat verwalten
+
+| Befehl für OP-Stufe 3 | Wirkung |
+| --- | --- |
+| `/frameguard warnings enable` | Alle unterstützten Meldungstypen im OP-Chat aktivieren. |
+| `/frameguard warnings disable` | Alle unterstützten Meldungstypen im OP-Chat ausblenden. Die Warnungen bleiben im Server-Log. |
+| `/frameguard warnings set <Typ> <true\|false>` | Einen Meldungstyp einschalten oder ausblenden, etwa `worldgen_slow_chunk` oder `regional_load`. Nutze Tab für die verfügbaren Typen. |
+
+WorldGen-Warnungen erscheinen im OP-Chat in einer Zusammenfassung nach Ursache und Anzahl pro Fünf-Minuten-Fenster. Regionale Lastwarnungen haben eine eigene Abklingzeit und einen Teleport-Link.
+
 ## Lagerhistorie
 
 Schau einen platzierten Lagerblock an und führe `/frameguard history [seite]` aus. Für eine geladene Position in der aktuellen Dimension nutze `/frameguard history at <x> <y> <z> [seite]`. Erfasst werden unterstützte Spieleraktionen an platzierten Lagern wie Truhen, Doppeltruhen, Fässern und kompatiblen Mod-Lagern. Einträge enthalten Spieler, Zeitpunkt, Richtung, Item und Menge. Trichter- und Maschinentransfers zählen hier nicht als Spieleraktionen. Die Aufzeichnung beginnt mit der aktivierten Funktion und bleibt im Weltordner unter `data/frameguard/container-history/` gespeichert.
@@ -62,17 +83,18 @@ Die Server-Config steuert Aufnahme und Zugriff über `[container_history]`. Die 
 
 Die Weltwerkzeuge setzen **OP-Stufe 4** und `world_tools.chunk_reset_enabled` voraus. Sichere die Welt vor einem Reset. Spielerbauten und Lagerinhalte im Zielchunk können sich ändern.
 
-1. Stelle dich in den gewünschten Chunk und fordere mit `/frameguard chunk reset` eine Vorschau an. Prüfe Dimension und Ziel. Der Bestätigungscode gilt 90 Sekunden.
-2. Führe `/frameguard chunk reset confirm <code>` aus. FrameGuard sichert den Zustand, bereitet die Neugenerierung mit Weltseed und aktivem Weltgenerator vor und versetzt betroffene Spieler vor dem Austausch in einen sicheren Nachbarchunk. Der reguläre Ablauf benötigt keinen Serverneustart.
-3. `/frameguard chunk undo` bereitet eine Wiederherstellung des zuletzt zurückgesetzten Chunks vor. Führe danach `/frameguard chunk undo confirm <code>` mit dem neuen Code aus. `/frameguard chunk cancel` beendet eine noch abbrechbare Aktion.
+1. Fordere eine Vorschau an. `/frameguard chunk reset` wählt den aktuellen Chunk. `/frameguard chunk reset area <radius>` wählt einen Radius um deinen Chunk. `/frameguard chunk reset between <x1> <z1> <x2> <z2>` wählt alle Chunks, die das Rechteck zwischen zwei Blockkoordinaten berührt. Teilweise überdeckte und ungeladene Chunks zählen mit.
+2. Prüfe Dimension und Ziel und bestätige mit `/frameguard chunk reset confirm <code>`. Der Code gilt 90 Sekunden. FrameGuard sichert den Zustand und versetzt betroffene Spieler vor dem Austausch in einen sicheren Nachbarchunk. Jeder Chunk hat eine Frist von 60 Sekunden. Der reguläre Ablauf benötigt keinen Serverneustart.
+3. `/frameguard chunk cancel` bricht einen laufenden Auftrag regulär ab. Mit `/frameguard chunk cancel force` kannst du den Abbruch erzwingen. `/frameguard chunk reset force` und seine Varianten `area` und `between` können nach Bestätigung einen laufenden Auftrag ersetzen.
+4. `/frameguard chunk undo` fordert die Wiederherstellung des zuletzt zurückgesetzten einzelnen Chunks an. Bestätige mit `/frameguard chunk undo confirm <code>`. Halte für größere Aufträge eine eigene Weltsicherung bereit.
 
-Der Weltgenerator und seine aktuelle Mod- oder Datapack-Konfiguration bestimmen das Ergebnis. Wurde der Generator seit der Entstehung des Chunks verändert, kann der neue Zustand vom frühen Weltzustand abweichen. Geschützte Maschinenbereiche und andere nicht sicher bearbeitbare Ziele können abgelehnt werden.
+`world_tools.chunk_reset_max_chunks = 0` bedeutet, dass die Config keine Höchstzahl vorgibt. Das Ergebnis basiert auf Weltseed, dem aktuell aktiven Generator und seinen Datapacks. Geschützte Maschinenbereiche und andere nicht sicher bearbeitbare Ziele können abgelehnt werden.
 
 ## FrameGuard-Schiffe verwalten
 
-Die Verwaltung ist standardmäßig aus. Aktiviere `world_tools.ship_admin_enabled` und die Struktur-Engine. Die Engine kann manuell durch `structure_engine.enabled` oder über eine zugelassene Integrationsmod aktiviert werden. Die Befehle erfassen auch gespeicherte FrameGuard-Schiffe in entladenen Gelände-Chunks.
+Aktiviere für native FrameGuard-Schiffe `world_tools.ship_admin_enabled`. Die Struktur-Engine kann über `structure_engine.enabled` oder eine zugelassene Integrationsmod aktiviert werden. Auf NeoForge kann ein erkanntes Create Aeronautics die Adminbefehle automatisch freigeben. Die Befehle erfassen auch gespeicherte FrameGuard-Schiffe in ungeladenen Gelände-Chunks.
 
-| Aktion | Forge 0.6.1 | NeoForge 0.6.3 | OP-Stufe |
+| Aktion | Forge 0.6.4 | NeoForge 0.6.4 | OP-Stufe |
 | --- | --- | --- | --- |
 | Liste anzeigen | `/frameguard ship list [seite]` | `/frameguard structure list [seite]` | 2 |
 | Schiff heranholen | `/frameguard ship bring <uuid>` | `/frameguard structure bring <uuid>` | 3 |
@@ -83,4 +105,4 @@ Kopiere die UUID aus der Liste oder nutze nach `bring` und `delete` die **Tab-Ve
 
 ## Create Aeronautics (nur NeoForge)
 
-Auf NeoForge gehört `/frameguard ship` zur separaten Verwaltung einer kompatiblen Aeronautics-/Sable-Installation. Dafür stellst du unter `[world_tools]` `aeronautics_enabled = true` ein und startest den Server neu. Der Zweig bietet `list`, `bring`, `delete` und `delete … confirm` mit OP-Stufen 2, 3 und 4. UUIDs gespeicherter Schiffe lassen sich per Tab vervollständigen. FrameGuard legt vor einem Transport oder einer Löschung eine Sicherung unter `data/frameguard/ship-recovery/` an. Für Schiffe, die über FrameGuard und FAB betrieben werden, verwende den passenden FrameGuard-Strukturzweig oder die Verwaltung des Adapters. [Modpack-Anleitung für FAB](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Modpacks)
+Auf NeoForge gehört `/frameguard ship` zur separaten Verwaltung einer kompatiblen Aeronautics-/Sable-Installation. `world_tools.ship_commands_auto_with_aeronautics = true` gibt die Befehle bei erkanntem Create Aeronautics automatisch frei. Manuell geht das über `world_tools.aeronautics_enabled = true`. Die Freigabe betrifft die Befehle. Die Physik und Struktur-Engine haben eigene Einstellungen. `list`, `bring`, `delete` und `delete … confirm` verwenden OP-Stufen 2, 3 und 4. UUIDs gespeicherter Schiffe lassen sich per Tab vervollständigen. FrameGuard legt vor Transport oder Löschung eine Sicherung unter `data/frameguard/ship-recovery/` an. Für native Schiffe mit FAB nutze den FrameGuard-Strukturzweig oder die Verwaltung des Adapters. [Modpack-Anleitung für FAB](Modpacks)
