@@ -9,6 +9,7 @@ Bearbeite `config/frameguard/frameguard-blacklist.toml` auf der Seite, auf der d
 | Ein Item in angebundenen Item-Systemen | `[global].protected_item_types` |
 | Eine Entity bei Render Guard und Wandverdeckung | `[entity_render_guard].always_render_entity_types` oder `always_render_namespaces` |
 | Eine Entity beim serverseitigen Cramming | `[entity_cramming_guard].protected_entity_types` oder `protected_namespaces` |
+| Einen Mob-Typ beim Stapeln an derselben Blockposition | `[mob_stacking].protected_entity_types` oder `protected_namespaces` |
 | Eine Block-Entity bei der Wandverdeckung | `[client_visibility].always_render_block_entity_types` |
 | Einen Partikeltyp bei dekorativen Filtern | `[client_visibility].always_visible_particle_types` |
 | Einen Block als Sichtbarriere bei FrameGuards Verdeckungsprüfung | `[client_visibility].never_occluding_blocks` |
@@ -18,6 +19,8 @@ Bearbeite `config/frameguard/frameguard-blacklist.toml` auf der Seite, auf der d
 | Den Itemrahmen-Renderer für einen bestimmten Inhalt | `[storage_optimizations].vanilla_item_frame_renderer_for_items` |
 | Einen TNT-Quelltyp | `[tnt].protected_entity_types` oder `protected_namespaces` |
 | Einen platzierten Block bei neuer Übernahme in ein Schiff | `[structure_transfer].protected_blocks` |
+
+Für Minecraft 1.16.5 sind Regeln wirksam, wenn das zugehörige Modul in der Beta vorhanden ist. Die dort verfügbare Java-API und das Einrichten der Ausnahmen stehen auf der Seite [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta).
 
 ## Beispiel für ein Mod-Fahrzeug
 
