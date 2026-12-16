@@ -13,9 +13,11 @@
 
 ### Minecraft startet mit der Mod nicht
 
-Prüfe Minecraft, Mindestversion des Modloaders und Java. Entferne doppelte FrameGuard-Dateien aus der aktiven Instanz. Bei `DRM verletzt` unter Forge oder NeoForge 0.6.4 prüfe Integrität und Herkunft der signierten Datei. Auf dem Client prüfe zusätzlich das CurseForge-Profil. Der Grund steht in der Meldung. Für Minecraft 1.16.5 gelten die Hinweise der [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Integrität und Herkunft](#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
+Prüfe Minecraft, Mindestversion des Modloaders und Java. Im aktiven `mods`-Ordner gehört genau eine passende FrameGuard-Datei. Bei `DRM verletzt` steht der Grund in der Meldung. Öffne in CurseForge die Minecraft-Einstellungen und kontrolliere den angegebenen Minecraft-Modding-Ordner, wenn FrameGuard das Profil nicht erkennt. [Integrität und Herkunft](#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
 
-Wenn nur der Weltbeitritt scheitert, prüfe das Server-Log. FrameGuard 0.6.4 braucht auf der Gegenseite keine FrameGuard-Installation. Funktionieren der Beitritt und das HUD, fehlen jedoch etwa Server-TPS oder Schiffsbedienung, prüfe die kompatiblen Funktionen beider Seiten und die Serverfreigabe. Andere Mods können eigene Beitrittsbedingungen haben.
+### Der Server verlangt eine neuere FrameGuard-Version
+
+Ein aktueller FrameGuard-Server verlangt bei installiertem FrameGuard eine offiziell signierte passende Ausgabe ab `0.6.6`, für Forge 1.16.5 ab `0.6.6-beta.1`. Aktualisiere das Profil. Wer FrameGuard entfernen kann und nur an einem Server mit freiwilliger Installation spielt, kann auch ohne die Mod beitreten. Wenn eine aktuelle Installation abgelehnt wird, prüfe die passende Moddatei und das Server-Log. Sind nur Server-TPS oder Schiffsbedienung betroffen, prüfe die auf beiden Seiten unterstützten Funktionen und die Freigabe des Servers. [Serverregeln](Serverbetrieb#mehrspieler-und-zugang)
 
 ### Das HUD fehlt oder zeigt N/A
 
@@ -54,7 +56,19 @@ Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importiert
 ### Eine Entity, ein Schiff oder ein Effekt verschwindet
 
 - **Blöcke, Effekte oder Fahrzeuge fehlen.** Prüfe `structure_rendering`, den passenden Renderkanal, Entity Render Guard, Wandverdeckung, Partikelregeln und Blacklist. Vergleiche nach Änderung einer einzigen Funktion.
-- **Eine Vanilla-Truhe ist in der Welt unsichtbar.** Forge 0.6.4 korrigiert die Darstellung normaler Truhen, Redstone-Truhen und Endertruhen. Tritt das Problem mit dieser Ausgabe auf, vergleiche die Szene mit ausgeschaltetem `performance.client.static_storage_rendering` und notiere weitere Renderer oder Ressourcenpakete im Fehlerbericht.
+- **Eine Vanilla-Truhe ist in der Welt unsichtbar.** Vergleiche die Szene mit ausgeschaltetem `performance.client.static_storage_rendering` und nenne weitere Renderer oder Ressourcenpakete im Fehlerbericht.
+
+### Wenn eine Truhe falsch herum öffnet
+
+0.6.6 korrigiert die Öffnungsrichtung normaler Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen. Für Minecraft 1.16.5 gilt der Fix ab `0.6.6-beta.1`. Bleibt der Fehler sichtbar, teste dieselbe Ausrichtung mit ausgeschalteter statischer Lagerdarstellung und vergleiche die Kombination mit den übrigen Render-Mods. [Client-Einstellungen](Konfiguration#h%C3%A4ufige-client-einstellungen)
+
+### Die Darstellung stockt bei vielen Blockänderungen
+
+Vergleiche bei gleicher Sichtweite FPS und Framezeiten im HUD. Unter `[performance.client.chunk_render_scheduler]` lassen sich das Zeitbudget für synchrone Neuaufbauten, die Reaktion auf langsame Bilder und das gemeinsame Upload-Budget einstellen. [Einstellwerte](Konfiguration#chunk-rendering-und-framezeit)
+
+### Der Server stürzt beim CROWNS-Wärmetauscher ab
+
+Auf **NeoForge** greift der automatische Wärmetauscher-Fix für **Create: CROWNS 2.2.5**. Prüfe im Server-Log `CROWNS-Kompatibilität aktiv` und in der Server-TOML `[compatibility.crowns].auto_fix_heat_exchanger`. Standard ist `true`. Starte den Server nach einer Änderung neu. Bei einem anderen CROWNS-Stand oder einem fortbestehenden Absturz helfen die genaue Modversion und der aktuelle Crashbericht.
 
 ### Items fehlen oder eine Farm pausiert
 
@@ -83,14 +97,14 @@ Ein Fehlerbericht sollte Minecraft-, Java-, Loader- und FrameGuard-Version, Modp
 
 ## Herkunft eines offiziellen Builds prüfen
 
-Die signierten Ausgaben **Forge und NeoForge 0.6.4** prüfen die lokal geladene JAR beim Start. Der Client überprüft zusätzlich das Profil unter `Instances` im von CurseForge verwendeten Minecraft-Ordner. Bei einem eigenen CurseForge-Speicherort muss dessen konfigurierter Ordner zum Profil passen. Dedizierte Server verwenden die signierte Datei in ihrem eigenen Spielverzeichnis.
+Die aktuellen signierten Dateien prüfen beim Start ihre Signatur und Build-Version. Der Client muss sich in einer zum Spiel und Modloader passenden CurseForge-Instanz befinden. Bei einem eigenen CurseForge-Speicherort muss der in CurseForge eingestellte Minecraft-Modding-Ordner zur aktiven Instanz passen. Dedizierte Server laden die signierte Datei aus ihrem eigenen `mods`-Ordner.
 
-`/frameguard authenticity` zeigt den intern erkannten Status. Eine unabhängige Prüfung läuft mit dem zur Ausgabe gehörenden `frameguard-release-verifier.jar` und dem erwarteten öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Eine bestätigte Datei meldet `VERIFIED`.
+`/frameguard version` zeigt auf dem Server die geprüfte Ausgabe an. Auf Forge 1.20.1 und NeoForge zeigt `/frameguard authenticity` zusätzlich den intern erkannten Signaturstatus. Steht ein passender offizieller Verifier zur Verfügung, gib ihm die unveränderte Moddatei und den öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Eine bestätigte Datei meldet `VERIFIED`.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.6.4-neoforge-1.21.1.jar <öffentlicher-Fingerabdruck>
+java -jar frameguard-release-verifier.jar frameguard-0.6.6-neoforge-1.21.1.jar <öffentlicher-Fingerabdruck>
 ```
 
-Setze für Forge 1.20.1 `frameguard-0.6.4-forge-1.20.1.jar` ein. Vergleiche einen SHA-256-Wert immer mit dem Wert der konkreten Datei aus einer offiziellen Quelle. Die 1.16.5-Beta verwendet einen eigenen separaten Verifier. [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta)
+Setze für Forge 1.20.1 `frameguard-0.6.6-forge-1.20.1.jar` ein. Für Forge 1.16.5 gilt `frameguard-0.6.6-beta.1-forge-1.16.5.jar`. Vergleiche einen SHA-256-Wert immer mit dem veröffentlichten Wert für genau diese Datei. [Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 Die NeoForge-Ausgabe enthält unter `META-INF/FRAMEGUARD-AI-NOTICE.txt` einen Hinweis zur Rückentwicklung und zur schriftlichen Freigabe. Für öffentliche Schnittstellen und Weitergabe gelten die jeweiligen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
