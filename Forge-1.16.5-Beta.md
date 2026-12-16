@@ -1,18 +1,22 @@
-# FrameGuard 0.6.4-beta.1 für Forge 1.16.5
+# FrameGuard 0.6.6-beta.1 für Forge 1.16.5
 
-Diese Seite gilt für die Beta zu **Minecraft 1.16.5** mit **Forge ab 36.2.42** und **Java 8**. FrameGuard läuft eigenständig und bietet getrennte Client- und Serverfunktionen. Client und Server können FrameGuard unabhängig voneinander verwenden. Server-TPS im HUD setzen einen kompatiblen FrameGuard-Server voraus. [Offizielle Dateien auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
+Diese Seite gilt für die Beta zu **Minecraft 1.16.5** mit **Forge ab 36.2.42** und **Java 8**. FrameGuard läuft eigenständig und bietet getrennte Client- und Serverfunktionen. Server-TPS im HUD und Schiffsblockvorschauen setzen die passende FrameGuard-Funktion auf beiden Seiten voraus. Der Client braucht ein erkanntes CurseForge-Profil. Der dedizierte Server kann sein eigenes Verzeichnis verwenden. [Offizielle Dateien auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 ## Installation und Konfiguration
 
-Lege `frameguard-0.6.4-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-Profils oder deines dedizierten Servers. FrameGuard erzeugt unter `config/frameguard/` die zur Installation passenden Dateien. Sichere ein vorhandenes Profil und die Welt vor einem Wechsel auf die Beta.
+Lege `frameguard-0.6.6-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-Profils oder deines dedizierten Servers. FrameGuard erzeugt unter `config/frameguard/` die zur Installation passenden Dateien. Sichere ein vorhandenes Profil und die Welt vor einem Wechsel auf die Beta.
 
 | Datei | Einstellungen |
 | --- | --- |
-| `frameguard-client.toml` | HUD, Verdeckungsprüfung, Sichtweite, Chatfilter, Fenstermodus und lokaler Diagnoseexport |
-| `frameguard-server.toml` | Serverdiagnosen, Mob- und Item-Systeme, TNT, Item-Banns und Befehlsrechte |
+| `frameguard-client.toml` | HUD, Verdeckungsprüfung, Sichtweite, Renderbudgets, statische Lagerdarstellung, Shaderpacks, Chatfilter und Diagnoseexport |
+| `frameguard-server.toml` | Serverdiagnosen, Mob- und Item-Systeme, TNT, Item-Banns, Chunk-Reset, Vorgenerierung, Schiffsphysik und Beitrittsregeln |
 | `frameguard-blacklist.toml` | Ausnahmen für Entity- und Itemtypen, Dimensionen und Diagnosepfade sowie Freigaben für API-Einträge |
 
 Öffne **Mods → FrameGuard → Konfigurieren**, um die lokale Datei auszuwählen. Servereinstellungen in diesem Menü gelten für die eigene Installation. Der Betreiber eines entfernten dedizierten Servers verwaltet dessen Dateien.
+
+## Serverbeitritt
+
+Ein Server mit `0.6.6-beta.1` verlangt bei installiertem FrameGuard eine offiziell signierte passende Ausgabe ab `0.6.6-beta.1`. Die Mindestversion ist fest. Clients ohne FrameGuard dürfen standardmäßig beitreten. In `config/frameguard/frameguard-server.toml` unter `[network]` verlangt `require_frameguard_client = true` die Installation für alle Spieler. `/frameguard version` und `/frameguard version <Spieler>` zeigen die geprüften Versionsinformationen. [Beitrittsregeln](Serverbetrieb#mehrspieler-und-zugang)
 
 ## Für Spieler
 
@@ -21,6 +25,12 @@ Lege `frameguard-0.6.4-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-
 - `performance.client.occlusion_culling.enabled` ist standardmäßig aus. Der davon getrennte Entity Render Guard ist aktiv und kann die Darstellung in dichten Ansammlungen begrenzen.
 - `display.borderless_window` aktiviert das rahmenlose Fenster. Schalte dafür den Minecraft-Vollbildmodus aus. `session.quiet_join_chat` filtert System-Chatmeldungen in der ersten Sekunde nach dem Beitritt. Spielerchat bleibt sichtbar.
 - `/frameguard exportlogs` erzeugt ein lokales Diagnosepaket im Spielordner unter `frameguard-exports/`. Prüfe den Inhalt vor dem Weitergeben.
+
+### Truhen, Chunk-Rendering und Shaderpacks
+
+- Normale Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen behalten beim Öffnen und Schließen die platzierte Richtung. Statische Truhenmodelle und wiederverwendbare Itemrahmen-Geometrie sparen Renderarbeit.
+- Die drei Standardwerte für Chunk-Rendering sind `sync_rebuild_budget_ms = 1.5`, `frame_spike_threshold_ms = 42.0` und `share_upload_budget_across_frame = true`. Du findest sie unter `[performance.client.chunk_render_scheduler]`. [Einstellungen](Konfiguration#chunk-rendering-und-framezeit)
+- Lege das Shaderpack als ZIP oder Ordner in `shaderpacks` und wähle es in den Video-Einstellungen unter **Shaderpacks …**. Der experimentelle Renderer ist standardmäßig aus und unterstützt Legacy-GLSL mit `final` und optionalen `composite`-Durchläufen. Complementary Unbound benötigt eine neuere Shader-Pipeline.
 
 ## Für Server und Modpacks
 
@@ -31,15 +41,26 @@ Mob-Stapel unterstützen ausgewählte Vanilla-Monster an derselben Blockposition
 | Befehl | Wirkung |
 | --- | --- |
 | `/frameguard build` | Laufende FrameGuard-Ausgabe anzeigen. |
+| `/frameguard version` und `/frameguard version <Spieler>` | Die verifizierte Server- oder Spielerversion anzeigen. |
 | `/frameguard status` | Status der Serverfunktionen anzeigen. |
 | `/frameguard betterworldgen status` | Status der Chunk- und Tickdiagnose anzeigen. |
+| `/frameguard load profile` und `/frameguard load profile here` | Gemessene Tick-Ursachen serverweit oder am eigenen Standort anzeigen. |
+| `/frameguard pregenerate start <radius>` oder `/frameguard pregenerate between <x1> <z1> <x2> <z2>` | Chunks im Radius oder im Rechteck vorgenerieren. `status`, `pause`, `resume` und `cancel` verwalten den Auftrag. |
+| `/frameguard history [seite]` oder `/frameguard history at <x> <y> <z> [seite]` | Spielerbewegungen in einem angesehenen oder geladenen Lager nachschlagen. |
+| `/frameguard chunk reset` oder `/frameguard chunk reset between <x1> <z1> <x2> <z2>` | Chunk-Reset als Vorschau vorbereiten. `/frameguard chunk reset confirm <code>` startet den Reset. |
+| `/frameguard chunk status`, `/frameguard chunk cancel`, `/frameguard chunk undo` | Fortschritt abrufen, Auftrag abbrechen oder den zuletzt bearbeiteten Chunk nach Bestätigung wiederherstellen. |
+| `/frameguard ship list`, `/frameguard ship bring <uuid>`, `/frameguard ship delete <uuid>` | FrameGuard-Strukturen anzeigen, heranholen oder eine Löschung mit Bestätigung vorbereiten. Tab ergänzt bekannte UUIDs. |
 | `/frameguard item ban` | Item in der Hand bannen. |
 | `/frameguard item list` oder `/frameguard item banlist` | Gebannte Item-IDs anzeigen. |
 | `/frameguard item unban <item_id>` | Eine Item-ID künftig wieder zulassen. |
 | `/frameguard warnings enable` und `/frameguard warnings disable` | OP-Chat-Hinweise einschalten oder ausblenden. |
 | `/frameguard warnings set <Typ> <true\|false>` | Einzelnen Typ regeln. Verfügbare Typen sind `worldgen_chunk_activity` und `worldgen_server_load`. |
 
-Für die Adminbefehle gilt standardmäßig OP-Stufe 3. Ändere sie über `commands.permission_level`. `build` dient der Versionsanzeige. Die moderne Schiffs- und Maschinen-API, der Shader-Renderer, Live-Chunk-Reset, Lagerhistorie, regionale Lastmessung, erweiterte WorldGen-Entlastung sowie Hopper- und Truhenoptimierungen stehen in der Beta noch aus.
+Viele Befehle verwenden `[commands].permission_level`, standardmäßig OP-Stufe 3. Lastprofile und die Schiffsliste benötigen Stufe 2, das Heranholen Stufe 3, Chunk-Reset und Schiffslöschung Stufe 4. Die Schiffsverwaltung wird unter `[world_tools].ship_admin_enabled` aktiviert.
+
+Der Chunk-Reset läuft im Spiel und verwendet den vorhandenen Weltseed. Er unterstützt Vanilla-Terrain- und Flachweltgeneratoren. Der Bestätigungscode gilt 90 Sekunden. FrameGuard sucht für betroffene Spieler einen freien Platz in einem geladenen Nachbarchunk. Sichere die Welt vor einem Reset, insbesondere bei Aufträgen mit mehreren Chunks.
+
+`[better_worldgen.generation_workers].mode` bietet `SPLIT`, `SHARED` und `VANILLA`. Ab sechs verfügbaren logischen Prozessoren verwendet FrameGuard standardmäßig `SPLIT`, sofern der Generator unterstützt wird. Bei weniger Prozessoren bleibt der reguläre Scheduler aktiv. Das optionale Speicherbudget steht unter `[better_worldgen.autosave_budget]`. Geeignete entfernte Vanilla-`/forceload`-Tickets können bei anhaltender Überlast vorübergehend ausgesetzt und beim regulären Stopp wiederhergestellt werden.
 
 ## Blacklist-API für Java 8
 
@@ -54,6 +75,14 @@ FrameGuardBlacklistApi.RegistrationResult result =
 
 Dasselbe Muster gilt etwa für `registerProtectedGroundItem`, `registerMobStackingProtectedEntity`, `registerNeverScannedPath` und `registerNeverExportedPath`. Prüfe das Ergebnis der Registrierung. Die Freigabe für Laufzeiteinträge steht unter `[api]` in der Blacklist. Der Betreiber kann Registrierungen ablehnen. [Blacklist und Entwicklerhinweise](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist)
 
+## Struktur- und Lager-API für Java 8
+
+Auf dem Serverthread öffnet `FrameGuardStructureApi.world(ServerWorld)` den Strukturraum einer Dimension. `capabilities()` zeigt angebotene Funktionen. `materials(world)` verwaltet Materialregeln für Blockzustände und `joints(world)` stellt Gelenke, Motoren und Achsgrenzen bereit. `FrameGuardShipPhysics.bind` bindet eine Referenz für Masse, Teleportation, Kräfte und Impulse.
+
+Mit `FrameGuardBoxBodies` können Add-ons unabhängige Box-Körper erstellen. `FrameGuardWorldAnchors` bietet Weltanker mit Geländekontaktregeln. `FrameGuardBlockContacts` meldet Kontaktpunkt, Normale und Geschwindigkeit am Kontaktpunkt. Bei rotierten Körpern wird der Kontaktpunkt aus den beteiligten Formen geschätzt. Aufgelöste Kontakte lassen sich beobachten. Wasserauftrieb gilt für Rumpfmaterialien mit Verdrängung. `[structure_engine.buoyancy]` enthält den Schalter und die Wasserdichte.
+
+Die Beta zeigt auf entsprechend installierten Clients Blockvorschauen beweglicher Strukturen. Interaktive Decks, native Maschinenräume und die Sable-Weltmigration setzen dafür ausgelegte neuere Ausgaben voraus. Für platzierte Mod-Lager kann ein Add-on über `FrameGuardContainerHistoryApi.bindPlacedHandler` einen Forge-Item-Handler der Position zuordnen. [Gemeinsame Entwickler-API](API)
+
 ## Herkunft der Datei
 
-Die Mod verwendet Java 8 und kann auch außerhalb eines CurseForge-Profils starten. Das Veröffentlichungspaket enthält eine separate Möglichkeit zur Offline-Signaturprüfung des unveränderten Archivs. Der dazugehörige Verifier verwendet Java 17 und läuft außerhalb des Spiels. [Zurück zur FrameGuard-Wiki](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki)
+Der Minecraft-Client verwendet Java 8 und prüft beim Start das CurseForge-Profil sowie die signierte FrameGuard-Datei. Der dedizierte Server prüft seine eigene Datei. Falls du einen passenden offiziellen Offline-Verifier verwendest, läuft dieser separat mit Java 17. [Dateiprüfung](Fehlerbehebung#herkunft-eines-offiziellen-builds-pr%C3%BCfen) · [Zurück zur FrameGuard-Wiki](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki)
