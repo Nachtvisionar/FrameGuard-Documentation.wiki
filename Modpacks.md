@@ -2,15 +2,19 @@
 
 ## Edition und Installation festlegen
 
-Verwende FrameGuard **0.6.4** für NeoForge 1.21.1 (ab 21.1.262, Java 21) oder Forge 1.20.1 (ab 47.4.20, Java 17). Für 1.16.5 gibt es die [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta) (Forge ab 36.2.42, Java 8) mit eigener Funktionsliste. Verwende die offizielle Plattformreferenz im Pack-Manifest. Die signierten modernen Clients prüfen beim Start ihr CurseForge-Profil. Der dedizierte Server kann sein eigenes Verzeichnis verwenden. [CurseForge-Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
+Verwende FrameGuard **0.6.6** für NeoForge 1.21.1 (ab 21.1.262, Java 21) oder Forge 1.20.1 (ab 47.4.20, Java 17). Für 1.16.5 gibt es **0.6.6-beta.1**, die [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta) (Forge ab 36.2.42, Java 8) mit eigener Funktionsliste. Verwende die offizielle Plattformreferenz im Pack-Manifest. Alle drei aktuellen Clientausgaben prüfen beim Start ihr CurseForge-Profil. Der dedizierte Server kann sein eigenes Verzeichnis verwenden. [CurseForge-Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 FrameGuard darf gemäß der für die Datei geltenden Lizenz in kostenlosen Modpacks eingesetzt werden. Die FSL sieht Plattform- und Downloadreferenzen für die Einbindung vor. Verwende für Weitergabe, Konfigurationen und Monetarisierung die dafür vorgesehenen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
+
+### Client- und Serverpaket abstimmen
+
+Aktualisiere bei einem Wechsel auf 0.6.6 die FrameGuard-Datei im Clientpaket und die Serverdatei gemeinsam, wenn beide FrameGuard enthalten. FrameGuard-Clients brauchen eine offiziell signierte passende Version ab `0.6.6`, auf Minecraft 1.16.5 ab `0.6.6-beta.1`. Clients ohne FrameGuard dürfen standardmäßig beitreten. Wenn dein Server `[network].require_frameguard_client = true` setzt, gehört FrameGuard in jedes Clientpaket. Gemeinsame Funktionen hängen zusätzlich von den auf beiden Seiten unterstützten Kanälen ab. [Serverbetrieb](Serverbetrieb#mehrspieler-und-zugang)
 
 ## Konfigurationen für die Verteilung vorbereiten
 
 1. Starte ein sauberes Profil einmal und übernimm `config/frameguard/` als Basis. Verteile Clientwerte für HUD und Darstellung. Lege Werte für dedizierte Server in deren eigenem Paket fest. Eine Client-Config ändert die Einstellung des entfernten Servers nicht.
 2. Dokumentiere für Betreiber aktive Funktionen, Item-Banns, Entfernungsregeln, sichere Chunk-Entlastung, manuelle Ausnahmen und automatisch angeforderte Schiffs-Module.
-3. Sichere beim Versionswechsel eine Weltkopie und die drei FrameGuard-TOMLs. Forge und NeoForge 0.6.4 behalten gültige Werte und setzen bestimmte neue Standardwerte einmalig. Prüfe nach dem ersten Start vor allem Mob-Stapel, Mod-Entitäten in der Verdeckungsprüfung, Chunk-Entlastung und OP-Meldungen. [Config-Migration](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
+3. Sichere beim Versionswechsel eine Weltkopie und die drei FrameGuard-TOMLs. Gültige Einstellungen bleiben beim Update erhalten. Prüfe nach dem ersten Start die Beitrittsregeln, das Chunk-Renderbudget und die gewählten Serverfunktionen. [Config-Migration](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
 
 ## Einstellungen auswählen
 
@@ -28,8 +32,10 @@ Die Standardwerte für das Zeitprofil sind auf beiden Seiten `balanced`. Wähle 
 
 - **EntityCulling.** Bei erkannter Mod-ID `entityculling` delegiert FrameGuard die eigene Wandverdeckung. Der separate Entity Render Guard hat seinen eigenen Schalter.
 - **Andere Optimierungsmods.** Prüfe besonders Überschneidungen bei Chunk-Laden, Hoppern, TNT, XP- und Item-Merge, Cleanup sowie den Renderern für Lager. Schalte für den Vergleich nur die betroffene Funktion um.
-- **Shaderpacks.** Lege für jedes Profil einen Renderer fest. Erkennt FrameGuard einen anderen unterstützten Renderer wie Iris oder Sodium, bleibt der experimentelle FrameGuard-Renderer inaktiv. Prüfe die gewählte Kombination an Wasseroberflächen, durchsichtigem Glas und beim Beitritt zur Welt. [Shader-Auswahl](Spieler#fenstermodus-und-shaderpacks)
-- **Create Aeronautics.** Die Schiffsverwaltung ist eine optionale NeoForge-Serverfunktion und bleibt ohne Freigabe aus. Teste sie mit einer zur Pack-Version passenden Sable-Installation und einer Weltkopie. [Schiffsbefehle](Serverbetrieb#create-aeronautics-nur-neoforge)
+- **Item Banning.** Bei aktivem `[item_ban].enabled` zeigt das Konfigurationsmenü Item Banning als inkompatibel an. Schaltest du FrameGuards Item-Bann aus, entfällt dieser konkrete Konflikthinweis.
+- **Shaderpacks.** Ist FrameGuards Shader-Renderer aktiviert, zeigt das Konfigurationsmenü für erkannte Installationen von Sodium, Iris, Oculus oder Embeddium den Konflikt an. Mit ausgeschaltetem FrameGuard-Shader-Renderer entfällt dieser Hinweis. Bei einem erkannten alternativen Renderer bleibt FrameGuards Shader-Pfad inaktiv. Die 1.16.5-Beta unterstützt Legacy-Packs mit `final` und optionalem `composite`. [Shader-Auswahl](Spieler#fenstermodus-und-shaderpacks)
+- **Create Aeronautics.** Die optionale Schiffsverwaltung auf NeoForge kann bei erkanntem Create Aeronautics über `world_tools.ship_commands_auto_with_aeronautics` automatisch freigegeben werden. Teste sie mit einer zur Pack-Version passenden Sable-Installation und einer Weltkopie. [Schiffsbefehle](Serverbetrieb#create-aeronautics-nur-neoforge)
+- **Create: CROWNS 2.2.5.** Der NeoForge-Server aktiviert automatisch einen Schutz für die Tick-Historie des Wärmetauschers. Prüfe das Server-Log auf die Aktivierung, wenn dein Pack genau diese CROWNS-Version enthält. [Fehlerbehebung](Fehlerbehebung#der-server-st%C3%BCrzt-beim-crowns-w%C3%A4rmetauscher-ab)
 - **Benutzerdefinierte Renderer.** Eine Ausnahme muss zum tatsächlich betroffenen Typ passen. Ein Schiff kann zum Beispiel eine Entity, mehrere Block-Entities oder reine Render-Geometrie verwenden. [Blacklist](Blacklist)
 
 ## Bewegliche Schiffe und Maschinen im Pack
@@ -46,7 +52,7 @@ FrameGuard und der jeweilige Adapter können unterschiedliche Renderer und Add-o
 | Farmen und Lager | XP-Ausbeute, Spieler-Drop-Schutz, Cleanup-Countdown, Item-Banns, Trichter und modded Lagerblöcke. |
 | Weltgenerierung | Erkundung, Elytra, Teleports, große Strukturen und Dimensionswechsel. Prüfe zusätzlich Chunks mit Maschinen und Mod-Tickets. |
 | Darstellung | Truhen und Endertruhen in Welt, Inventar und JEI, Itemrahmen mit Karten oder Mod-Items, Partikel, Flüssigkeiten und schiffseigene Block-Entity-Renderer. |
-| Server ohne FrameGuard oder ältere Ausgabe | Prüfe Beitritt und lokale Clientfunktionen. Erwartete gemeinsame Funktionen müssen ihr Protokoll auf beiden Seiten haben. |
+| Mehrspieler beim Versionswechsel | Prüfe einen passenden signierten Client, einen älteren FrameGuard-Client und einen Client ohne FrameGuard. Teste den letzten Fall mit freiwilliger und mit verpflichtender Installation. Prüfe lokale Clientfunktionen zusätzlich auf einem kompatiblen Server ohne FrameGuard. |
 | Modded Schiffe | Montage, Speichern und Laden, Gelenke, geparkte Schiffe, Maschinenzustände, Interaktionen und die Add-on-eigenen Aktionen einzeln testen. |
 
 Bei überlappenden Funktionen wie Chunk-Entlastung, Rendering, Item-Cleanup oder Hopper-Optimierung schalte für den Vergleich jeweils genau eine Funktion aus. Probiere einen Shader möglichst zunächst mit nur einem aktiven Shader-Renderer aus. Stelle bei einer Störung eine gesicherte Welt und die zugehörigen Versionen und Configs gemeinsam wieder her.
