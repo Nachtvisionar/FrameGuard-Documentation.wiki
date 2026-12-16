@@ -2,11 +2,16 @@
 
 ## Installieren oder aktualisieren
 
-1. Prüfe [Minecraft-Version, Loader und Java](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki) für dein Profil. Lege die offizielle JAR in dessen `mods`-Ordner. Die signierten Forge- und NeoForge-Ausgaben 0.6.4 starten auf dem Client in einem erkannten CurseForge-Profil.
+1. Prüfe [Minecraft-Version, Loader und Java](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki) für dein Profil. Lege die offizielle JAR in dessen `mods`-Ordner. Die drei aktuellen Ausgaben starten auf dem Client in einem von FrameGuard erkannten CurseForge-Profil.
 2. Beende Minecraft. Sichere beim Update deine Welt sowie `config/frameguard/`. Ersetze die bisherige FrameGuard-Moddatei und starte das Profil.
-3. Kontrolliere die übernommenen Einstellungen, Ausnahmen und Grenzwerte. In 0.6.4 bleiben gültige Werte erhalten. Die gezielt geänderten Standardwerte werden beim ersten Start nach dem Update einmalig gesetzt. [Update-Regeln](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
+3. Kontrolliere die übernommenen Einstellungen, Ausnahmen und Grenzwerte. Beim Update bleiben gültige Einstellungen erhalten. Neue Einträge erhalten ihre Standardwerte. [Update-Regeln](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
 
 Öffne über deinen Launcher den Spielordner des aktiven Profils. Für Minecraft 1.16.5 gelten die [Installationshinweise der Forge-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
+
+### Auf einen Server beitreten
+
+FrameGuard ist auf dem Client standardmäßig freiwillig. Ist FrameGuard installiert, verlangt ein aktueller FrameGuard-Server eine offiziell signierte, passende Ausgabe ab **0.6.6** beziehungsweise ab **0.6.6-beta.1** für Minecraft 1.16.5.
+Wenn dein Client wegen einer älteren Ausgabe abgewiesen wird, aktualisiere das Modpack auf die passende Datei. Du kannst FrameGuard auch entfernen, wenn der Server Clients ohne die Mod zulässt und dein übriges Modpack ohne sie funktioniert. Ein normaler kompatibler Server ohne FrameGuard bleibt mit installiertem FrameGuard erreichbar. [Mehrspieler und Zugang](Serverbetrieb#mehrspieler-und-zugang)
 
 ## HUD bedienen
 
@@ -32,6 +37,12 @@ Die Belegung findest du unter **Optionen → Steuerung** in der Kategorie FrameG
 - **Ping** misst die Netzwerkverzögerung. Er kann steigen, während die lokale Darstellung flüssig bleibt.
 - **N/A** steht für einen gerade nicht verfügbaren Messwert. Server-TPS brauchen einen kompatiblen FrameGuard-Kanal und aktive TPS-Synchronisierung. Hardware-Messwerte hängen von System und Treiber ab.
 
+## Ruckler nach Chunk-Änderungen
+
+Beim Betreten einer Welt und bei vielen Blockänderungen kann FrameGuard Chunk-Neuaufbauten und den Upload fertiger Geometrie dosieren. Der bisher sichtbare Abschnitt bleibt bis zum Upload des neuen Abschnitts bestehen. Die Begrenzung für das nächste Bild greift standardmäßig nach einem Bild ab **42 ms**. Die betroffenen Werte stehen unter `[performance.client.chunk_render_scheduler]` in der Client-TOML. [Zeitbudgets einstellen](Konfiguration#chunk-rendering-und-framezeit)
+
+Normale Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen behalten beim Öffnen und Schließen ihre Ausrichtung. Bei weiterhin auffälliger Darstellung vergleiche die Szene mit ausgeschalteter statischer Lagerdarstellung und nenne verwendete Renderer und Ressourcenpakete im Fehlerbericht. [Fehlerbehebung](Fehlerbehebung#wenn-eine-truhe-falsch-herum-%C3%B6ffnet)
+
 ## Persönliche Sichtweite einstellen
 
 Die automatische Sichtweite benutzt deine Minecraft-Sichtweite als Obergrenze. In der Standardkonfiguration sinkt die effektive Reichweite unter **45 FPS** um einen Chunk. Bei **45 bis unter 55 FPS** bleibt sie gleich. Ab **55 FPS** kann sie um einen Chunk steigen. FrameGuard prüft den gleitenden FPS-Durchschnitt. Der FPS-Bereich muss mindestens **40 aktive Ticks** lang stabil sein. Im Profil `balanced` liegen zwischen automatischen Änderungen mindestens **2.000 aktive Ticks und 100 Sekunden Echtzeit**.
@@ -52,7 +63,7 @@ Die Minecraft-Grafikeinstellungen bieten Fenster, ein rahmenloses Fenster und Vo
 2. Lege die Shaderpack-ZIP unverändert in `shaderpacks/`. Aktualisiere die Liste, wähle das Pack und klicke auf **Übernehmen**.
 3. Prüfe den Status im selben Menü und die Darstellung in einer Welt. Über **Aus → Übernehmen** kehrst du zur bisherigen Darstellung zurück.
 
-FrameGuards Shader-Renderer ist standardmäßig aus. Unterstützte externe Packs können ohne Iris und Sodium gerendert werden. Complementary Unbound r5.9.3 wurde in der 0.6.1-Reihe mit dem eigenen Renderer geprüft. Verwende für diesen Renderer die Grafikstufe **Schnell** oder **Schön**. Je nach Pack und Szene können Kompilierung, Wasser und Transparenz unterschiedlich ausfallen. Mit **Adaptive Wasserreflexionen** reduzierst du den Aufwand entfernter Reflexionen bei unterstützten Packs. Shaderpacks werden separat installiert. [Shader-Fehler eingrenzen](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#shaderpack-fehlt-oder-die-grafik-bleibt-gleich)
+FrameGuards Shader-Renderer ist standardmäßig aus. Auf Forge 1.20.1 und NeoForge können unterstützte externe Packs direkt von FrameGuard gerendert werden. Für Forge 1.16.5 gilt die [Legacy-Shader-Anleitung](Forge-1.16.5-Beta#truhen-chunk-rendering-und-shaderpacks). Complementary Unbound r5.9.3 wurde in der 0.6.1-Reihe mit dem eigenen Renderer geprüft. Verwende für diesen Renderer die Grafikstufe **Schnell** oder **Schön**. Je nach Pack und Szene können Kompilierung, Wasser und Transparenz unterschiedlich ausfallen. Mit **Adaptive Wasserreflexionen** reduzierst du den Aufwand entfernter Reflexionen bei unterstützten Packs. Shaderpacks werden separat installiert. [Shader-Fehler eingrenzen](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#shaderpack-fehlt-oder-die-grafik-bleibt-gleich)
 
 ## An Bord eines FrameGuard-Schiffs
 
