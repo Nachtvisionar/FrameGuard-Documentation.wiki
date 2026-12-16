@@ -2,6 +2,24 @@
 
 FrameGuard liest die Server-TOML und die Blacklist aus `config/frameguard/` der Serverinstallation. Beim selbst gehosteten Einzelspieler oder LAN-Spiel übernimmt der integrierte Server diese Rolle. Dedizierte Server verwenden die passende signierte JAR in ihrem eigenen Spielverzeichnis. Für Minecraft 1.16.5 gilt die separate [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta). [Startprüfung](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Fehlerbehebung#herkunft-eines-offiziellen-builds-pr%C3%BCfen)
 
+## Mehrspieler und Zugang
+
+| Serverausgabe | Mindestversion für Clients mit FrameGuard | Clients ohne FrameGuard bei Werkseinstellung |
+| --- | --- | --- |
+| Forge 1.20.1 oder NeoForge 1.21.1 ab 0.6.6 | Offiziell signierte passende Ausgabe ab `0.6.6` | Zugelassen |
+| Forge 1.16.5 ab 0.6.6-beta.1 | Offiziell signierte 1.16.5-Ausgabe ab `0.6.6-beta.1` | Zugelassen |
+
+Die Mindestversion ist fest. Eine Clientinstallation mit 0.6.4 oder 0.6.5 benötigt für einen aktuellen modernen Server ein Update. Beim Beitritt prüft FrameGuard die signierte Version, den Minecraft-Stand und den Modloader. Gemeinsame Funktionen werden nach den unterstützten Datenkanälen freigegeben.
+
+Die Einstellung `[network].require_frameguard_client` steht standardmäßig auf `false`. Um FrameGuard für alle Spieler zu verlangen, ändere in `config/frameguard/frameguard-server.toml` den vorhandenen Abschnitt und starte den Server neu.
+
+```toml
+[network]
+require_frameguard_client = true
+```
+
+`/frameguard version` zeigt die geprüfte Serverversion. `/frameguard version <Spieler>` zeigt die geprüfte Version eines verbundenen Spielers, sofern ein Nachweis vorliegt. Die Befehle verwenden `[commands].permission_level` und antworten der ausführenden Person.
+
 ## Leistung beobachten
 
 Vergleiche bei Serverrucklern TPS, durchschnittliche Tickdauer in Millisekunden (MSPT) und einzelne Spitzen. Bei 20 TPS hat der Server ungefähr 50 ms pro Tick. Eine erhöhte Chunk-Aktivität kann von neuen Weltbereichen, Teleports, Elytra, Maschinen, Chunkloadern oder dem Serverstart kommen. Das Laden vorhandener Chunks und die erstmalige Weltgenerierung verursachen unterschiedliche Last.
@@ -10,7 +28,7 @@ Vergleiche bei Serverrucklern TPS, durchschnittliche Tickdauer in Millisekunden 
 
 FrameGuard nimmt serverseitig Stichproben der Tickzeit für Entities, Block-Entities und Chunks. Eine Warnung nennt Dimension und Position, die geschätzte Last in Millisekunden pro Tick und die größte gemessene Ursache. Der Standardgrenzwert beträgt **8 ms pro Tick je Gebiet** mit **8 × 8 Chunks**. Die Angaben sind Stichproben. Vergleiche sie vor Ort, beispielsweise mit einer Maschine im Betrieb und im Stillstand.
 
-Der Teleport-Link in der Warnung ist für OPs verfügbar und führt per `/frameguard load tp <ID>` zum betroffenen Gebiet. Er setzt OP-Stufe 2 voraus. Die Messung und ihre Meldungen sind standardmäßig eingeschaltet. [Einstellungen](Konfiguration#server-einstellungen)
+Der Teleport-Link in der Warnung ist für OPs verfügbar und führt per `/frameguard load tp <ID>` zum betroffenen Gebiet. Er setzt OP-Stufe 2 voraus. Die Messung und ihre Meldungen sind standardmäßig eingeschaltet. [Einstellungen](Konfiguration#server-einstellungen) `/frameguard load profile` zeigt das zuletzt erfasste Lastprofil des Servers. Mit `/frameguard load profile here` siehst du die Stichprobe am eigenen Standort, gruppiert nach Namensraum und Typ.
 
 ## Chunk-Steuerung
 
@@ -18,7 +36,10 @@ Der Teleport-Link in der Warnung ist für OPs verfügbar und führt per `/frameg
 | --- | --- |
 | Better WorldGen | Misst Chunk-Aktivität und Ticklast, sammelt Daten zu langsamer Generierung und meldet konkurrierende WorldGen-Dateien. Die Quelle einer bestimmten Datei lässt sich in der Config bevorzugen. |
 | Scheduler | Passt Laststufen nach bestätigter Belastung oder Erholung an und priorisiert wartende Chunks in Bewegungsrichtung. Für wiederholte Stufenwechsel gilt ein Mindestabstand. |
-| Chunk Delivery | Priorisiert fertige Chunks beim Versand nach Spielerposition. |
+| Chunk Delivery | Priorisiert fertige Chunks beim Versand nach Spielerposition. Schlägt die Vorbereitung eines Pakets fehl, kann FrameGuard sie für weiter beobachtete Chunks nach kurzer Wartezeit wiederholen. |
+| WorldGen-Worker | Für unterstützte Biome und Terrain stehen vier Worker zur Verfügung. `SPLIT` verwendet Spieler- und Hintergrundwarteschlangen mit je zwei bevorzugten Workern. Freie Worker dürfen aushelfen. `SHARED` verwendet eine gemeinsame Warteschlange. `VANILLA` verwendet den vorhandenen Scheduler. |
+| Vorgenerierung | Bereitet ein Gebiet vor und speichert den Fortschritt in der Welt. Bei hoher Ticklast wartet der nächste Arbeitsschritt. |
+| Automatisches Speicherbudget | Das optionale Budget unter `[better_worldgen.autosave_budget]` verteilt periodische Chunk-Speichervorgänge über mehrere Ticks. |
 | Cache für Strukturdekoration | Kann bei kompatibler Weltgenerierung die Vorbereitung für die Dekoration wiederverwenden. Standardmäßig aktiv. |
 | Safe Pause | Pausiert geeignete dauerhaft geladene Chunks außerhalb des Spielerschutzbereichs in kritischen Phasen. Standardmäßig aktiv. |
 | Temporary Unload | Setzt geeignete aktive Tickets vorübergehend aus und behält ihre gespeicherte Registrierung. Standardmäßig aktiv. Nach einem normalen Stopp bleibt die Einstellung erhalten. Erkennt FrameGuard einen unerwarteten Prozessabbruch, deaktiviert es beim nächsten Start das Entladen. Safe Pause bleibt getrennt verfügbar. |
@@ -26,6 +47,12 @@ Der Teleport-Link in der Warnung ist für OPs verfügbar und führt per `/frameg
 Der Status kann `NORMAL`, `THROTTLED` oder `CRITICAL` anzeigen. Die Rückkehr eines Spielers in den Schutzbereich, eine neue Ausnahme oder das Abschalten der Entlastung können eine frühere Wiederherstellung auslösen. Erneute automatische Eingriffe beachten die Wartezeit. Schütze wichtige Farmen über den tatsächlichen Besitzer eines Mod-Tickets oder über eine Dimensionsausnahme. Die globale Sichtweite verwaltet der Betreiber weiter selbst. [Zeitprofile](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#zeitprofile) und [Blacklist](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist)
 
 Das übergeordnete Serverprofil unter `[performance]` bietet `off`, `safe`, `balanced` und `aggressive`. Seine Unterfunktionen besitzen eigene Schalter. TPS-Synchronisierung, Weltwerkzeuge, Better WorldGen und Item-Banns haben eigene Konfigurationsbereiche.
+
+### Chunks vorgenerieren
+
+Mit `/frameguard pregenerate start <radius>` wählst du einen Radius in Chunks um deinen Standort. Mit `/frameguard pregenerate between <x1> <z1> <x2> <z2>` wählst du ein Rechteck anhand von Blockkoordinaten. Unter `/frameguard pregenerate` stehen außerdem `status`, `pause`, `resume` und `cancel` zur Verfügung. Auf Forge 1.20.1 und NeoForge gilt OP-Stufe 3. Die Beta verwendet die allgemeine FrameGuard-Befehlsstufe, standardmäßig ebenfalls 3.
+
+FrameGuard wählt `SPLIT` standardmäßig ab sechs verfügbaren logischen Prozessoren. Bei weniger Prozessoren, einem erkannten alternativen WorldGen-Scheduler oder einem für die Parallelisierung ungeeigneten Generator greift die vorhandene Verarbeitung. [Worker konfigurieren](Konfiguration#server-einstellungen)
 
 ## Items, XP und Farmen
 
@@ -94,7 +121,7 @@ Die Weltwerkzeuge setzen **OP-Stufe 4** und `world_tools.chunk_reset_enabled` vo
 
 Aktiviere für native FrameGuard-Schiffe `world_tools.ship_admin_enabled`. Die Struktur-Engine kann über `structure_engine.enabled` oder eine zugelassene Integrationsmod aktiviert werden. Auf NeoForge kann ein erkanntes Create Aeronautics die Adminbefehle automatisch freigeben. Die Befehle erfassen auch gespeicherte FrameGuard-Schiffe in ungeladenen Gelände-Chunks.
 
-| Aktion | Forge 0.6.4 | NeoForge 0.6.4 | OP-Stufe |
+| Aktion | Forge 0.6.6 | NeoForge 0.6.6 | OP-Stufe |
 | --- | --- | --- | --- |
 | Liste anzeigen | `/frameguard ship list [seite]` | `/frameguard structure list [seite]` | 2 |
 | Schiff heranholen | `/frameguard ship bring <uuid>` | `/frameguard structure bring <uuid>` | 3 |
@@ -103,6 +130,14 @@ Aktiviere für native FrameGuard-Schiffe `world_tools.ship_admin_enabled`. Die S
 
 Kopiere die UUID aus der Liste oder nutze nach `bring` und `delete` die **Tab-Vervollständigung**. Zum Heranholen musst du in derselben Dimension sein. Das Schiff muss eigenständig und unbesetzt sein. Der Befehl sucht einen freien, geladenen Platz und unterstützt Schiffe bis zu 128 Blöcken pro Achse. Bei einer Löschung gilt der Code 90 Sekunden und ist an den Operator gebunden. FrameGuard sichert die Schiffsdaten vor dem Löschen. Ein geeignetes unbesetztes Schiff kann auch aus einem Verbund gelöscht werden. Die übrigen Schiffe und deren verbleibende Verbindungen bleiben erhalten.
 
+### Wasserauftrieb
+
+Alle drei aktuellen Ausgaben berechnen Wasserauftrieb für Schiffe, deren Rumpfmaterialien ein positives Verdrängungsvolumen und einen positiven Auftriebsfaktor vorgeben. Eingetauchter Anteil und Dimensionsgravitation bestimmen die Kraft. Ihr Angriffspunkt kann das Schiff drehen. Wasser wird aus bereits geladenen Bereichen berücksichtigt. `[structure_engine.buoyancy]` in der Server-TOML steuert `enabled` und `water_density`. [Materialregeln für Add-ons](API#wasserauftrieb-f%C3%BCr-rumpfmaterialien)
+
 ## Create Aeronautics (nur NeoForge)
 
 Auf NeoForge gehört `/frameguard ship` zur separaten Verwaltung einer kompatiblen Aeronautics-/Sable-Installation. `world_tools.ship_commands_auto_with_aeronautics = true` gibt die Befehle bei erkanntem Create Aeronautics automatisch frei. Manuell geht das über `world_tools.aeronautics_enabled = true`. Die Freigabe betrifft die Befehle. Die Physik und Struktur-Engine haben eigene Einstellungen. `list`, `bring`, `delete` und `delete … confirm` verwenden OP-Stufen 2, 3 und 4. UUIDs gespeicherter Schiffe lassen sich per Tab vervollständigen. FrameGuard legt vor Transport oder Löschung eine Sicherung unter `data/frameguard/ship-recovery/` an. Für native Schiffe mit FAB nutze den FrameGuard-Strukturzweig oder die Verwaltung des Adapters. [Modpack-Anleitung für FAB](Modpacks)
+
+## Create: CROWNS 2.2.5 (nur NeoForge)
+
+Erkennt FrameGuard genau Create: CROWNS **2.2.5**, aktiviert es automatisch den Schutz der Tick-Historie im Wärmetauscher. Das Server-Log meldet `CROWNS-Kompatibilität aktiv`. Änderungen an `[compatibility.crowns].auto_fix_heat_exchanger` werden nach einem Neustart übernommen. [Fehlerbehebung](Fehlerbehebung#der-server-st%C3%BCrzt-beim-crowns-w%C3%A4rmetauscher-ab)
