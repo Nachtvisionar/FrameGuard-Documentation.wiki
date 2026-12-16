@@ -16,9 +16,9 @@
 
 Beende Minecraft oder den Server für manuelle Änderungen. Sichere den Ordner `config/frameguard/`. Editiere vorhandene Abschnitte und verwende gültige TOML-Listen, Zeichenketten oder boolesche Werte. Die erzeugten Dateien dokumentieren weitere Wertebereiche und Einheiten. Starte die Instanz nach der Änderung neu, wenn ein Modul seine Einstellung beim Laden übernimmt.
 
-**Forge und NeoForge 0.6.4** behalten gültige Werte der Client-, Server- und Blacklist-Datei. Neue Schlüssel erhalten Standardwerte und bekannte alte Einträge können an eine neue Stelle wandern. Ein ungültiger Einzelwert kann korrigiert werden. Ist die ganze Datei unlesbar, legt FrameGuard eine Kopie des Originals im Config-Ordner ab und erzeugt eine gültige Datei.
+Die aktuellen Ausgaben behalten beim Update gültige Werte der Client-, Server- und Blacklist-Datei. Neue Schlüssel erhalten Standardwerte und bekannte alte Einträge können an eine neue Stelle wandern. Ein ungültiger Einzelwert kann korrigiert werden. Ist die ganze Datei unlesbar, legt FrameGuard eine Kopie des Originals im Config-Ordner ab und erzeugt eine gültige Datei.
 
-Beim Wechsel auf 0.6.4 werden die folgenden Werte einmal auf `true` gesetzt.
+Die in 0.6.4 eingeführte einmalige Migration betrifft die folgenden Standardwerte.
 
 - **Server** `performance.server.mob_stacking.enabled`, `better_worldgen.forced_chunk_relief.temporary_unload`, `better_worldgen.generation_efficiency.cache_structure_decoration`, `better_worldgen.diagnostics.notify_ops_in_chat`, `regional_load.enabled` und `regional_load.notify_ops_in_chat`.
 - **Client** `performance.client.occlusion_culling.include_modded_types`.
@@ -40,7 +40,7 @@ Nach der einmaligen Migration kannst du diese Werte wieder ändern. Beim normale
 | `[performance.client.occlusion_culling]` | Vollständig verdeckte Renderobjekte überspringen, Prüfzeit und Nahbereich begrenzen. `include_modded_types = true` bezieht Mod-Entitäten ein, sofern die Verdeckungsprüfung aktiv ist und keine Ausnahme greift. |
 | `[performance.client.static_storage_rendering]` | Geeignete geschlossene Truhen und Itemrahmen statisch darstellen. Aktive Truhen können weiter animieren. Vanilla-Renderer für Karten und modded Rahmeninhalte sind separat einstellbar. |
 | `[performance.client.particle_budget]`, `[performance.client.tnt_smoke]` | Ausgewählte dekorative Partikel sowie TNT-Rauch nach Dichte und Entfernung begrenzen. |
-| `[performance.client.chunk_render_scheduler]` | Upload fertiger Chunk-Geometrie über Frames verteilen. `adaptive_budget` koppelt das Budget an die Darstellungsleistung. |
+| `[performance.client.chunk_render_scheduler]` | Zeit und Menge für Neuaufbau und Upload verteilen. `adaptive_budget` koppelt das Budget an die Darstellungsleistung. |
 | `[performance.client.optimization_status].show_in_hud` | Im erweiterten HUD den Status der Clientoptimierungen anzeigen. |
 | `[performance.client.experimental_shaders].terrain_pack` | Dateiname der ausgewählten ZIP. `""` lässt FrameGuards Shader-Renderer aus. `adaptive_water_reflections` steuert die adaptive Wasserreflexion. |
 | `[structure_rendering]`, `[structure_targeting]` | Sichtbare Schiffe, spezielle Block-Entity-Renderer und Zielmarkierung einstellen. |
@@ -48,6 +48,18 @@ Nach der einmaligen Migration kannst du diese Werte wieder ändern. Beim normale
 | `[log_export]`, `[crash_export]` | Lokale Diagnosepakete und optionalen Crash-Export einstellen. |
 
 Wandverdeckung betrifft die Darstellung. Die Weltblöcke und Entities bleiben geladen und der Server simuliert sie weiter. Wenn ein Prüfbudget ausgeschöpft ist, kann FrameGuard unklare Objekte sichtbar lassen. Block-Entities, Partikel und Fahrzeuge lassen sich gezielt über die [Blacklist](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Blacklist) schützen.
+
+### Chunk-Rendering und Framezeit
+
+In `config/frameguard/frameguard-client.toml` stehen die Optionen unter `[performance.client.chunk_render_scheduler]`. Sie sind in allen drei aktuellen Ausgaben verfügbar.
+
+| Schlüssel | Standard | Wirkung |
+| --- | --- | --- |
+| `sync_rebuild_budget_ms` | `1.5` | Zeitbudget für synchrone Neuberechnungen von Chunk-Abschnitten pro Bild. `0` schaltet dieses Zeitbudget ab. |
+| `frame_spike_threshold_ms` | `42.0` | Nach einem Bild ab dieser Dauer höchstens ein synchroner Neuaufbau und das konfigurierte Upload-Minimum im Folgebild. `0` schaltet diese Reaktion ab. |
+| `share_upload_budget_across_frame` | `true` | Alle Upload-Durchläufe eines Bildes teilen sich Zeit- und Mengenbudget. |
+
+Ausstehende Abschnitte werden weiter bearbeitet, wenn wieder Budget verfügbar ist. Kleine Budgets können die Zeit verlängern, bis eine Änderung sichtbar wird. Wenn ein kompatibler alternativer Renderer den Chunk-Aufbau übernimmt, verwendet dieser seine eigene Planung.
 
 ### Sichtweite fein einstellen
 
@@ -89,6 +101,7 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | Abschnitt oder Schlüssel | Typische Einstellung und Wirkung |
 | --- | --- |
 | `[tps_sync]` | `enabled = true` und `interval_ticks = 20` übertragen Werte an kompatible Clients. |
+| `[network].require_frameguard_client` | Standard `false`. Mit `true` müssen alle Spieler eine passende FrameGuard-Version installiert haben. Die Versionsuntergrenze für installierte Clients ist fest. |
 | `[commands].permission_level` | Standard `3`, Bereich `0` bis `4`. |
 | `[container_history]` | Aufzeichnung ein- oder ausschalten und Zugriff zwischen OP-Stufe 2 und 4 setzen. |
 | `[item_ban].banned_items` | Liste konkreter Item-IDs. `[item_ban].enabled` schaltet das System. |
@@ -98,18 +111,22 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `[performance.server.hopper_optimizer]`, `[performance.server.tnt_optimization]`, `[performance.server.explosion_drops]` | Schalter und Budgets für Trichter, TNT und Drop-Bündelung. |
 | `[performance.server.mob_stacking]` | `enabled = true`. `min_mobs = 4`, `max_mobs = 64` und `allowed_entity_types` steuern die Stapel. |
 | `[better_worldgen.diagnostics]`, `[better_worldgen.scheduler]`, `[better_worldgen.chunk_delivery]` | Diagnose, Laststeuerung und Chunk-Versand getrennt regeln. |
+| `[better_worldgen.generation_workers].mode` | `SPLIT` nutzt ab sechs logischen Prozessoren zwei Warteschlangen mit vier Workern. `SHARED` bündelt die Arbeit in einer Warteschlange. `VANILLA` verwendet den vorhandenen Scheduler. Bei weniger als sechs Prozessoren greift der Vanilla-Pfad. |
+| `[better_worldgen.pregeneration]`, `[better_worldgen.autosave_budget]` | Vorgenerierung und optionales Budget für periodische Chunk-Speichervorgänge. |
 | `[better_worldgen.generation_efficiency].cache_structure_decoration` | Wiederverwendung von Vorbereitung für Strukturdekoration, standardmäßig aktiv. |
 | `[better_worldgen.pack_coordination].preferred_sources` | Pro konkurrierender Datei eine Quelle in der Form `namespace:pfad/datei.json=pack-id` auswählen. Verwende die tatsächlichen IDs aus der Konfliktmeldung im Log. |
 | `[better_worldgen.forced_chunk_relief]` | `safe_pause = true`, `temporary_unload = true` und Schutzbereich für Spieler. `respect_mod_chunk_tickets` berücksichtigt standardmäßig Mod-Tickets. |
 | `[regional_load]` | Messung und OP-Meldungen sind aktiv. Standardmäßig 8 × 8 Chunks, 200 Ticks Messfenster, Stichprobe alle 4 Ticks, Warnschwelle 8 ms/Tick und 60 s Warnabstand. |
 | `[operator_warnings].muted_worldgen` | Liste einzelner WorldGen-Warnungstypen, die in der OP-Chat-Zusammenfassung ausgeblendet werden. |
 | `[world_tools]` | Chunk-Reset und optionale Admin-Schalter für Schiffe. `chunk_reset_max_chunks = 0` setzt kein Auswahlmaximum in der Config. |
+| `[structure_engine.buoyancy]` | `enabled = true`, `water_density = 1.0`. Wasserauftrieb für ausdrücklich dafür konfigurierte Rumpfmaterialien. |
+| `[compatibility.crowns].auto_fix_heat_exchanger` | Standard `true`. Greift nur auf NeoForge bei erkanntem Create: CROWNS 2.2.5. Änderung benötigt einen Neustart. |
 
 ### Schiffe und Funktionsfreigaben
 
 Die Struktur-Engine ist manuell standardmäßig aus. Typische Serveroptionen sind `structure_engine.enabled`, `overlap_hold_enabled`, `passenger_decks_enabled`, `transfers_enabled`, `sublevels_enabled`, `native_spaces.enabled` und `block_use.building_enabled`. Forge und NeoForge können sich im Umfang der verfügbaren Module unterscheiden.
 
-Auf **NeoForge 0.6.4** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
+Auf **NeoForge** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
 
 ```toml
 [api_activation]
@@ -134,6 +151,6 @@ Der Client wählt `performance.client.visual_change_cooldown.profile`. Für die 
 
 ### Ältere Einträge
 
-In erzeugten TOMLs können ältere oder vorbereitete Schlüssel auftauchen. Die automatische Sichtweitenanpassung von FrameGuard läuft auf dem Client. Die Statusfelder `chunk_save_optimizer` und `structure_spacing_guard` stehen für vorbereitete Bereiche. Das reguläre FPS-Limit stellst du in den Minecraft-Videooptionen ein. Die hier dokumentierte Sichtweitenautomatik verwendet eigene FPS-Schwellen.
+In erzeugten TOMLs können ältere oder vorbereitete Schlüssel auftauchen. Die automatische Sichtweitenanpassung von FrameGuard läuft auf dem Client. Das optionale Speicherbudget hat den eigenen Abschnitt `[better_worldgen.autosave_budget]`. `structure_spacing_guard` kann als vorbereiteter Eintrag erscheinen. Das reguläre FPS-Limit stellst du in den Minecraft-Videooptionen ein. Die hier dokumentierte Sichtweitenautomatik verwendet eigene FPS-Schwellen.
 
 [Blacklist](Blacklist) · [Zur Startseite](Home)
