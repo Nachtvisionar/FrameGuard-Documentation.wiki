@@ -1,6 +1,6 @@
 # Entwickler-API für FrameGuard
 
-Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.4** (Minecraft 1.21.1) und **Forge 0.6.4** (Minecraft 1.20.1). Versions- und loaderabhängige Schnittstellen sind gekennzeichnet. Die [Forge-1.16.5-Beta](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Forge-1.16.5-Beta) bietet eine eigene Blacklist-API und Java-8-Beispiele.
+Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.6** (Minecraft 1.21.1) und **Forge 0.6.6** (Minecraft 1.20.1). Versions- und loaderabhängige Schnittstellen sind gekennzeichnet. Die [Forge-1.16.5-Beta](Forge-1.16.5-Beta#struktur--und-lager-api-f%C3%BCr-java-8) bietet eine eigene Struktur- und Blacklist-API für Java 8.
 
 ## Einstieg in die Struktur-API
 
@@ -17,11 +17,11 @@ Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.4** (Minecraft 1.21.1) un
 | Abfragen und Ereignisse | `FrameGuardShipQueries`, `FrameGuardProjectileContacts`, `FrameGuardShipEvents` |
 | Clientabfragen, Wasser und Licht | `FrameGuardClientStructures`, `FrameGuardClientShipQueries`, `FrameGuardWaterMasks`, `FrameGuardShipLight` |
 
-Die Tabelle beschreibt den NeoForge-Stand 0.6.4. Prüfe für Forge 0.6.4 die Typen und Fähigkeiten der Forge-Entwickler-JAR. Die passende Struktur-API kann Dokumente unter `META-INF/frameguard/` und Java-Beispiele unter `META-INF/frameguard/examples/` enthalten. Entscheidend für eine laufende Installation sind die tatsächlich gemeldeten Fähigkeiten.
+Die Tabelle beschreibt den erweiterten NeoForge-Stand. Auf Forge stehen unter anderem Materialregeln, Kräfte, präzise Kontakte, Weltanker, Gelenke und Box-Körper zur Verfügung. Prüfe für deine Ausgabe `FrameGuardStructureApi.capabilities()`. Die Entwickler-JAR kann unter `META-INF/frameguard/` die passende Dokumentation und unter `META-INF/frameguard/examples/` Beispiele enthalten.
 
 ### Die richtige Datei einbinden
 
-Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.4 nutzt Java 21, Forge 0.6.4 Java 17. Die beiden separaten Entwicklerdateien heißen jeweils `frameguard-0.6.4-structure-api.jar`. Binde die passende Datei als Compile-only-Abhängigkeit ein. Die offizielle Mod-JAR gehört in die Startumgebung. Für die Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
+Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.6 nutzt Java 21, Forge 0.6.6 Java 17. Die beiden separaten Entwicklerdateien heißen jeweils `frameguard-0.6.6-structure-api.jar`. Binde die passende Datei als Compile-only-Abhängigkeit ein. Die offizielle Mod-JAR gehört in die Startumgebung. Für die Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
 
 ### Nur die benötigten Dienste anfordern
 
@@ -86,7 +86,7 @@ final class ShipBodies {
 
 Eine bestehende Schiffsmod muss FrameGuard ausdrücklich über ein Add-on oder eine eigene Integration ansprechen. Für die Verwaltung der beiden Schiffstypen findest du die Befehle auf der Server-Seite. [Serverbetrieb](Serverbetrieb)
 
-**Erweiterte Schnittstellen auf NeoForge 0.6.4, eingeführt mit 0.6.3**
+**Erweiterte NeoForge-Schnittstellen für Maschinen und Integrationen**
 
 **Kontakte, Rückstoß und Gelenke.** `FrameGuardBlockContacts` liefert Kontaktnormale, Kontaktpunkt und relative Geschwindigkeit einschließlich Drehung und erlaubt eine tangentiale Kontaktantwort. Nutze `watchResolved` für tatsächlich aufgelöste Kontakte. Plane dauerhafte Änderungen aus einem Beobachter für einen späteren Serverdurchlauf ein. `FrameGuardWorldAnchors` verbindet einen Körper mit einem festen Weltpunkt und hat eigene Gelände-Kontaktregeln. `FrameGuardProjectileContacts.sweep` prüft einen Punktpfad gegen bewegte Schiffsblöcke. Der Adapter entscheidet über Projektilschaden und wendet die ausgewählte Antwort an.
 
@@ -128,6 +128,34 @@ final class ExampleShipPause {
 
 Weiterführende Referenzen in der passenden API-JAR sind `FAB_API_063_DE.md`, `FAB_API_014_DE.md`, `FAB_API_NATIVE_DE.md`, `STRUCTURE_API.md` und `SUBLEVEL_API.md`. Prüfe den tatsächlichen Einsatz mit dem jeweiligen Adapter und den Originalmods. Der FrameGuard-Release-Test deckt die dokumentierten FrameGuard-Schnittstellen ab und ersetzt keine Abnahme jedes Add-ons.
 
+### Kontakte, Gelenke und Kräfte auf Forge 1.20.1
+
+`FrameGuardBlockContacts.register` registriert eine Kontaktantwort für einen Blocktyp. `registerResponse` beobachtet mögliche Kontakte in der Dimension einschließlich eigenständiger Box-Körper. Der Kontakt enthält Weltpunkt, optionale Normale und relative Geschwindigkeit am Punkt einschließlich Rotation. `normalImpactSpeed()` liefert die Annäherungsgeschwindigkeit entlang der Kontaktnormalen.
+
+Ein Rückruf kann die Standardantwort belassen, ignorieren, halten oder mit `FrameGuardBlockContacts.slide(tangentVelocity)` eine tangentiale Geschwindigkeit vorgeben. Die Koeffizienten für Reibung und Rückprall betreffen die unterstützte Gelände-Kontaktantwort. Für Aktionen nach einer bestätigten Auflösung verwende `watchResolved`. Plane dauerhafte Weltänderungen aus einem Beobachter für einen späteren Serverdurchlauf ein. Entferne deine Registrierung beim Ende der Integration mit der entsprechenden `unregister`- oder `unwatchResolved`-Methode.
+
+`FrameGuardShipPhysics.bind(level, shipId)` liefert für die Lebenszeit des Schiffs einen Physikgriff. Beispiel auf dem Serverthread für einen Impuls an einer Weltposition.
+
+```java
+import de.nachtvisionar.frameguard.api.structure.StructureVector;
+import de.nachtvisionar.frameguard.api.structure.physics.FrameGuardShipPhysics;
+import net.minecraft.server.level.ServerLevel;
+import java.util.UUID;
+
+final class ShipKick {
+    static void apply(ServerLevel level, UUID shipId, StructureVector worldPoint) {
+        FrameGuardShipPhysics.bind(level, shipId).ifPresent(handle ->
+                handle.impulseAt(worldPoint, new StructureVector(0, 0.5, 0)));
+    }
+}
+```
+
+`FrameGuardStructureApi.joints(level)` öffnet die Gelenkverwaltung. Feste Gelenke, Scharniere und Gelenke mit sechs Freiheitsgraden unterstützen Achsgrenzen und geeignete Motoren. `FrameGuardWorldAnchors` verwaltet feste Anker und Geländekontaktregeln. `FrameGuardBoxBodies` verwaltet eigenständige Box-Körper. Gelenke, Anker und Box-Körper werden mit der Welt gespeichert.
+
+### Wasserauftrieb für Rumpfmaterialien
+
+Melde Verdrängungsvolumen und Auftriebsfaktor über ein Rumpfmaterial in `FrameGuardStructureApi.materials(level)`. Beide Werte müssen positiv sein, damit die Zelle zum Auftrieb beiträgt. Die Berechnung verwendet den eingetauchten Anteil in bereits geladenem Wasser, die konfigurierte Wasserdichte und die Schwerkraft der Dimension. Die Kraft kann um den Massenschwerpunkt drehen. `FrameGuardStructureApi.dimensionPhysics(level)` liefert auf dem Serverthread das aktive Dimensionsprofil. [Server-Konfiguration](Konfiguration#server-einstellungen)
+
 ### Schiffsgeräusche und Partikel
 
 Seit 0.6.4 können Integrationen in beiden modernen Ausgaben einmalige Effekte an der aktuellen Weltposition eines Schiffspunkts erzeugen. Prüfe `FrameGuardStructureApi.Capability.SHIP_POSITIONAL_EFFECTS` und rufe `de.nachtvisionar.frameguard.api.structure.effects.FrameGuardShipEffects` auf dem Serverthread auf. Gib die Serverwelt des Schiffs, dessen UUID und einen Punkt relativ zum Schiff an.
@@ -164,7 +192,7 @@ Für ForgeGradle verwende das Forge-Artefakt und den zum Projekt passenden Abhä
 ```groovy
 // NeoForge 1.21.1 mit ModDevGradle, die Datei liegt lokal im Projekt unter libs/.
 dependencies {
-    compileOnly files('libs/frameguard-0.6.4-structure-api.jar')
+    compileOnly files('libs/frameguard-0.6.6-structure-api.jar')
 }
 ```
 
@@ -309,7 +337,7 @@ Die Registrierungen leben im laufenden Prozess und werden nach einem Neustart er
 ## Testfälle für die Blacklist-Integration
 
 1. Starte deine Mod allein. Die optionale Bridge darf dabei keine fehlende API-Klasse laden.
-2. Wiederhole den Test mit FrameGuard 0.6.4 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche das Verhalten mit und ohne die einzelne Regel.
+2. Wiederhole den Test mit FrameGuard 0.6.6 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche das Verhalten mit und ohne die einzelne Regel.
 3. Setze im Testprofil `[api].allow_mod_registrations = false`. Deine Mod muss normal weiterlaufen und die Laufzeit-Ausnahme darf nicht greifen.
 4. Teste danach erlaubte und gesperrte Mod-IDs sowie dieselbe Registrierung zweimal. Erwarte `ADDED` beim ersten erlaubten Aufruf und `ALREADY_REGISTERED` beim zweiten.
 5. Kontrolliere die Registry-ID und den tatsächlich verwendeten Renderer oder das betroffene Server-System. Eine wirksame API-Regel ändert nur das FrameGuard-Verhalten ihres jeweiligen Bereichs.
