@@ -1,6 +1,6 @@
 # Entwickler-API für FrameGuard
 
-Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.6** (Minecraft 1.21.1) und **Forge 0.6.6** (Minecraft 1.20.1). Versions- und loaderabhängige Schnittstellen sind gekennzeichnet. Die [Forge-1.16.5-Beta](Forge-1.16.5-Beta#struktur--und-lager-api-f%C3%BCr-java-8) bietet eine eigene Struktur- und Blacklist-API für Java 8.
+Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.7** (Minecraft 1.21.1) und **Forge 0.6.7** (Minecraft 1.20.1). Versions- und loaderabhängige Schnittstellen sind gekennzeichnet. Die [Forge-1.16.5-Beta](Forge-1.16.5-Beta#struktur--und-lager-api-f%C3%BCr-java-8) bietet eine eigene Struktur- und Blacklist-API für Java 8.
 
 ## Einstieg in die Struktur-API
 
@@ -12,6 +12,8 @@ Die Strukturbeispiele beziehen sich auf **NeoForge 0.6.6** (Minecraft 1.21.1) un
 | Rumpf verbinden, prüfen und teilen | `FrameGuardShipConnections`, `FrameGuardHullPreflight`, `FrameGuardHullSections`, `FrameGuardStructureApi.topology` |
 | Maschinendaten, Bindung und lokale Welt | `FrameGuardNativeSpaces`, `FrameGuardShipBlocks`, `FrameGuardShipRegions` und die Sublevel-API |
 | Spielerinteraktion und Bauen | `FrameGuardShipBuilding` und die dokumentierten Schiffsinteraktionen |
+| Deckkontakt und befestigte Dekorationen | `FrameGuardDecks`, `FrameGuardDeckDecorations` (moderne Ausgaben) |
+| Zeit nativer Maschinenbereiche | `FrameGuardMachineTime` (moderne Ausgaben) |
 | Eigentümer, Grenzen, Ladegruppen und Tickets | `FrameGuardShipLimits`, `FrameGuardShipGraph`, `FrameGuardShipTickets` |
 | Baupläne, Änderung und Entfernen | `FrameGuardShipBlueprints`, `FrameGuardNativeHullEdits`, `FrameGuardShipLifecycle` |
 | Abfragen und Ereignisse | `FrameGuardShipQueries`, `FrameGuardProjectileContacts`, `FrameGuardShipEvents` |
@@ -21,7 +23,7 @@ Die Tabelle beschreibt den erweiterten NeoForge-Stand. Auf Forge stehen unter an
 
 ### Die richtige Datei einbinden
 
-Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.6 nutzt Java 21, Forge 0.6.6 Java 17. Die beiden separaten Entwicklerdateien heißen jeweils `frameguard-0.6.6-structure-api.jar`. Binde die passende Datei als Compile-only-Abhängigkeit ein. Die offizielle Mod-JAR gehört in die Startumgebung. Für die Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
+Verwende die zur Minecraft- und Loader-Version passende Entwickler-API. NeoForge 0.6.7 nutzt Java 21, Forge 0.6.7 Java 17. Die beiden separaten Entwicklerdateien heißen jeweils `frameguard-0.6.7-structure-api.jar`. Binde die passende Entwicklerdatei als Compile-only-Abhängigkeit ein, sofern sie dir separat vorliegt. Alternativ kann die zur Plattform passende unveränderte offizielle Mod-JAR als Compile-only-Abhängigkeit dienen. Die offizielle Mod-JAR gehört in die Startumgebung. Für die Blacklist-Klasse kannst du die offizielle Mod-JAR als Kompilierabhängigkeit verwenden, da die separate Struktur-API auf die Strukturpakete begrenzt ist.
 
 ### Nur die benötigten Dienste anfordern
 
@@ -74,6 +76,33 @@ final class ShipBodies {
 3. Verwende für Maschinen den vorgesehenen nativen Bereich oder die dokumentierten lokalen Ausführungsschnittstellen. Registriere übertragbare Mod-Blockfamilien gezielt und teste Ticker, Inventare, Nachbarn und eigene Weltbezüge. Für private Daten wie Maschinen-NBT entscheidet der Server über Zugriff, Kopie und Speicherung.
 4. Verarbeite Spieleraktionen über die vorgesehenen Berechtigungsprüfungen. Client-Zielstrahlen gelten für die Darstellung und Bedienung. Der Server prüft autoritative Reichweite, Blockzustand und Zugriff. Löse Integrationseinträge, Tickets und eigene Verweise bei Schlafen, Entladen oder Entfernen entsprechend der jeweiligen API.
 
+### Deckkontakt und Hängedekoration
+
+In Forge 1.20.1 und NeoForge bieten die Fähigkeiten `DECK_RIDER_LIFECYCLE` und `DECK_DECORATIONS` die Unterstützung für den gespeicherten Deckbezug von Passagieren, Bodenobjekte sowie Bilderrahmen und Gemälde. Prüfe beides über `FrameGuardStructureApi.capabilities()`.
+
+`FrameGuardDecks.contact(entity)` liefert optional die Schiffs-UUID, lokale Fußposition und weltbezogene Geschwindigkeit des Kontaktpunkts. `FrameGuardDecks.standingOn(livingEntity)` ermittelt das aktuell getragene Schiff. Mit `FrameGuardDecks.registerGroundRider(entityType)` können Integrationen geeignete weitere registrierte Entity-Typen im gemeinsamen Setup anmelden. Die Deckregeln des Servers gelten weiterhin.
+
+`FrameGuardDeckDecorations.attach` befestigt eine vorhandene Hänge-Entity serverseitig an einer lokalen Rumpfposition und Seite. Die aufzurufende Integration ist für normale Platzierungsberechtigungen und das Erzeugen der Entity verantwortlich. Pro Befestigungsfläche und Seite kann eine Dekoration montiert werden. Bei größerer Dekoration kann die `Mount`-Überladung eine genaue lokale Mitte übergeben. `mount(entity)` liefert den gespeicherten Anker; `detach(host, entity)` gibt die Entity an ihrer aktuellen Weltposition an Vanilla zurück. Alle Weltzugriffe gehören auf den Serverthread.
+
+```java
+import de.nachtvisionar.frameguard.api.structure.FrameGuardStructureApi;
+import de.nachtvisionar.frameguard.api.structure.passengers.FrameGuardDeckDecorations;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import java.util.UUID;
+
+static boolean attachToHull(ServerLevel host, HangingEntity decoration,
+                            UUID shipId, BlockPos localSupport, Direction face) {
+    return FrameGuardStructureApi.capabilities().contains(
+               FrameGuardStructureApi.Capability.DECK_DECORATIONS)
+        && FrameGuardDeckDecorations.attach(host, decoration, shipId, localSupport, face);
+}
+```
+
+Der Rückgabewert beschreibt, ob FrameGuard die Befestigung übernommen hat. Im Spiel werden gespeicherte Befestigungen mit dem Schiff bewegt und aktualisiert. Die [Deckkonfiguration](Konfiguration#schiffe-und-funktionsfreigaben) kann diese Dienste einschränken. Auf Forge 1.16.5 stehen zwar physische Körper und deren Zeitsteuerung bereit, die vollständige Deck-Lebenszyklus- und Maschinenraum-API der modernen Ausgaben gehört nicht zum aktuellen Beta-Umfang.
+
 ### Interaktion, Anzeige und Datenimport
 
 | Ziel | Öffentliche Schnittstelle |
@@ -98,7 +127,7 @@ Eine bestehende Schiffsmod muss FrameGuard ausdrücklich über ein Add-on oder e
 
 **Rumpfänderungen über mehrere Ticks.** Prüfe `NATIVE_HULL_EDITS`, öffne den Maschinenbereich und beginne mit `FrameGuardNativeHullEdits.begin(host, ship, owner)`. `setBlock` bereitet Position und Zustand vor. Bis zum Commit läuft die automatische Teilung für diesen Rumpf pausiert. `commit` übernimmt neue Geometrie, Kollision und Masseneigenschaften. Ein offener Vorgang kann über `close` verworfen werden. `FrameGuardShipConnections.permitsAutomaticSplit` meldet, ob der Adapter gerade teilen darf.
 
-**Maschinenzeit und Physikzeit.** Prüfe `NATIVE_MACHINE_TIME` beziehungsweise `OWNED_BODY_PHYSICS_TIME`. `FrameGuardMachineTime.pause` hält für den eigenen Besitzer den nativen Maschinenraum an. Dazu gehören Blockentitäts-, Block-, Flüssigkeits- und Zufallsticks sowie eingereihte Vanilla-Blockereignisse. Beim Fortsetzen behalten geplante Ticks ihre Restlaufzeit. Andere beteiligte Besitzer können unabhängig eine Pause halten. Die Physikzeit steuert separat Bewegung und Integration. Bei verbundenen Körpern wird der langsamste ausdrückliche Wert wirksam. Maschinen- und Physikzeit gelten für die jeweilige Sitzung beziehungsweise den geöffneten Bereich.
+**Maschinenzeit und Physikzeit.** Prüfe `NATIVE_MACHINE_TIME` beziehungsweise `OWNED_BODY_PHYSICS_TIME`. `FrameGuardMachineTime.pause` hält für den eigenen Besitzer den nativen Maschinenraum an. Dazu gehören Blockentitäts-, Block-, Flüssigkeits- und Zufallsticks sowie eingereihte Vanilla-Blockereignisse. Beim Fortsetzen behalten geplante Ticks ihre Restlaufzeit. Andere beteiligte Besitzer können unabhängig eine Pause halten. Die Physikzeit steuert separat Bewegung und Integration. Die Skala reicht von `0` (Pause bei erhaltenem Impuls) bis `4`, wobei `1` die normale Rate ist. Die besitzerbezogene `setScale(host, owner, bodies, 1)` gibt nur die eigene Anforderung frei. `effectiveScale(host, ship)` liefert die aktuell wirksame Rate. Bei verbundenen Körpern wird der langsamste ausdrückliche Wert wirksam. `FrameGuardMachineTime.state(host, ship)` liefert optional den Zustand des geöffneten Maschinenbereichs einschließlich eigener Pause-Anforderungen und aktiver Rumpfänderungen. Maschinen- und Physikzeit gelten für die jeweilige Sitzung beziehungsweise den geöffneten Bereich.
 
 ```java
 import de.nachtvisionar.frameguard.api.structure.physics.FrameGuardPhysicsTime;
@@ -192,7 +221,7 @@ Für ForgeGradle verwende das Forge-Artefakt und den zum Projekt passenden Abhä
 ```groovy
 // NeoForge 1.21.1 mit ModDevGradle, die Datei liegt lokal im Projekt unter libs/.
 dependencies {
-    compileOnly files('libs/frameguard-0.6.6-structure-api.jar')
+    compileOnly files('libs/frameguard-0.6.7-structure-api.jar')
 }
 ```
 
@@ -337,7 +366,7 @@ Die Registrierungen leben im laufenden Prozess und werden nach einem Neustart er
 ## Testfälle für die Blacklist-Integration
 
 1. Starte deine Mod allein. Die optionale Bridge darf dabei keine fehlende API-Klasse laden.
-2. Wiederhole den Test mit FrameGuard 0.6.6 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche das Verhalten mit und ohne die einzelne Regel.
+2. Wiederhole den Test mit FrameGuard 0.6.7 auf Forge und NeoForge, soweit du beide anbietest. Prüfe die richtige Seite und vergleiche das Verhalten mit und ohne die einzelne Regel.
 3. Setze im Testprofil `[api].allow_mod_registrations = false`. Deine Mod muss normal weiterlaufen und die Laufzeit-Ausnahme darf nicht greifen.
 4. Teste danach erlaubte und gesperrte Mod-IDs sowie dieselbe Registrierung zweimal. Erwarte `ADDED` beim ersten erlaubten Aufruf und `ALREADY_REGISTERED` beim zweiten.
 5. Kontrolliere die Registry-ID und den tatsächlich verwendeten Renderer oder das betroffene Server-System. Eine wirksame API-Regel ändert nur das FrameGuard-Verhalten ihres jeweiligen Bereichs.
