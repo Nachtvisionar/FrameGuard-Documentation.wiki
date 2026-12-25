@@ -111,7 +111,9 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `[performance.server.hopper_optimizer]`, `[performance.server.tnt_optimization]`, `[performance.server.explosion_drops]` | Schalter und Budgets für Trichter, TNT und Drop-Bündelung. |
 | `[performance.server.mob_stacking]` | `enabled = true`. `min_mobs = 4`, `max_mobs = 64` und `allowed_entity_types` steuern die Stapel. |
 | `[better_worldgen.diagnostics]`, `[better_worldgen.scheduler]`, `[better_worldgen.chunk_delivery]` | Diagnose, Laststeuerung und Chunk-Versand getrennt regeln. |
-| `[better_worldgen.generation_workers].mode` | `SPLIT` nutzt ab sechs logischen Prozessoren zwei Warteschlangen mit vier Workern. `SHARED` bündelt die Arbeit in einer Warteschlange. `VANILLA` verwendet den vorhandenen Scheduler. Bei weniger als sechs Prozessoren greift der Vanilla-Pfad. |
+| `[better_worldgen.generation_workers].mode` | `SPLIT` (Standard) priorisiert spielernahe Aufträge in eigener Warteschlange und verteilt zusätzliche Worker dynamisch. `SHARED` nutzt eine gemeinsame Warteschlange. `VANILLA` verwendet den Minecraft-Scheduler. Bei weniger als sechs für Java verfügbaren logischen Prozessoren greift der Vanilla-Pfad. |
+| `[better_worldgen.generation_workers].max_workers` | Standard `0` bedeutet automatische Obergrenze von logischen Prozessoren minus zwei. Werte `1` bis `3` verwenden mindestens vier Worker. Wirksam beim nächsten Start der Welt/des Servers. |
+| `[better_worldgen.blueprints]` | Aktiviert und steuert die Vorbereitung von Biomdaten und Strukturstarts noch unerforschter Chunks. |
 | `[better_worldgen.pregeneration]`, `[better_worldgen.autosave_budget]` | Vorgenerierung und optionales Budget für periodische Chunk-Speichervorgänge. |
 | `[better_worldgen.generation_efficiency].cache_structure_decoration` | Wiederverwendung von Vorbereitung für Strukturdekoration, standardmäßig aktiv. |
 | `[better_worldgen.pack_coordination].preferred_sources` | Pro konkurrierender Datei eine Quelle in der Form `namespace:pfad/datei.json=pack-id` auswählen. Verwende die tatsächlichen IDs aus der Konfliktmeldung im Log. |
@@ -122,9 +124,54 @@ Die Auswahl im Grafikmenü schreibt dieselben Shader-Einstellungen. Den Fensterm
 | `[structure_engine.buoyancy]` | `enabled = true`, `water_density = 1.0`. Wasserauftrieb für ausdrücklich dafür konfigurierte Rumpfmaterialien. |
 | `[compatibility.crowns].auto_fix_heat_exchanger` | Standard `true`. Greift nur auf NeoForge bei erkanntem Create: CROWNS 2.2.5. Änderung benötigt einen Neustart. |
 
+### WorldGen-Baupläne
+
+Die folgende Tabelle gilt für die Server-TOML der drei 0.6.7-Ausgaben. Forge 1.16.5 unterstützt dabei nur geeignete Minecraft-Generatoren.
+
+| Schlüssel unter `[better_worldgen.blueprints]` | Standard | Wertebereich / Wirkung |
+| --- | ---: | --- |
+| `enabled` | `true` | Vorbereitungsfunktion ein- oder ausschalten. |
+| `prepare_spawn` | `true` | Geeignete unerforschte Spawn-Umgebung vorbereiten. |
+| `follow_players` | `true` | Spielerbewegung bei der Vorausplanung berücksichtigen. |
+| `disk_entries` | `2048` | Gespeicherte Einträge begrenzen (32–32.768). |
+| `memory_entries` | `48` | RAM-Cache begrenzen (0–256 Einträge). |
+| `minimum_free_heap_mib` | `256` | Benötigte freie Heap-Reserve (64–8.192 MiB). |
+| `interval_ticks` | `8` | Prüfabstand in Serverticks (1–200). |
+| `max_lookahead_chunks` | `6` | Maximaler Vorausblick (1–16 Chunks). |
+| `pause_at_mspt` | `32.0` | Tickzeitgrenze für Vorbereitung (5–49 ms). |
+
+Beispiel für einen Server, der weniger Einträge im RAM halten soll:
+
+```toml
+[better_worldgen.blueprints]
+enabled = true
+memory_entries = 16
+minimum_free_heap_mib = 512
+```
+
+Übernimm nur die gewünschten Werte in den bereits vorhandenen TOML-Abschnitt. Baupläne werden im Weltordner verwaltet. Bei hoher Last oder zu wenig freiem Heap pausiert ihre Vorbereitung. [Bauplan-Befehle](Serverbetrieb#worldgen-baupläne)
+
+### Zusätzliche WorldGen-Kompatibilität
+
+Der Server-Schalter `[compatibility.terrablender].optimize_surface_rules` hat standardmäßig `true`. Er aktiviert die gezielte Oberflächenoptimierung bei unterstützten TerraBlender-Versionen (Forge 3.0.1.10 beziehungsweise NeoForge 4.1.0.8), sofern Better WorldGen seine Optimierungen ausführt. Bei installiertem TerraBlenderFix ist die gezielte FrameGuard-Integration für dessen Oberflächenoptimierung bereits ausgenommen.
+
+### NeoForge-Startschutz für Create
+
+Auf NeoForge 1.21.1 wird bei erkannter Create-Version 6.0.10 eine zusätzliche Startkompatibilität angewendet. Auf dem Client gilt die persönliche `frameguard-client.toml`, auf einem dedizierten Server dessen `frameguard-server.toml`.
+
+```toml
+[compatibility.create_registration]
+guard_parallel_registrations = true
+limit_mod_loading_threads = true
+```
+
+Beide Schalter sind standardmäßig aktiviert, wirken gezielt auf Create 6.0.10 und erfordern nach Änderung einen Neustart. Die zweite Funktion setzt NeoForges `config/fml.toml` auf einen Mod-Lade-Thread (`maxThreads = 1`) und kann den zuvor gespeicherten Wert beim Deaktivieren oder wenn die betroffene Version fehlt beim nächsten Start wiederherstellen. Dies betrifft das Laden der Mods beim Start. Die Worker für die eigentliche Weltgenerierung werden weiterhin separat gesteuert.
+
 ### Schiffe und Funktionsfreigaben
 
 Die Struktur-Engine ist manuell standardmäßig aus. Typische Serveroptionen sind `structure_engine.enabled`, `overlap_hold_enabled`, `passenger_decks_enabled`, `transfers_enabled`, `sublevels_enabled`, `native_spaces.enabled` und `block_use.building_enabled`. Forge und NeoForge können sich im Umfang der verfügbaren Module unterscheiden.
+
+Für moderne Schiffe steuert der Serverabschnitt `[structure_engine.deck_lifecycle]` vier Standardwerte, die jeweils `true` sind: `restore_positions` speichert und stellt geeignete Deckpositionen wieder her, `carry_objects` erlaubt unterstützten Bodenobjekten das Mitfahren, `inherit_momentum` übergibt geeigneten Entitäten beim Verlassen des Decks dessen Bewegung, und `mounted_decorations` erlaubt angebundene Bilderrahmen und Gemälde. Diese Optionen wirken bei einem verfügbaren und freigegebenen Strukturdienst. Die Beta für 1.16.5 besitzt keine entsprechende vollständige Deck- und Maschinenraumtechnik.
 
 Auf **NeoForge** begrenzen `structure_engine.max_blocks_per_structure`, `max_bodies_per_dimension` und `max_ships_on_server` Rumpfgröße, Strukturen je Dimension und Schiffe im Server. Die Standardwerte liegen bei 4.096 Blöcken beziehungsweise 256 Reservierungen je Dimension und Server. Niedrigere Grenzen lassen vorhandene Rümpfe gespeichert. Eine zulässige Integration kann für eigene Schiffe Ausnahmen anfordern. Dazu muss ihre ID in `structure_engine.ship_limit_exempt_mods` stehen.
 
