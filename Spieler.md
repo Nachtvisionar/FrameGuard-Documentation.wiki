@@ -2,6 +2,8 @@
 
 ## Installieren oder aktualisieren
 
+Aktuell verfügbar sind FrameGuard 0.6.7 für Forge 1.20.1 und NeoForge 1.21.1 sowie 0.6.7-beta.1 für Forge 1.16.5. [Passende Ausgabe auswählen](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki#passende-ausgabe-auswählen)
+
 1. Prüfe [Minecraft-Version, Loader und Java](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki) für dein Profil. Lege die offizielle JAR in dessen `mods`-Ordner. Die drei aktuellen Ausgaben starten auf dem Client in einem von FrameGuard erkannten CurseForge-Profil.
 2. Beende Minecraft. Sichere beim Update deine Welt sowie `config/frameguard/`. Ersetze die bisherige FrameGuard-Moddatei und starte das Profil.
 3. Kontrolliere die übernommenen Einstellungen, Ausnahmen und Grenzwerte. Beim Update bleiben gültige Einstellungen erhalten. Neue Einträge erhalten ihre Standardwerte. [Update-Regeln](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#dateien-von-hand-bearbeiten-und-aktualisieren)
@@ -11,7 +13,7 @@
 ### Auf einen Server beitreten
 
 FrameGuard ist auf dem Client standardmäßig freiwillig. Ist FrameGuard installiert, verlangt ein aktueller FrameGuard-Server eine offiziell signierte, passende Ausgabe ab **0.6.6** beziehungsweise ab **0.6.6-beta.1** für Minecraft 1.16.5.
-Wenn dein Client wegen einer älteren Ausgabe abgewiesen wird, aktualisiere das Modpack auf die passende Datei. Du kannst FrameGuard auch entfernen, wenn der Server Clients ohne die Mod zulässt und dein übriges Modpack ohne sie funktioniert. Ein normaler kompatibler Server ohne FrameGuard bleibt mit installiertem FrameGuard erreichbar. [Mehrspieler und Zugang](Serverbetrieb#mehrspieler-und-zugang)
+Wenn dein Client wegen einer älteren Ausgabe abgewiesen wird, aktualisiere das Modpack auf die passende Datei. Du kannst FrameGuard auch entfernen, wenn der Server Clients ohne die Mod zulässt und dein übriges Modpack ohne sie funktioniert. Ein normaler kompatibler Server ohne FrameGuard bleibt mit installiertem FrameGuard erreichbar. Die Kurzformen `/version` und `/Version` kannst du auf einem 0.6.7-Forge-Server mit entsprechender Berechtigung verwenden. Auf NeoForge ist `/frameguard version` verfügbar. [Mehrspieler und Zugang](Serverbetrieb#mehrspieler-und-zugang)
 
 ## HUD bedienen
 
@@ -51,6 +53,10 @@ Aktive Ticks zählen in einer laufenden Welt mit fokussiertem Spielfenster und o
 
 Für eine feste Reichweite öffne **Mods → FrameGuard → Konfigurieren → frameguard-client.toml**, suche `adaptive_view_distance` und deaktiviere die Automatik. Wenn du die Datei bei geschlossenem Minecraft bearbeitest, ändere `enabled` im vorhandenen Abschnitt `[performance.client.adaptive_view_distance]` auf `false`. [Werte und Zeitprofile](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/Konfiguration#zeitprofile)
 
+## Neue Weltbereiche erkunden
+
+Bereits gespeicherte Chunks werden regulär geladen. Für erstmals erkundete Bereiche kann der Server in 0.6.7 zusätzliche Generierungs-Worker und WorldGen-Baupläne nutzen. Auf einem fremden Server kann der Betreiber diese Funktionen einstellen. Wenn sich neue Chunks langsam aufbauen, beobachte sowohl Ping und Server-TPS als auch die lokale Framezeit. [WorldGen und Leistung](Serverbetrieb#chunk-steuerung)
+
 ## Chat beim Weltbeitritt
 
 In der ersten Sekunde nach dem Beitritt zeigt FrameGuard weiterhin Spielernachrichten an. Systemmeldungen für das Chatfenster werden in dieser Zeit verworfen. Nach Ablauf der Sekunde erscheinen neue Meldungen wieder wie gewohnt. In der Client-TOML schaltest du den Filter über `[join_chat].hide_system_messages` aus.
@@ -68,6 +74,8 @@ FrameGuards Shader-Renderer ist standardmäßig aus. Auf Forge 1.20.1 und NeoFor
 ## An Bord eines FrameGuard-Schiffs
 
 Eine passende Integration bestimmt, wie du das Schiff baust, steuerst und betrittst. FrameGuard kann synchronisierte Schiffsblöcke zeichnen und einen anvisierten Block markieren. Mit den vom Server freigegebenen Funktionen kannst du auf Decks mitfahren, unterstützte Blöcke oder Inventare benutzen und mit entsprechender Berechtigung bauen. Mehrere Spieler können dasselbe unterstützte Schiffs-Inventar öffnen. Das Verhalten mod-spezifischer Maschinen hängt von ihrer Integration ab.
+
+Auf Forge 1.20.1 und NeoForge kann FrameGuard seit 0.6.7 nach dem Wiederbeitritt deine gespeicherte Position relativ zum Deck wiederherstellen, auch wenn sich das Schiff inzwischen bewegt hat. Der Server prüft den Zielbereich. Mobs, Boden-Items, Erfahrungskugeln und Rüstungsständer können auf geeigneten Decks mitfahren. Geeignete Objekte übernehmen beim Verlassen des Decks dessen Bewegung. Bilderrahmen und Gemälde können über unterstützende Integrationen an beweglichen Rumpfseiten befestigt werden. Für die Aktivierung und mögliche Ausnahmen gelten die Servereinstellungen. Die 1.16.5-Beta bietet physische Strukturen und Blockvorschauen mit ihrem gesonderten API-Umfang.
 
 ## Wenn Objekte oder Effekte fehlen
 
