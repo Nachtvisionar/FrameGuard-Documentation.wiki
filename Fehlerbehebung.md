@@ -60,11 +60,21 @@ Die Liste der FrameGuard-Schiffe umfasst registrierte und erfolgreich importiert
 
 ### Wenn eine Truhe falsch herum öffnet
 
-0.6.6 korrigiert die Öffnungsrichtung normaler Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen. Für Minecraft 1.16.5 gilt der Fix ab `0.6.6-beta.1`. Bleibt der Fehler sichtbar, teste dieselbe Ausrichtung mit ausgeschalteter statischer Lagerdarstellung und vergleiche die Kombination mit den übrigen Render-Mods. [Client-Einstellungen](Konfiguration#h%C3%A4ufige-client-einstellungen)
+0.6.6 korrigiert die Öffnungsrichtung normaler Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen. Für Minecraft 1.16.5 gilt der Fix ab `0.6.6-beta.1`. Die beiden Forge-0.6.7-Versionen wurden mit 28 Kisten-Ausrichtungsvarianten nachgeprüft. In der Beta übernimmt Vanilla vom 24.–26. Dezember die Weihnachtsdarstellung normaler und Redstone-Truhen. Bleibt der Fehler sichtbar, teste dieselbe Ausrichtung mit ausgeschalteter statischer Lagerdarstellung und vergleiche die Kombination mit den übrigen Render-Mods. [Client-Einstellungen](Konfiguration#h%C3%A4ufige-client-einstellungen)
 
 ### Die Darstellung stockt bei vielen Blockänderungen
 
 Vergleiche bei gleicher Sichtweite FPS und Framezeiten im HUD. Unter `[performance.client.chunk_render_scheduler]` lassen sich das Zeitbudget für synchrone Neuaufbauten, die Reaktion auf langsame Bilder und das gemeinsame Upload-Budget einstellen. [Einstellwerte](Konfiguration#chunk-rendering-und-framezeit)
+
+### Der Server generiert neue Chunks zu langsam
+
+Prüfe zunächst, ob nur erstmals erkundete Chunks betroffen sind. Schau in das Server-Log und nutze `/frameguard betterworldgen status`, `/frameguard blueprint status` sowie `/frameguard betterworldgen timings start` und `report`. Vergleiche gegebenenfalls mit `mode = "VANILLA"` unter `[better_worldgen.generation_workers]` beim nächsten Weltstart. Weniger als sechs für Java verfügbare logische Prozessoren führen automatisch zur Minecraft-Planung. WorldGen-Baupläne können bei knapper Heap-Reserve oder hoher Ticklast vorübergehend aufhören, neue Bereiche vorzubereiten.
+
+Bei TerraBlender (Forge) 3.0.1.10 beziehungsweise TerraBlender (NeoForge) 4.1.0.8 prüfe das Log auf die Meldungen zur schnellen Auswahl von Oberflächenregeln und dem exakten Biom-Cache. Bei installiertem TerraBlenderFix bleibt dessen Oberflächenoptimierung zuständig. Für einen fairen Vergleich verwende denselben Seed und eine frische, identisch konfigurierte Welt je Test. [WorldGen-Einstellungen](Konfiguration#server-einstellungen)
+
+### Create startet nicht oder meldet fehlende Registrierung
+
+Für Create 6.0.10 auf NeoForge 1.21.1 aktiviert FrameGuard passende Schutzfunktionen für parallele Registrierungen. Ein bisher bekannter Fehler betraf unter anderem einen fehlenden Schokoladeneimer. In der jeweiligen Client- oder dedizierten Server-TOML steht `[compatibility.create_registration]` mit `guard_parallel_registrations` und `limit_mod_loading_threads`, beide standardmäßig `true`. Kontrolliere im Log, ob die Startkorrektur aktiv wurde. Die Änderung der Mod-Lade-Threads gilt für den nächsten Start. Bei abweichenden Create-Versionen oder technischen Fehlern sind genaue Modversionen und der Crashbericht entscheidend. [NeoForge-Startschutz für Create](Konfiguration#neoforge-startschutz-für-create)
 
 ### Der Server stürzt beim CROWNS-Wärmetauscher ab
 
@@ -102,9 +112,17 @@ Die aktuellen signierten Dateien prüfen beim Start ihre Signatur und Build-Vers
 `/frameguard version` zeigt auf dem Server die geprüfte Ausgabe an. Auf Forge 1.20.1 und NeoForge zeigt `/frameguard authenticity` zusätzlich den intern erkannten Signaturstatus. Steht ein passender offizieller Verifier zur Verfügung, gib ihm die unveränderte Moddatei und den öffentlichen Fingerabdruck aus einem offiziellen Projektkanal. Eine bestätigte Datei meldet `VERIFIED`.
 
 ```text
-java -jar frameguard-release-verifier.jar frameguard-0.6.6-neoforge-1.21.1.jar <öffentlicher-Fingerabdruck>
+java -jar frameguard-release-verifier.jar frameguard-0.6.7-neoforge-1.21.1.jar <öffentlicher-Fingerabdruck>
 ```
 
-Setze für Forge 1.20.1 `frameguard-0.6.6-forge-1.20.1.jar` ein. Für Forge 1.16.5 gilt `frameguard-0.6.6-beta.1-forge-1.16.5.jar`. Vergleiche einen SHA-256-Wert immer mit dem veröffentlichten Wert für genau diese Datei. [Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
+Setze für Forge 1.20.1 `frameguard-0.6.7-forge-1.20.1.jar` ein. Für Forge 1.16.5 gilt `frameguard-0.6.7-beta.1-forge-1.16.5.jar`. Vergleiche einen SHA-256-Wert immer mit dem Wert für genau die jeweilige Datei. Die signierten Freigabedateien von 0.6.7 wurden mit den folgenden Prüfsummen verifiziert.
+
+| Datei | SHA-256 |
+| --- | --- |
+| `frameguard-0.6.7-forge-1.20.1.jar` | `d0aaa8419ac7429b6ffb01eb2ded7cadf810625353208f43b156b3013a1f4390` |
+| `frameguard-0.6.7-neoforge-1.21.1.jar` | `4f397ce3be3df082d3279eadabb2bc9e32ce34bb43e05813b8e2260f3aef541d` |
+| `frameguard-0.6.7-beta.1-forge-1.16.5.jar` | `4b4ff262eb8683f6c5a68a1a10c8166457f3e19814f7e1f1bff005ee6a6673e1` |
+
+[Offizielle Dateien](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 Die NeoForge-Ausgabe enthält unter `META-INF/FRAMEGUARD-AI-NOTICE.txt` einen Hinweis zur Rückentwicklung und zur schriftlichen Freigabe. Für öffentliche Schnittstellen und Weitergabe gelten die jeweiligen Lizenzabschnitte. [FrameGuard Software License](https://www.curseforge.com/minecraft/mc-mods/frameguard/license)
