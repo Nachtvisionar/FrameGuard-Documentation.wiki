@@ -66,3 +66,7 @@ blocked_mod_ids = []
 ```
 
 Eine leere `allowed_mod_ids` lässt alle gültigen, nicht blockierten Mod-IDs zu. `blocked_mod_ids` hat Vorrang. `allow_mod_registrations = false` sperrt automatische Registrierungen und deren Wirkung unter der aktuellen Richtlinie. Manuelle Blacklist-Werte gelten weiter. Trage dauerhafte Diagnoseausnahmen vor dem Start manuell ein, damit sie auch bei einem früh nachgeholten Crash-Export vorhanden sind. Die automatische Freigabe von Schiffsmodulen läuft separat über `[api_activation]` in der Server-TOML. [Blacklist-API](https://github.com/Nachtvisionar/FrameGuard-Documentation/wiki/API#kompatibilit%C3%A4tsausnahmen-mit-der-blacklist-api)
+
+## Ausnahmen bei WorldGen und beweglichen Decks in 0.6.7
+
+Bereits eingerichtete gültige Blacklist-Regeln werden beim Update übernommen. Die WorldGen-Baupläne und Worker werden in der Server-TOML eingestellt. Die Deckkontakt-API der modernen Ausgaben (`FrameGuardDecks`) erfüllt einen eigenständigen Zweck: Integrationen können zusätzliche geeignete Entity-Typen für das Mitfahren anmelden. Eine Render-Ausnahme in der Blacklist allein aktiviert keinen Deckdienst. Für die Modulfreigabe gelten weiterhin die serverseitige API-Richtlinie und die Einstellungen des Betreibers. [Deckkontakt und Hängedekoration](API#deckkontakt-und-hängedekoration)
