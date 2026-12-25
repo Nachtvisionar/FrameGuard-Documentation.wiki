@@ -1,10 +1,10 @@
-# FrameGuard 0.6.6-beta.1 für Forge 1.16.5
+# FrameGuard 0.6.7-beta.1 für Forge 1.16.5
 
 Diese Seite gilt für die Beta zu **Minecraft 1.16.5** mit **Forge ab 36.2.42** und **Java 8**. FrameGuard läuft eigenständig und bietet getrennte Client- und Serverfunktionen. Server-TPS im HUD und Schiffsblockvorschauen setzen die passende FrameGuard-Funktion auf beiden Seiten voraus. Der Client braucht ein erkanntes CurseForge-Profil. Der dedizierte Server kann sein eigenes Verzeichnis verwenden. [Offizielle Dateien auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/frameguard/files)
 
 ## Installation und Konfiguration
 
-Lege `frameguard-0.6.6-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-Profils oder deines dedizierten Servers. FrameGuard erzeugt unter `config/frameguard/` die zur Installation passenden Dateien. Sichere ein vorhandenes Profil und die Welt vor einem Wechsel auf die Beta.
+Lege `frameguard-0.6.7-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-Profils oder deines dedizierten Servers. FrameGuard erzeugt unter `config/frameguard/` die zur Installation passenden Dateien. Sichere ein vorhandenes Profil und die Welt vor einem Wechsel auf die Beta.
 
 | Datei | Einstellungen |
 | --- | --- |
@@ -16,7 +16,7 @@ Lege `frameguard-0.6.6-beta.1-forge-1.16.5.jar` in den `mods`-Ordner des 1.16.5-
 
 ## Serverbeitritt
 
-Ein Server mit `0.6.6-beta.1` verlangt bei installiertem FrameGuard eine offiziell signierte passende Ausgabe ab `0.6.6-beta.1`. Die Mindestversion ist fest. Clients ohne FrameGuard dürfen standardmäßig beitreten. In `config/frameguard/frameguard-server.toml` unter `[network]` verlangt `require_frameguard_client = true` die Installation für alle Spieler. `/frameguard version` und `/frameguard version <Spieler>` zeigen die geprüften Versionsinformationen. [Beitrittsregeln](Serverbetrieb#mehrspieler-und-zugang)
+Ein Server mit `0.6.7-beta.1` verlangt bei installiertem FrameGuard eine offiziell signierte passende Ausgabe ab `0.6.6-beta.1`. Die Mindestversion ist fest. Clients ohne FrameGuard dürfen standardmäßig beitreten. In `config/frameguard/frameguard-server.toml` unter `[network]` verlangt `require_frameguard_client = true` die Installation für alle Spieler. `/frameguard version` und `/frameguard version <Spieler>` zeigen die geprüften Versionsinformationen. Neu stehen `/version` und `/Version` jeweils mit optionalem Spielernamen zur Verfügung, sofern die Befehlsnamen frei sind. [Beitrittsregeln](Serverbetrieb#mehrspieler-und-zugang)
 
 ## Für Spieler
 
@@ -27,6 +27,8 @@ Ein Server mit `0.6.6-beta.1` verlangt bei installiertem FrameGuard eine offizie
 - `/frameguard exportlogs` erzeugt ein lokales Diagnosepaket im Spielordner unter `frameguard-exports/`. Prüfe den Inhalt vor dem Weitergeben.
 
 ### Truhen, Chunk-Rendering und Shaderpacks
+
+Vom 24. bis 26. Dezember übernimmt der Vanilla-Renderer bei normalen Truhen und Redstone-Truhen die Weihnachtsdarstellung. Die Endertruhe behält ihren verfügbaren statischen Renderpfad.
 
 - Normale Truhen, Redstone-Truhen, Doppeltruhen und Endertruhen behalten beim Öffnen und Schließen die platzierte Richtung. Statische Truhenmodelle und wiederverwendbare Itemrahmen-Geometrie sparen Renderarbeit.
 - Die drei Standardwerte für Chunk-Rendering sind `sync_rebuild_budget_ms = 1.5`, `frame_spike_threshold_ms = 42.0` und `share_upload_budget_across_frame = true`. Du findest sie unter `[performance.client.chunk_render_scheduler]`. [Einstellungen](Konfiguration#chunk-rendering-und-framezeit)
@@ -41,9 +43,12 @@ Mob-Stapel unterstützen ausgewählte Vanilla-Monster an derselben Blockposition
 | Befehl | Wirkung |
 | --- | --- |
 | `/frameguard build` | Laufende FrameGuard-Ausgabe anzeigen. |
-| `/frameguard version` und `/frameguard version <Spieler>` | Die verifizierte Server- oder Spielerversion anzeigen. |
+| `/frameguard version` und `/frameguard version <Spieler>` | Die verifizierte Server- oder Spielerversion anzeigen. Alternativ `/version` und `/Version`. |
 | `/frameguard status` | Status der Serverfunktionen anzeigen. |
-| `/frameguard betterworldgen status` | Status der Chunk- und Tickdiagnose anzeigen. |
+| `/frameguard betterworldgen status` | Status der Chunk- und Tickdiagnose einschließlich Worker-Informationen. |
+| `/frameguard blueprint status` | Betriebszustand und vorhandene, geschriebene oder verwendete WorldGen-Baupläne anzeigen. |
+| `/frameguard blueprint prepare <chunkX> <chunkZ> <radius>` | Vorausplanung eines Gebiets anhand von Chunk-Koordinaten anstoßen (Radius 0–5). |
+| `/frameguard betterworldgen timings start`, `report`, `stop` | Eine Messung der Generierungsphasen starten, auslesen und beenden. |
 | `/frameguard load profile` und `/frameguard load profile here` | Gemessene Tick-Ursachen serverweit oder am eigenen Standort anzeigen. |
 | `/frameguard pregenerate start <radius>` oder `/frameguard pregenerate between <x1> <z1> <x2> <z2>` | Chunks im Radius oder im Rechteck vorgenerieren. `status`, `pause`, `resume` und `cancel` verwalten den Auftrag. |
 | `/frameguard history [seite]` oder `/frameguard history at <x> <y> <z> [seite]` | Spielerbewegungen in einem angesehenen oder geladenen Lager nachschlagen. |
@@ -60,7 +65,9 @@ Viele Befehle verwenden `[commands].permission_level`, standardmäßig OP-Stufe 
 
 Der Chunk-Reset läuft im Spiel und verwendet den vorhandenen Weltseed. Er unterstützt Vanilla-Terrain- und Flachweltgeneratoren. Der Bestätigungscode gilt 90 Sekunden. FrameGuard sucht für betroffene Spieler einen freien Platz in einem geladenen Nachbarchunk. Sichere die Welt vor einem Reset, insbesondere bei Aufträgen mit mehreren Chunks.
 
-`[better_worldgen.generation_workers].mode` bietet `SPLIT`, `SHARED` und `VANILLA`. Ab sechs verfügbaren logischen Prozessoren verwendet FrameGuard standardmäßig `SPLIT`, sofern der Generator unterstützt wird. Bei weniger Prozessoren bleibt der reguläre Scheduler aktiv. Das optionale Speicherbudget steht unter `[better_worldgen.autosave_budget]`. Geeignete entfernte Vanilla-`/forceload`-Tickets können bei anhaltender Überlast vorübergehend ausgesetzt und beim regulären Stopp wiederhergestellt werden.
+`[better_worldgen.generation_workers].mode` bietet `SPLIT`, `SHARED` und `VANILLA`. Ab sechs verfügbaren logischen Prozessoren verwendet FrameGuard standardmäßig `SPLIT`, sofern der Generator unterstützt wird. Bei weniger Prozessoren bleibt der reguläre Scheduler aktiv. Neu kann der Pool bei wartenden Aufträgen von vier Workern dynamisch wachsen. `[better_worldgen.generation_workers].max_workers = 0` nutzt als automatische Grenze die verfügbaren logischen Prozessoren minus zwei. Das optionale Speicherbudget steht unter `[better_worldgen.autosave_budget]`. Geeignete entfernte Vanilla-`/forceload`-Tickets können bei anhaltender Überlast vorübergehend ausgesetzt und beim regulären Stopp wiederhergestellt werden.
+
+Die WorldGen-Baupläne unterstützen geeignete Minecraft-Generatoren, bereiten Biomdaten und Strukturstarts noch unerforschter Chunks vor und speichern diese im Weltordner. Die Vorbereitung folgt der Bewegungsrichtung, pausiert bei hoher Last oder knapper Heap-Reserve und entfernt den Plan nach dem Speichern des fertigen Chunks. Die Einstellungen stehen unter `[better_worldgen.blueprints]`. Die TerraBlender-Oberflächenintegration der modernen Ausgaben gehört nicht zum Altport. [Bauplan-Konfiguration](Konfiguration#worldgen-baupläne)
 
 ## Blacklist-API für Java 8
 
@@ -82,6 +89,25 @@ Auf dem Serverthread öffnet `FrameGuardStructureApi.world(ServerWorld)` den Str
 Mit `FrameGuardBoxBodies` können Add-ons unabhängige Box-Körper erstellen. `FrameGuardWorldAnchors` bietet Weltanker mit Geländekontaktregeln. `FrameGuardBlockContacts` meldet Kontaktpunkt, Normale und Geschwindigkeit am Kontaktpunkt. Bei rotierten Körpern wird der Kontaktpunkt aus den beteiligten Formen geschätzt. Aufgelöste Kontakte lassen sich beobachten. Wasserauftrieb gilt für Rumpfmaterialien mit Verdrängung. `[structure_engine.buoyancy]` enthält den Schalter und die Wasserdichte.
 
 Die Beta zeigt auf entsprechend installierten Clients Blockvorschauen beweglicher Strukturen. Interaktive Decks, native Maschinenräume und die Sable-Weltmigration setzen dafür ausgelegte neuere Ausgaben voraus. Für platzierte Mod-Lager kann ein Add-on über `FrameGuardContainerHistoryApi.bindPlacedHandler` einen Forge-Item-Handler der Position zuordnen. [Gemeinsame Entwickler-API](API)
+
+### Eigene Physikzeit
+
+Die Beta besitzt `FrameGuardPhysicsTime` mit Java-8-Schnittstellen. Prüfe `PER_BODY_PHYSICS_TIME` beziehungsweise `OWNED_BODY_PHYSICS_TIME` in `FrameGuardStructureApi.capabilities()`. Auf dem Serverthread kann eine Integration die Physikrate für eigene Körper oder verbundene Gruppen anfordern. Bei mehreren Anforderungen gilt der langsamste Wert. Eine Rate von `1` gibt die eigene besitzerbezogene Anforderung wieder frei.
+
+```java
+import de.nachtvisionar.frameguard.api.structure.physics.FrameGuardPhysicsTime;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.server.ServerWorld;
+import java.util.Collections;
+import java.util.UUID;
+
+static void setOwnRate(ServerWorld world, UUID ship, double scale) {
+    FrameGuardPhysicsTime.setScale(world, new ResourceLocation("examplemod", "physics"),
+            Collections.singleton(ship), scale);
+}
+```
+
+`scale = 0` pausiert die Physikintegration, `1` entspricht der normalen Rate, maximal ist `4` unterstützt. `effectiveScale(world, ship)` liest die wirksame Rate. Eine separate native Maschinenraum-Zeitsteuerung ist in dieser Beta nicht verfügbar.
 
 ## Herkunft der Datei
 
